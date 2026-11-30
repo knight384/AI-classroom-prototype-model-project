@@ -1,0 +1,51 @@
+# Architecture
+
+```mermaid
+flowchart LR
+    Student --> Web["Next.js web and BFF"]
+    Web --> Auth["Supabase Auth"]
+    Web --> API["FastAPI"]
+    API --> DB[("Business database")]
+    Worker --> DB
+    Worker --> Graph["LangGraph"]
+    Graph --> CP[("Checkpoint store")]
+    Graph --> Provider["Gemini adapter"]
+```
+
+## Proposed modules
+
+| Location | Responsibility |
+| --- | --- |
+| `apps/web` | Pages, feature components, Supabase sessions, same-origin BFF and generated API client |
+| `apps/api/classroom/domain` | Quiz validation, grading, evidence and lifecycle rules |
+| `apps/api/classroom/services` | Application commands, ownership and repository ports |
+| `apps/api/classroom/workflow` | Graph, state, role prompts and checkpoint adapter |
+| `apps/api/classroom/adapters` | Gemini, database repositories and Supabase JWT verification |
+| `apps/api/classroom/http` and `worker` | API and worker entry points |
+
+Use a modular monolith with a separate worker process and the same Python package. Next.js owns presentation and same-origin forwarding. FastAPI verifies identity, validates commands, and serves read projections. Services contain submission, grading, memory, and lifecycle rules. Repositories implement ownership and transaction boundaries. The worker runs versioned graphs through a typed provider interface for text and structured responses. Prompt/model versions are recorded with generated artifacts. Provider limits, normalized errors, deadlines, correlation IDs, and usage are captured per call.
+
+## Graph contract
+
+| Node | Inputs | Writes |
+| --- | --- | --- |
+| recall | Owner, catalog topic, current memory epoch | Up to three observations and one optional remediation target |
+| teach | Topic and selected context | Validated explanation |
+| quiz | Topic, explanation, target and allowed concept IDs | Private quiz snapshot with stable item IDs and validated keys |
+| classmate | Topic and explanation | Two validated doubts |
+| answer_doubts | Explanation and doubts | Two matched replies |
+| take_quiz | Published quiz reference | Interrupt payload with internal reference, then accepted submission ID |
+| track | Persisted submission and immutable quiz | Deterministic score and validated, item-ID-keyed notes for misses |
+
+Use fixed edges from teach to quiz and classmate, then a list-form join into answer_doubts. Every branch must finish for the barrier. Validation or timeout on a mandatory branch fails preparation and offers retry where safe. Each parallel node writes its own state key. Keep learner IDs and thread IDs inside trusted services. Keep the interrupt before any node side effect. Use the same thread on resume, with the graph version pinned for active runs. Treat state as private and build dedicated HTTP projections. See [LangGraph control flow](https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow), [interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts), and [checkpointers](https://docs.langchain.com/oss/python/langgraph/checkpointers).
+
+## Durability and recovery
+
+1. Create a lesson and generation job in one transaction. The worker claims the job, executes until the interrupt, and publishes the public quiz snapshot plus an opaque gate token only after a durable checkpoint exists.
+2. Validate owner, token, status, exact answers and request fingerprint. Persist the submission and resume job atomically before acknowledging. A unique lesson-to-submission constraint prevents a second attempt from another tab.
+3. The worker resumes with the persisted submission ID. Tracking materializes grading and observations using one business transaction with idempotent identifiers. A permanent Tracker failure still produces a real deterministic score with a visible explanation-unavailable state and no invented notes.
+4. Reconcile checkpoint and business state independently. A paused checkpoint with an unpublished quiz can be projected again. A run that consumed resume is inspected and continued from its durable point, never blindly resumed twice. A committed result can be re-projected under the same identifiers.
+
+Workers hold a per-lesson execution lock across graph invocation and fence business writes by job generation. Use a dedicated PostgreSQL session lock plus renewable job lease. An expired lease cannot authorize a second graph writer while the lock is held. Cancel on connection or ownership loss and test that any stale process cannot continue checkpoint writes before enabling multiworker mode. Until that gate passes, deploy one graph worker. SQLite development uses one worker. Provider calls are at-least-once under ambiguous timeouts. Persist job and attempt status, use bounded retries and per-learner/global limits, and avoid holding a business transaction across a model call.
+
+Poll lesson status initially. Set queue age, graph/branch latency, provider spend, retry and failure metrics. Scale worker concurrency against measured provider and DB capacity. Use a managed runtime and separate migration operation once hosting is chosen.

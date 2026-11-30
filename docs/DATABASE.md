@@ -1,0 +1,22 @@
+# Database design
+
+Use SQLite for local development, with foreign keys enabled and one graph worker. Use PostgreSQL for production and CI parity. Apply Alembic migrations for business tables and a dedicated, serialized saver setup for LangGraph schema. Use UTC timestamps, UUIDs, explicit foreign keys, transactional state changes and portable domain constraints. Keep checkpoint tables behind dedicated database permissions where supported.
+
+| Table | Important fields and constraints |
+| --- | --- |
+| learners | Supabase subject UUID PK, memory epoch, account status. |
+| topics / concepts / topic_concepts | Stable reviewed IDs, prerequisites or related concepts curated via explicit topic mapping, catalog version. |
+| lessons | ID, owner FK, topic FK, status, unique internal thread ID, graph version, memory epoch captured at recall, timestamps, diagnostic reason codes. Index owner and creation time. |
+| quizzes / questions | One immutable quiz per lesson, three positions, stable question IDs, normalized concept, prompt, four choice texts, private key, optional targeted observation ID. Unique quiz and position. |
+| submissions / answers | Unique submission per lesson, accepted time, question ID and choice A–D, composite uniqueness for submission/question. Record correctness and score for later audit. |
+| memory_observations | Owner, concept, evidence question/submission, tentative note, status, epoch, timestamps, model/prompt versions. Unique evidence pair, composite ownership constraints as appropriate. Index owner, epoch, status, concept and recency. |
+| jobs | Lesson, type, status, lease owner, lease expiry, generation/fencing counter, attempts, scheduled time. Index claimable status/time. Unique logical job key per operation. |
+| idempotency_records | Owner, operation, resource scope, token, body digest, response reference, expiration. Unique owner/scope/token. |
+
+Publish immutable quiz, random gate ID and expiry and awaiting-answers status together. Persist submission, answer rows, idempotency record and resume job together. Commit score, evidence and completion together. Use ownership-preserving foreign keys or verified parent joins so related rows cannot cross learners.
+
+## Recall and clearing
+
+Select unresolved notes in the current epoch for the same topic or catalog-linked concepts. Prefer exact concept mappings, then recency and stable IDs. Return at most three and pick one target. Avoid free-form model tags for joins. A correct targeted retest resolves the linked current observation and suppresses earlier unresolved observations for that concept through the retest time. Wrong attempts can create new evidence. Check epoch and evidence ordering in the same transaction as the write. Keep result correction prose separate from the reusable memory projection. Clearing advances the epoch and removes recall observations, including links and copies in persisted prompt context. Invalidate and delete checkpoints and unpublished outputs for active lessons that could reintroduce cleared context. Keep completed scores and quiz history under their own retention policy, redact copies of recalled notes, and tell learners when displayed lesson text may retain prior remediation. Account erasure covers lesson content, checkpoints, job payloads and backups according to approved policy.
+
+No embeddings are required for the MVP. A later pgvector migration must specify data provenance, embedding model/version/dimension, ownership filtering before results enter prompts, index strategy measured on representative data, and deletion/re-embedding behavior.

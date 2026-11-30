@@ -1,0 +1,15 @@
+# Test strategy
+
+Use synthetic learners and reviewed Ohm's law and electric power fixtures. Keep CI deterministic. Run live provider tests under an explicit opt-in with a budget and separate credentials.
+
+| Layer | Required coverage |
+| --- | --- |
+| Unit | Exact question/answer ID sets, duplicate options, invalid keys, all-correct skips Tracker, strict note-to-question mapping, relevance ordering and correct retest suppression. |
+| Graph | Synchronization barrier proves both branch calls begin before either is released, join runs once, invalid branch fails, reopen saver and resume, replay does not repeat authorized business effects. Use invocation counters and events. |
+| Persistence | Migrations from empty and previous schemas. Crash before/after checkpoint publication, submission acceptance, and result commit. Recovery reconciles each. Test concurrent submissions, stale leases, memory clear while graph runs and two-owner fixtures. Use real Postgres for lock behavior. |
+| HTTP | OpenAPI snapshot/type diff, valid and invalid JWTs, cross-user 404, answer-key leak test for every pre-submit payload including errors, stale gate/idempotency conflict, durable acknowledgment, rate limit and no-store. |
+| Browser | Sign in, load, reload paused quiz, submit, reopen results, second lesson retest, clear memory, expired login, timeouts and duplicate tab. Run on mobile viewport and with keyboard. |
+| Content | Review explanation accuracy, false-premise correction, unambiguous questions, answer key correctness, misconception uncertainty and relevance of retest. Include fixed-condition circuit examples, fan-regulator caveats, prompt injection and malformed output. |
+| Operations | Force quota/timeouts, kill a worker, recover queued work, restore a backup and reapply erasures, test schema/graph version coexistence. Inspect logs for credentials or content. |
+
+PR CI runs lint, type checks, unit, API and database tests. Release CI runs build/container smoke, browser suite, PostgreSQL recovery/fencing and staging checks. Pilot gate requires zero known incorrect keys in the reviewed sample and zero known access or answer-key leaks. Record actual latency, cost, response validity, and sample size before setting release targets.
