@@ -19,6 +19,10 @@ Public documentation and publisher release artifacts checked on 30 November 2026
 | Auth | [Supabase JS 2.119.2](https://github.com/supabase/supabase-js/releases/tag/v2.119.2), [Supabase SSR 0.12.7](https://github.com/supabase/ssr/releases), and [Supabase JWT guidance](https://supabase.com/docs/guides/auth/jwts). Resolve the verification library and crypto extras during integration. |
 | Delivery | [Git 2.54.0](https://github.com/git/git/tags), [Docker Engine 29.10.1](https://docs.docker.com/engine/release-notes/29/) and [Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1). Confirm installed Docker Desktop bundle on Windows and pin tested container images. |
 
+## Phase 2A provider
+
+The provider uses the locked Google Gen AI 3.6.1 SDK and its HTTPX2 transport dependency. Pydantic derives response schemas and performs strict local validation. SDK retries are disabled in favor of the adapter deadline and retry policy. No dependency manifest or lockfile changes were needed. Default model access remains a credentialed verification step. See [Gemini structured output](https://aistudio.google.com/docs/structured-output) and the [Phase 2A report](PHASE_2A_REPORT.md).
+
 ## Gemini and API verification
 
 Google documents [gemini-3.5-flash-lite](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite), the PDF model, as the first candidate. Compare against stable [gemini-3.8-flash](https://aistudio.google.com/docs/models/gemini-3.8-flash) with the same physics fixtures if quality warrants. The latter rejects the PDF's minimal thinking setting. Set model and capabilities from validated application settings. The Google adapter can use the SDK's async generate-content method with structured output, followed by domain validation. See [structured output](https://aistudio.google.com/docs/structured-output), [model discovery](https://aistudio.google.com/api-reference/models), and [deprecations](https://aistudio.google.com/docs/deprecations).

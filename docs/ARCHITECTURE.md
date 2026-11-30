@@ -31,6 +31,12 @@ flowchart LR
 
 Use a modular monolith with a separate worker process and the same Python package. Next.js owns presentation and same-origin forwarding. FastAPI verifies identity, validates commands, and serves read projections. Services contain submission, grading, memory, and lifecycle rules. Repositories implement ownership and transaction boundaries. The worker runs versioned graphs through a typed provider interface for text and structured responses. Prompt/model versions are recorded with generated artifacts. Provider limits, normalized errors, deadlines, correlation IDs, and usage are captured per call.
 
+## Phase 2A provider boundary
+
+Applications depend on `LLMProvider`, with typed `GenerationRequest`, `GenerationResult[T]`, and normalized `ProviderError`. The async context manager `open_provider(settings)` selects Gemini and owns SDK client lifecycle. Supply the resulting provider through dependency injection. Keep one instance per application or worker lifecycle to reuse connections and enforce the instance-wide concurrency limit. The synthetic smoke script is the current caller. FastAPI starts independently of Gemini.
+
+The Gemini adapter keeps one overall deadline per request, bounds concurrent attempts, and validates structured results against the caller's Pydantic model. The shared contract contains no SDK types. See the [Phase 2A report](PHASE_2A_REPORT.md) for routing, retry and validation decisions.
+
 ## Graph contract
 
 | Node | Inputs | Writes |

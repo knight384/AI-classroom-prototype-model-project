@@ -13,3 +13,7 @@ Use synthetic learners and reviewed Ohm's law and electric power fixtures. Keep 
 | Operations | Force quota/timeouts, kill a worker, recover queued work, restore a backup and reapply erasures, test schema/graph version coexistence. Inspect logs for credentials or content. |
 
 PR CI runs lint, type checks, unit, API and database tests. Release CI runs build/container smoke, browser suite, PostgreSQL recovery/fencing and staging checks. Pilot gate requires zero known incorrect keys in the reviewed sample and zero known access or answer-key leaks. Record actual latency, cost, response validity, and sample size before setting release targets.
+
+## Phase 2A provider verification
+
+From `apps/api`, run `uv run --locked pytest tests/test_providers.py -q` for the isolated provider suite. The suite simulates SDK responses, upstream errors, retry hints, cancellation, contention and cleanup. Run the full pytest suite with a disposable PostgreSQL DSN for Phase 1 regression evidence. Live execution remains opt-in through `uv run --locked python -m experiments.gemini_smoke`. A missing API key is a blocked result. Mock output demonstrates adapter behavior. Use reviewed fixtures to assess factual correctness.
