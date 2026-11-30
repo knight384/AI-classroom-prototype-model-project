@@ -6,6 +6,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 
+from classroom.providers.contracts import ModelIdentifier
+
 API_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -19,7 +21,14 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./data/classroom.db"
     cors_origins: list[AnyHttpUrl] = Field(default_factory=list)
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = Field(default="gemini-3.5-flash-lite", min_length=1)
+    gemini_model: ModelIdentifier = "gemini-3.5-flash-lite"
+    llm_provider: Literal["gemini"] = "gemini"
+    llm_timeout_seconds: float = Field(default=30, gt=0, le=120)
+    llm_max_retries: int = Field(default=2, ge=0, le=5)
+    llm_retry_backoff_seconds: float = Field(default=0.25, ge=0.01, le=10)
+    llm_temperature: float = Field(default=0.3, ge=0, le=2)
+    llm_max_output_tokens: int = Field(default=512, ge=1, le=65536)
+    llm_max_concurrency: int = Field(default=4, ge=1, le=64)
     supabase_url: AnyHttpUrl | None = None
     supabase_jwt_audience: str = "authenticated"
 
@@ -39,13 +48,10 @@ class Settings(BaseSettings):
             raise ValueError("Use sqlite+aiosqlite or postgresql+psycopg")
         return value
 
-    @field_validator("gemini_model")
+    @field_validator("gemini_model", mode="before")
     @classmethod
-    def require_model_name(cls, value: str) -> str:
-        model = value.strip()
-        if not model:
-            raise ValueError("GEMINI_MODEL must not be empty")
-        return model
+    def strip_model_name(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
     @field_validator("cors_origins")
     @classmethod

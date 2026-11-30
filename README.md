@@ -71,6 +71,12 @@ The SQLite graph test uses two Python processes with the same thread ID and chec
 
 From `apps/api`, set `GEMINI_API_KEY` through the environment or ignored `.env`, optionally set `GEMINI_MODEL`, and run `uv run --locked python -m experiments.gemini_smoke`. This makes two live generation calls using synthetic circuit prompts and reports usage when the provider returns it. Check plan costs and quota before running. Without a key the script exits before sending a request.
 
+## Phase 2A provider
+
+The backend provider package exposes typed, asynchronous text and structured generation. The Gemini smoke script uses that same package and synthetic educational input. Set `GEMINI_API_KEY` only in the API process environment or ignored `apps/api/.env`. The safe template documents model, output, timeout, retry and concurrency settings.
+
+The owner approved starting Phase 2A while live Gemini, remaining independent review and final Phase 1 CI acceptance are deferred. The observed GitHub Actions runs passed. Formal acceptance and live verification remain open. See the [Phase 2A report](docs/PHASE_2A_REPORT.md).
+
 ## Project documents
 
 | Document | Purpose |

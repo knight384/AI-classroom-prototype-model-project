@@ -1,6 +1,6 @@
 # Roadmap
 
-Phase 0 is complete. Phase 1 implementation and local verification are recorded in the [phase report](PHASE_1_REPORT.md). Close the live Gemini gate, obtain review approval, and verify hosted CI before advancing. Phase 2 remains pending.
+Phase 0 is complete. Phase 1 is implemented and published as draft PR #1, with successful push and PR workflow runs. The owner approved Phase 2A development while live Gemini, independent review and final Phase 1 CI acceptance are deferred. See the [Phase 1 report](PHASE_1_REPORT.md) and [Phase 2A report](PHASE_2A_REPORT.md).
 
 | Phase | Scope and entry point | Exit evidence |
 | --- | --- | --- |
@@ -9,5 +9,18 @@ Phase 0 is complete. Phase 1 implementation and local verification are recorded 
 | 2 · Classroom engine | Build the role graph, provider validation, quiz gate, deterministic grading, memory writes and retest selection. Follow [Architecture](ARCHITECTURE.md) and [Database](DATABASE.md). | Two-lesson integration proves branch overlap, correct feedback, restart safety and relevant retest. Real adapter passes reviewed fixtures before product integration. |
 | 3 · Authenticated web slice | Wire Supabase, jobs, durable submission, business projections, lesson history and memory controls. Build the [API](API_SPEC.md) and [UX](UI_UX.md). | Browser flow succeeds for new and returning learners. Cross-account, duplicate-tab, slow-provider and clear-memory cases pass. |
 | 4 · Pilot and verification | Prepare Docker deployment, recovery and privacy procedures. Run the [testing](TESTING.md) and [security](SECURITY.md) gate. | Measured staging quality/cost, tested restores and deletion, incident ownership and approvals before student enrollment. |
+
+### Phase 2 milestones
+
+| Milestone | Scope |
+| --- | --- |
+| 2A | Production LLM provider abstraction, Gemini integration and simulated SDK verification |
+| 2B | Lesson DTOs, concept catalog and deterministic grading |
+| 2C | Role prompts, agent contracts and output validation |
+| 2D | Fixed classroom graph, parallel agents, interruption and restart recovery |
+| 2E | Persistent learner observations, relevant recall and targeted retests |
+| 2F | Two-lesson integration, content evaluation and engine readiness |
+
+Only 2A is authorized under the current development exception.
 
 Phases are sequential and each has a reproducible test boundary. Use test doubles only in tests, keep checkpoint schema setup out of competing startup replicas, and verify actual SDK shapes before adopting examples. Future increments require separate requirements. Candidate increments include mastery and spaced repetition, textbook RAG and a Research Agent, adaptive difficulty and an Evaluator or Revision Agent, then Director-driven classroom interaction, voice and whiteboard.
