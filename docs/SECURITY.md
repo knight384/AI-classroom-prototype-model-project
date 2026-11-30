@@ -19,3 +19,7 @@ Block pilot enrollment until student eligibility, consent, processor terms, rete
 System instructions and JSON-encoded lesson data travel in separate provider fields. Keep learner identity out of agent inputs. Classmate receives only the topic and explanation. Validate generated shapes, sizes and entity IDs before composing results. Treat all generated strings as untrusted text at any future rendering boundary.
 
 Expose only the learner quiz projection before submission. Keep internal answer keys and post-submission grading evidence private until authorization and submission checks exist. Tracker observations are tentative and carry the question and selected-option evidence, so downstream consumers can distinguish an inference from a verified belief.
+
+## Phase 2C workflow boundaries
+
+The workflow is an internal interface for trusted callers. Learner views and interrupt payloads project from the private checkpoint and exclude answer keys, prior notes, checkpoint identifiers and execution metadata. Results include designated answers only after completion. The checkpoint store itself contains quiz keys, learner context and submissions. Restrict its access and never serve raw checkpoints. Future API authorization and worker fencing remain required before exposing the workflow to users.

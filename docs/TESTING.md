@@ -21,3 +21,7 @@ From `apps/api`, run `uv run --locked pytest tests/test_providers.py -q` for the
 ## Phase 2B agent verification
 
 From `apps/api`, run `uv run --locked pytest tests/test_classroom_agents.py`. Synthetic Ohm's law fixtures emulate the provider's strict JSON validation. Cover prompt data separation, ID matching, learner DTO projection, correction budgets, no-call grading, cancellation and evidence linkage. The full suite also covers the Phase 1 database and Phase 2A provider regressions. Independent content review and a credentialed Gemini run remain necessary to assess factual quality.
+
+## Phase 2C workflow verification
+
+From `apps/api`, run `uv run --locked pytest tests/test_classroom_workflow.py -ra`. A synchronization barrier proves both branches start before either completes. The recovery tests launch separate Python processes with real SQLite and, when `TEST_POSTGRES_DSN` is set, PostgreSQL. A generation-rejecting simulated provider in the resume process proves the paused assessment is reused. The suite also checks cancellation, replay conflicts, redacted failures and private quiz projections. Run the full suite for earlier phase regressions.

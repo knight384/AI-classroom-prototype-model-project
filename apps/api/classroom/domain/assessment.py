@@ -137,24 +137,31 @@ class SubmissionError(ValueError):
     """Submission does not match the private quiz."""
 
 
-def grade_quiz(quiz: InternalQuiz, answers: tuple[StudentAnswer, ...]) -> QuizScore:
+def validate_submission(
+    quiz: InternalQuiz, answers: tuple[StudentAnswer, ...]
+) -> tuple[StudentAnswer, ...]:
     expected = {item.learner.id for item in quiz.questions}
-    submitted = {answer.question_id: answer.selected_option_id for answer in answers}
+    submitted = {answer.question_id: answer for answer in answers}
     if len(submitted) != len(answers):
         raise SubmissionError("Duplicate submitted question identifiers")
     if set(submitted) - expected:
         raise SubmissionError("Unknown submitted question identifiers")
     if expected - set(submitted):
         raise SubmissionError("Missing answers")
+    return tuple(submitted[item.learner.id] for item in quiz.questions)
+
+
+def grade_quiz(quiz: InternalQuiz, answers: tuple[StudentAnswer, ...]) -> QuizScore:
+    accepted = validate_submission(quiz, answers)
     return QuizScore(
         results=tuple(
             GradedQuestionResult(
                 question_id=item.learner.id,
                 concept_id=item.learner.concept_id,
                 stem=item.learner.stem,
-                selected_option=item.option(submitted[item.learner.id]),
+                selected_option=item.option(answer.selected_option_id),
                 correct_option=item.option(item.answer_key.correct_option_id),
             )
-            for item in quiz.questions
+            for item, answer in zip(quiz.questions, accepted, strict=True)
         )
     )

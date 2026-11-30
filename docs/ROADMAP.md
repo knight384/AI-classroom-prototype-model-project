@@ -16,11 +16,11 @@ Phase 0 is complete. Phase 1 is implemented and published as draft PR #1, with s
 | --- | --- |
 | 2A | Production LLM provider abstraction, Gemini integration and simulated SDK verification |
 | 2B | Typed classroom domain, four independent agents, versioned prompts, quiz validation and deterministic assessment |
-| 2C | Fixed classroom graph, parallel agents, interruption and restart recovery |
+| 2C | Internal classroom engine, fixed parallel graph, learner-safe interruption and durable restart recovery. See the [Phase 2C report](PHASE_2C_REPORT.md). |
 | 2D | Engine durability and failure handling across the lesson and quiz lifecycle |
 | 2E | Persistent learner observations, relevant recall and targeted retests |
 | 2F | Two-lesson integration, content evaluation and engine readiness |
 
-The owner extended the exception to Phase 2B. Live Gemini, outstanding review and final Phase 1 acceptance remain open. Phase 2C requires separate authorization.
+The owner extended the exception to Phase 2B. Live Gemini, outstanding review and final Phase 1 acceptance remain open. The owner also authorized Phase 2C under the exception. Phase 2D requires separate authorization.
 
 Phases are sequential and each has a reproducible test boundary. Use test doubles only in tests, keep checkpoint schema setup out of competing startup replicas, and verify actual SDK shapes before adopting examples. Future increments require separate requirements. Candidate increments include mastery and spaced repetition, textbook RAG and a Research Agent, adaptive difficulty and an Evaluator or Revision Agent, then Director-driven classroom interaction, voice and whiteboard.

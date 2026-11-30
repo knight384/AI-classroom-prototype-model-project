@@ -50,7 +50,9 @@ class TrackerAgent:
     async def assess(
         self, quiz: InternalQuiz, answers: tuple[StudentAnswer, ...]
     ) -> AssessmentResult:
-        score = self.grade(quiz, answers)
+        return await self.analyze(self.grade(quiz, answers))
+
+    async def analyze(self, score: QuizScore) -> AssessmentResult:
         wrong = {str(item.question_id): item for item in score.results if not item.is_correct}
         if not wrong:
             return AssessmentResult(score=score, observations=())

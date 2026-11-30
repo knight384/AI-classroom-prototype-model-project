@@ -81,6 +81,10 @@ The owner approved starting Phase 2A while live Gemini, remaining independent re
 
 The local backend now provides four independent classroom agents, typed private and learner quiz models, and deterministic assessment. The agents consume the Phase 2A provider interface. See the [Phase 2B report](docs/PHASE_2B_REPORT.md) for invocation contracts, validation rules and verification. The owner approved Phase 2B development with live Gemini and remaining review gates deferred.
 
+## Phase 2C classroom workflow
+
+The backend now includes an async classroom engine with a fixed LangGraph topology, parallel quiz and doubt generation, a learner-safe pause, and checkpoint-backed resume. Inject the four agents and a saver using the interfaces in the [Phase 2C report](docs/PHASE_2C_REPORT.md). The existing backend HTTP surface remains the health endpoints. Verify with the full backend suite against SQLite and a disposable PostgreSQL database.
+
 ## Project documents
 
 | Document | Purpose |
