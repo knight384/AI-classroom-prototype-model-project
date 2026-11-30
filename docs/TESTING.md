@@ -25,3 +25,7 @@ From `apps/api`, run `uv run --locked pytest tests/test_classroom_agents.py`. Sy
 ## Phase 2C workflow verification
 
 From `apps/api`, run `uv run --locked pytest tests/test_classroom_workflow.py -ra`. A synchronization barrier proves both branches start before either completes. The recovery tests launch separate Python processes with real SQLite and, when `TEST_POSTGRES_DSN` is set, PostgreSQL. A generation-rejecting simulated provider in the resume process proves the paused assessment is reused. The suite also checks cancellation, replay conflicts, redacted failures and private quiz projections. Run the full suite for earlier phase regressions.
+
+## Phase 2D business persistence verification
+
+From `apps/api`, run `uv run --locked pytest tests/test_persistence.py -ra`. SQLite cases use disposable files. PostgreSQL cases require `TEST_POSTGRES_DSN` for an isolated test database with schema creation rights. Tests create and drop only their generated schemas. The suite checks upgrades, concurrent independent sessions, transactional rollback, owner scoping, memory evidence, and restart recovery across business and checkpoint storage. Run the full suite for Phase 1 through 2C regressions.

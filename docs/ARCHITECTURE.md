@@ -49,6 +49,12 @@ Use `InternalQuiz.for_learner()` for pre-submission output. It returns a separat
 
 The engine uses synchronous checkpoint durability and per-instance locks. It accepts supplied context and returns observations for later persistence. The fuller cross-worker and business transaction model below remains Phase 2D and Phase 3 work. See the [Phase 2C report](PHASE_2C_REPORT.md).
 
+## Phase 2D business persistence
+
+`classroom.storage` separates catalog, assessment and memory repositories from the injected `PersistentClassroom` and `StudentMemoryService`. A lesson and its epoch are recorded before generation. The published quiz is materialized from a durable learner-safe interrupt. A transaction accepts the submission and saves its deterministic score before the engine runs external feedback. Final feedback and compact observations commit together after comparing checkpoint grading with stored grading.
+
+The business database is the source of truth for assessment acceptance and memory invalidation. Checkpoints track executable progress. A retry republishes a paused checkpoint whose business commit failed, or resumes a previously accepted answer set. PostgreSQL owner-row locking and the SQLite writer lock serialize conflicting business writes. The same-process owner guard coordinates engine invocations and memory invalidation. Distributed provider execution and fencing remain outside this implementation. See the [Phase 2D report](PHASE_2D_REPORT.md).
+
 ## Target graph contract with business persistence
 
 | Node | Inputs | Writes |

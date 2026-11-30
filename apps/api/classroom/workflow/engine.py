@@ -11,6 +11,7 @@ from langgraph.types import Command, StateSnapshot
 from pydantic import ValidationError
 
 from classroom.agents.classmate import ClassmateAgent
+from classroom.agents.contracts import AgentExecutionMetadata
 from classroom.agents.quiz_master import QuizMasterAgent
 from classroom.agents.teacher import TeacherAgent
 from classroom.agents.tracker import TrackerAgent
@@ -57,6 +58,7 @@ class ClassroomEngine:
         self._graph: CompiledStateGraph = build_graph(
             teacher, quiz_master, classmate, tracker, saver
         )
+        self._saver = saver
         self._locks = tuple(asyncio.Lock() for _ in range(64))
 
     def _lock(self, lesson_id: UUID) -> asyncio.Lock:
@@ -180,3 +182,33 @@ class ClassroomEngine:
             )
         except (KeyError, ValidationError):
             raise WorkflowError(WorkflowErrorCode.INVALID_CHECKPOINT) from None
+
+    async def get_private_quiz(self, lesson_id: UUID) -> InternalQuiz:
+        """Internal persistence access. Never return this DTO to a learner."""
+        snapshot, state = await self._snapshot(lesson_id)
+        if self._visible_status(snapshot, state) != LessonStatus.AWAITING_ANSWERS:
+            raise WorkflowError(WorkflowErrorCode.NOT_READY)
+        try:
+            return InternalQuiz.model_validate(state["quiz"])
+        except (KeyError, ValidationError):
+            raise WorkflowError(WorkflowErrorCode.INVALID_CHECKPOINT) from None
+
+    async def get_feedback_metadata(self, lesson_id: UUID) -> AgentExecutionMetadata | None:
+        _, state = await self._snapshot(lesson_id)
+        if state["status"] != LessonStatus.COMPLETED:
+            raise WorkflowError(WorkflowErrorCode.NOT_READY)
+        value = state.get("tracker_metadata")
+        try:
+            return AgentExecutionMetadata.model_validate(value) if value else None
+        except ValidationError:
+            raise WorkflowError(WorkflowErrorCode.INVALID_CHECKPOINT) from None
+
+    async def delete_checkpoint(self, lesson_id: UUID) -> None:
+        """Caller must validate ownership and invalidate the lesson before deletion."""
+        async with self._lock(lesson_id):
+            try:
+                await self._saver.adelete_thread(
+                    _thread_config(lesson_id)["configurable"]["thread_id"]
+                )
+            except Exception:
+                raise WorkflowError(WorkflowErrorCode.CHECKPOINT_FAILURE) from None

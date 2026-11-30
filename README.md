@@ -26,7 +26,7 @@ if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 Pop-Location
 ```
 
-The migration initializes the revision table and creates the local SQLite data directory. The first domain tables belong to later phases. Relative SQLite paths resolve from the API working directory. To use PostgreSQL for the business migration, provision a database first and set `DATABASE_URL` to a `postgresql+psycopg://` connection URL. Keep credentials in the local environment or an ignored env file.
+The migration creates the local SQLite data directory and applies the business schema through revision `0002_student_memory`. Runtime startup does not apply migrations. Relative SQLite paths resolve from the API working directory. To use PostgreSQL for the business migration, provision a database first and set `DATABASE_URL` to a `postgresql+psycopg://` connection URL. Keep credentials in the local environment or an ignored env file.
 
 ## Start the apps
 
@@ -84,6 +84,10 @@ The local backend now provides four independent classroom agents, typed private 
 ## Phase 2C classroom workflow
 
 The backend now includes an async classroom engine with a fixed LangGraph topology, parallel quiz and doubt generation, a learner-safe pause, and checkpoint-backed resume. Inject the four agents and a saver using the interfaces in the [Phase 2C report](docs/PHASE_2C_REPORT.md). The existing backend HTTP surface remains the health endpoints. Verify with the full backend suite against SQLite and a disposable PostgreSQL database.
+
+## Phase 2D business storage
+
+The internal classroom service persists reviewed topics, owner-scoped lessons, immutable questions, accepted submissions, deterministic assessments and tentative learner observations. Open the business database and the checkpoint saver separately. See the [Phase 2D report](docs/PHASE_2D_REPORT.md) for usage, entity relationships and recovery boundaries.
 
 ## Project documents
 

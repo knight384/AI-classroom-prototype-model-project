@@ -24,3 +24,11 @@ No embeddings are required for the MVP. A later pgvector migration must specify 
 ## Phase 2C checkpoint implementation
 
 The workflow uses the LangGraph async SQLite or PostgreSQL saver and JSON-serializable model projections. Use a separate local checkpoint file for one worker. Run the explicit PostgreSQL checkpoint setup once from a serialized deployment job before opening worker checkpointers. Schema setup stays distinct from the business Alembic revision. Checkpoint state carries a schema version and private thread mapping. It contains accepted answers and computed results, and has no cross-database transaction with the future submission outbox, durable job queue or memory repository.
+
+## Phase 2D business schema
+
+Alembic revision `0002_student_memory` follows `0001_foundation` and creates 12 domain tables. It is applied separately from LangGraph saver setup. The runtime database factory enables SQLite foreign keys on every connection and normalizes read timestamps to UTC. The [Phase 2D report](PHASE_2D_REPORT.md) lists the implemented tables and relationships. The design table above also includes future jobs and idempotency records.
+
+A lesson's immutable quiz has private keys and scope-checked concept mappings. Answer and observation foreign keys include ownership and evidence. Unique accepted submissions and assessment rows bind one result to each lesson. The first transaction can retain scoring even if feedback never commits. Owner locks and expected epochs prevent old memory evidence from being inserted after a clear.
+
+The internal epoch-clear operation deletes recall observations, redacts detailed feedback and the saved learner view, invalidates active lessons, and records checkpoints for deletion. Failed checkpoint deletions stay pending for retry. The score and private question/answer evidence follow separate retention. No public full-erasure operation is exposed.

@@ -14,7 +14,7 @@ def invoke(backend, action, thread, *args):
         [sys.executable, "-m", "experiments.checkpoint", backend, action, thread, *args],
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=90,  # Includes process startup and SDK imports on Windows CI.
     )
     assert result.returncode == 0, result.stderr
     return json.loads(result.stdout)
