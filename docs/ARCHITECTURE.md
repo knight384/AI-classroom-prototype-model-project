@@ -43,9 +43,13 @@ The Gemini adapter keeps one overall deadline per request, bounds concurrent att
 
 Use `InternalQuiz.for_learner()` for pre-submission output. It returns a separate DTO, with no answer-key field. Tracker results contain designated answers and are appropriate only after submission. The quiz quality gate can reject structurally valid items through an injected reviewer. A structural pass alone cannot verify educational correctness.
 
-The graph contract below describes future composition. Quiz Master and Classmate share no mutable lesson state and may run concurrently through the same scoped provider.
+## Phase 2C workflow boundary
 
-## Graph contract
+`classroom.workflow` implements a fixed LangGraph graph and the internal `ClassroomEngine` service. Quiz Master and Classmate read the same explanation and own distinct state keys. A list-form fan-in waits for both before Teacher answers doubts. The engine publishes only the learner DTO and pauses for a validated submission. Grading and Tracker feedback run in separate checkpointed nodes, so a known feedback failure can retain the real score and expose a safe diagnostic.
+
+The engine uses synchronous checkpoint durability and per-instance locks. It accepts supplied context and returns observations for later persistence. The fuller cross-worker and business transaction model below remains Phase 2D and Phase 3 work. See the [Phase 2C report](PHASE_2C_REPORT.md).
+
+## Target graph contract with business persistence
 
 | Node | Inputs | Writes |
 | --- | --- | --- |
@@ -59,7 +63,7 @@ The graph contract below describes future composition. Quiz Master and Classmate
 
 Use fixed edges from teach to quiz and classmate, then a list-form join into answer_doubts. Every branch must finish for the barrier. Validation or timeout on a mandatory branch fails preparation and offers retry where safe. Each parallel node writes its own state key. Keep learner IDs and thread IDs inside trusted services. Keep the interrupt before any node side effect. Use the same thread on resume, with the graph version pinned for active runs. Treat state as private and build dedicated HTTP projections. See [LangGraph control flow](https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow), [interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts), and [checkpointers](https://docs.langchain.com/oss/python/langgraph/checkpointers).
 
-## Durability and recovery
+## Target durability and recovery
 
 1. Create a lesson and generation job in one transaction. The worker claims the job, executes until the interrupt, and publishes the public quiz snapshot plus an opaque gate token only after a durable checkpoint exists.
 2. Validate owner, token, status, exact answers and request fingerprint. Persist the submission and resume job atomically before acknowledging. A unique lesson-to-submission constraint prevents a second attempt from another tab.
