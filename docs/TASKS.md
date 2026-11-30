@@ -1,5 +1,13 @@
 # Implementation backlog
 
+## Foundation status
+
+- F1 implemented. The independent repo, application skeletons, version locks and local verification workflow are in place.
+- F2 implemented. Health endpoints, migration scaffold and restart-recovery experiment are available. See the phase report for both database results.
+- F3 smoke script implemented. Live provider execution is blocked until a Gemini API key is configured.
+
+Phase 1 stabilization is prepared for review on a feature branch. Live Gemini, publication approval, and hosted CI remain open. Engine, web slice and pilot work remain pending. See [Phase 1 report](PHASE_1_REPORT.md).
+
 | ID | Depends on | Deliverable and check |
 | --- | --- | --- |
 | F1 | Design review | Confirm isolated project Git root, scaffold web/API, setup uv/npm pins, CI, formatting, lint and type checks. Clean checkout resolves and builds with lockfiles. |
@@ -13,4 +21,4 @@
 | P1 | W2 | Containerize API/web/worker, verify migration order and backups, deploy staging and measure failure rates, latency and provider usage. |
 | P2 | P1 | Review educational accuracy, privacy and security controls. Exercise incident and restore procedures. Gate student-facing rollout. |
 
-See [Roadmap](ROADMAP.md) for phase exits. Start with F1, then F2 and F3 independently. Finish the live F3 gate before moving into the engine phase. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.
+See [Roadmap](ROADMAP.md) for phase exits. Finish the live F3 gate before moving into the engine phase. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.

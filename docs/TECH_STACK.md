@@ -1,5 +1,9 @@
 # Stack and verification
 
+## Phase 1 resolution
+
+The implementation uses Python 3.12.14, Node.js 24.15.0, npm 11.12.1 and uv 0.12.21 on Windows. The Python runtime bundles SQLite 3.53.1. The frontend uses TypeScript 5.9.3 because openapi-typescript 7.13.0 declares a TypeScript 5 peer contract. SQLAlchemy is installed with its asyncio extra. Stabilization uses ESLint 10.15.0 with the standalone Next 16.4.6 plugin, React Hooks 7.1.1, and typescript-eslint 8.74.0. The Next preset bundles import, JSX accessibility and general React plugins whose published peers exclude ESLint 10. The current lint configuration retains Next Core Web Vitals, Hooks and TypeScript rules. Use browser accessibility checks as specified in the testing plan. See [ESLint support](https://eslint.org/version-support/) and [Next lint configuration](https://nextjs.org/docs/app/api-reference/config/eslint). The exact resolved dependency graphs are in the lockfiles. The original candidates below record the design research. See [Phase 1 report](PHASE_1_REPORT.md) for execution results.
+
 Public documentation and publisher release artifacts checked on 30 November 2026. These are candidates for dependency resolution. A published version does not establish that the combined lockfile or deployment works.
 
 | Area | Candidate and evidence |

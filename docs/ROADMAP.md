@@ -1,5 +1,7 @@
 # Roadmap
 
+Phase 0 is complete. Phase 1 implementation and local verification are recorded in the [phase report](PHASE_1_REPORT.md). Close the live Gemini gate, obtain review approval, and verify hosted CI before advancing. Phase 2 remains pending.
+
 | Phase | Scope and entry point | Exit evidence |
 | --- | --- | --- |
 | 0 · Discovery and design | Analyze the PDF and verify documented APIs. Use [PDF analysis](PDF_ANALYSIS.md) and [stack evidence](TECH_STACK.md). | Reviewed reference mapping, target contracts and explicit verification gaps. |

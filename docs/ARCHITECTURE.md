@@ -1,5 +1,11 @@
 # Architecture
 
+## Phase 1 boundary
+
+The runtime contains the FastAPI health routes `/health` and `/api/v1/health`, a request ID and safe error envelope, and one dynamic Next.js page. The Next.js server probes the API on request with a deadline and no cache. Health routes measure service liveness. The business migration tracks the initial revision. Lab-only checkpoint and provider code lives in `apps/api/experiments` and is unwired from the runtime.
+
+The following architecture describes the classroom service to be built in later phases.
+
 ```mermaid
 flowchart LR
     Student --> Web["Next.js web and BFF"]
