@@ -77,6 +77,10 @@ The backend provider package exposes typed, asynchronous text and structured gen
 
 The owner approved starting Phase 2A while live Gemini, remaining independent review and final Phase 1 CI acceptance are deferred. The observed GitHub Actions runs passed. Formal acceptance and live verification remain open. See the [Phase 2A report](docs/PHASE_2A_REPORT.md).
 
+## Phase 2B classroom agents
+
+The local backend now provides four independent classroom agents, typed private and learner quiz models, and deterministic assessment. The agents consume the Phase 2A provider interface. See the [Phase 2B report](docs/PHASE_2B_REPORT.md) for invocation contracts, validation rules and verification. The owner approved Phase 2B development with live Gemini and remaining review gates deferred.
+
 ## Project documents
 
 | Document | Purpose |

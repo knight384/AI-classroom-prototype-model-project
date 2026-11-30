@@ -13,3 +13,9 @@ Treat generated text, model prompts, catalog inputs and learner data as untruste
 Store only the data required for the learning loop. Minimize provider payloads and omit identity and credentials. Verify provider terms, data handling, region and applicable school/parent consent requirements before any minor's data enters the system. Use a provider configuration approved for student data. Retention and account deletion responsibilities, backup windows, and operator access need explicit approval. Memory clear is separate from account erasure, and the UI explains retained lesson history.
 
 Block pilot enrollment until student eligibility, consent, processor terms, retention and deletion verification are approved. Capture deletion and incident events without personal content. Reapply deletion records when restoring backups. Test cross-account isolation, secret scanning, auth rotation, prompt injection and irrecoverable deletion windows in staging. Assign incident response and dependency patch ownership before launch.
+
+## Phase 2B classroom boundaries
+
+System instructions and JSON-encoded lesson data travel in separate provider fields. Keep learner identity out of agent inputs. Classmate receives only the topic and explanation. Validate generated shapes, sizes and entity IDs before composing results. Treat all generated strings as untrusted text at any future rendering boundary.
+
+Expose only the learner quiz projection before submission. Keep internal answer keys and post-submission grading evidence private until authorization and submission checks exist. Tracker observations are tentative and carry the question and selected-option evidence, so downstream consumers can distinguish an inference from a verified belief.

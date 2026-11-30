@@ -14,12 +14,12 @@ Phase 1 is published as draft PR #1. Push and PR CI passed. Final acceptance, in
 | F2 | F1 | Typed settings, minimal liveness/readiness, local DB paths, migrations and saver lifecycle. Reopen a paused synthetic graph on SQLite and Postgres and resume with the same thread. |
 | F3 | F1 | Google adapter capability spike. Verify model discovery, text and structured response with synthetic prompts, error classification and usage. Record credential-dependent gaps. |
 | 2A | F2 and approved exception | Implement and test the typed provider abstraction and Gemini adapter. Offline verification and the pending live gate are recorded in the [Phase 2A report](PHASE_2A_REPORT.md). |
-| E1 | 2A | Versioned lesson DTOs, concept catalog, deterministic grading and role output validation. Invalid payloads fail explicitly. |
-| E2 | E1 | Fixed graph with concurrent Quiz Master and Classmate, barrier, doubt replies, interrupt and restart recovery. Verify node timing and execution counters. |
-| E3 | E2 | Track exact evidence by question ID and select relevant memory. Prove independent learners, no stale recalls after correct retest or memory clear. |
+| 2B | 2A and approved exception | Implement versioned lesson DTOs, four independent role agents, deterministic assessment and output validation. See the [Phase 2B report](PHASE_2B_REPORT.md). |
+| 2C | 2B | Fixed graph with concurrent Quiz Master and Classmate, barrier, doubt replies, interrupt and restart recovery. Verify node timing and execution counters. |
+| E3 | 2C | Track exact evidence by question ID and select relevant memory. Prove independent learners, no stale recalls after correct retest or memory clear. |
 | W1 | E3 | Implement verified Supabase sessions, jobs, ownership-scoped routes, projection allowlists and idempotency. Contract and DB race tests pass. |
 | W2 | W1 | Build topic selection, lesson, quiz, result, history and memory views. Browser and accessibility walkthrough passes. |
 | P1 | W2 | Containerize API/web/worker, verify migration order and backups, deploy staging and measure failure rates, latency and provider usage. |
 | P2 | P1 | Review educational accuracy, privacy and security controls. Exercise incident and restore procedures. Gate student-facing rollout. |
 
-See [Roadmap](ROADMAP.md) for phase exits. The approved exception authorizes Phase 2A development. Keep F3 open and seek separate authorization before starting Phase 2B. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.
+See [Roadmap](ROADMAP.md) for phase exits. The approved exception authorizes development through Phase 2B. Keep F3 and outstanding review gates open and seek separate authorization before starting Phase 2C. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.
