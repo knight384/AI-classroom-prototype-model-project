@@ -2,15 +2,87 @@
 
 A planned web classroom for short lessons, quizzes, and follow-up practice informed by past mistakes. The first curriculum slice is English-language CBSE Class 9–10 physics.
 
+Phase 1 provides a FastAPI service, a Next.js development landing page with a live backend health check, migration scaffolding, and isolated LangGraph and Gemini feasibility experiments. The classroom learning flow begins in Phase 2.
+
 Official repository: [Multi-Agent Adaptive AI Classroom](https://github.com/knight384/AI-classroom-prototype-model-project).
 
-This branch contains the project design and implementation roadmap. Use a feature branch, focused commits, and a pull request for changes to main.
+Use a feature branch and a pull request for implementation changes. See the [Phase 1 report](docs/PHASE_1_REPORT.md) for the current review and provider gates.
+
+## Windows PowerShell setup
+
+Use Git, uv and Node.js 24 with npm 11. Commands start from the repository root. Check your location with `git rev-parse --show-toplevel`.
+
+```powershell
+uv python install 3.12
+Push-Location apps/api
+uv sync --locked
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+uv run --locked alembic upgrade head
+Pop-Location
+
+Push-Location apps/web
+npm.cmd ci --strict-peer-deps
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+Pop-Location
+```
+
+The migration initializes the revision table and creates the local SQLite data directory. The first domain tables belong to later phases. Relative SQLite paths resolve from the API working directory. To use PostgreSQL for the business migration, provision a database first and set `DATABASE_URL` to a `postgresql+psycopg://` connection URL. Keep credentials in the local environment or an ignored env file.
+
+## Start the apps
+
+Backend terminal, from project root:
+
+```powershell
+Set-Location apps/api
+uv run --locked python -m classroom
+```
+
+The backend listens on loopback, port 8000 by default. Try `Invoke-RestMethod http://127.0.0.1:8000/api/v1/health`. Both health routes report HTTP service liveness. Set `BACKEND_PORT` in the API env file and update the frontend URL if you change the port.
+
+Frontend terminal, from project root:
+
+```powershell
+Set-Location apps/web
+npm.cmd run dev
+```
+
+Open [localhost:3000](http://localhost:3000). The Next.js server checks the configured FastAPI URL on each page request. Refresh the page after starting or stopping the backend. The web uses `BACKEND_API_URL` server-side. Neither service requires a Gemini or Supabase credential to start.
+
+## Verify
+
+```powershell
+Push-Location apps/api
+uv audit --locked
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked pytest -ra
+uv run --locked python -m experiments.export_openapi
+Pop-Location
+Push-Location apps/web
+npm.cmd audit
+npm.cmd run generate:api
+npm.cmd run lint
+npm.cmd run typecheck
+npm.cmd run build
+Pop-Location
+```
+
+The SQLite graph test uses two Python processes with the same thread ID and checkpoint file. To also run PostgreSQL checkpoint and migration tests, set `TEST_POSTGRES_DSN` in your terminal to a **dedicated disposable test database** with schema setup permissions. Use the psycopg DSN format `postgresql://USER:PASSWORD@HOST:5432/DATABASE`. Then run `uv run --locked pytest -m postgres -ra` from `apps/api`. The test creates LangGraph checkpoint tables if needed and removes its own thread. The business migration uses a separate Alembic revision operation.
+
+From `apps/api`, set `GEMINI_API_KEY` through the environment or ignored `.env`, optionally set `GEMINI_MODEL`, and run `uv run --locked python -m experiments.gemini_smoke`. This makes two live generation calls using synthetic circuit prompts and reports usage when the provider returns it. Check plan costs and quota before running. Without a key the script exits before sending a request.
+
+## Phase 2A provider
+
+The backend provider package exposes typed, asynchronous text and structured generation. The Gemini smoke script uses that same package and synthetic educational input. Set `GEMINI_API_KEY` only in the API process environment or ignored `apps/api/.env`. The safe template documents model, output, timeout, retry and concurrency settings.
+
+The owner approved starting Phase 2A while live Gemini, remaining independent review and final Phase 1 CI acceptance are deferred. The observed GitHub Actions runs passed. Formal acceptance and live verification remain open. See the [Phase 2A report](docs/PHASE_2A_REPORT.md).
 
 ## Project documents
 
 | Document | Purpose |
 | --- | --- |
 | [AGENTS](AGENTS.md) | Persistent implementation rules |
+| [Phase 1 report](docs/PHASE_1_REPORT.md) | Executed checks, versions and remaining gates |
 | [PDF analysis](docs/PDF_ANALYSIS.md) | Reference behavior, source walkthrough and risks |
 | [PRD](docs/PRD.md) | MVP scope and acceptance criteria |
 | [Architecture](docs/ARCHITECTURE.md) | Boundaries, workflow and recovery |

@@ -1,5 +1,9 @@
 # Stack and verification
 
+## Phase 1 resolution
+
+The implementation uses Python 3.12.14, Node.js 24.15.0, npm 11.12.1 and uv 0.12.21 on Windows. The Python runtime bundles SQLite 3.53.1. The frontend uses TypeScript 5.9.3 because openapi-typescript 7.13.0 declares a TypeScript 5 peer contract. SQLAlchemy is installed with its asyncio extra. Stabilization uses ESLint 10.15.0 with the standalone Next 16.4.6 plugin, React Hooks 7.1.1, and typescript-eslint 8.74.0. The Next preset bundles import, JSX accessibility and general React plugins whose published peers exclude ESLint 10. The current lint configuration retains Next Core Web Vitals, Hooks and TypeScript rules. Use browser accessibility checks as specified in the testing plan. See [ESLint support](https://eslint.org/version-support/) and [Next lint configuration](https://nextjs.org/docs/app/api-reference/config/eslint). The exact resolved dependency graphs are in the lockfiles. The original candidates below record the design research. See [Phase 1 report](PHASE_1_REPORT.md) for execution results.
+
 Public documentation and publisher release artifacts checked on 30 November 2026. These are candidates for dependency resolution. A published version does not establish that the combined lockfile or deployment works.
 
 | Area | Candidate and evidence |
@@ -14,6 +18,10 @@ Public documentation and publisher release artifacts checked on 30 November 2026
 | Databases | [SQLite 3.54.1 upstream](https://www.sqlite.org/releaselog/current.html). Record actual `sqlite3.sqlite_version` from the selected Python runtime. Target [PostgreSQL 18.7](https://www.postgresql.org/support/versioning/) subject to host support. [pgvector 0.8.7 upstream](https://github.com/pgvector/pgvector) is future work. |
 | Auth | [Supabase JS 2.119.2](https://github.com/supabase/supabase-js/releases/tag/v2.119.2), [Supabase SSR 0.12.7](https://github.com/supabase/ssr/releases), and [Supabase JWT guidance](https://supabase.com/docs/guides/auth/jwts). Resolve the verification library and crypto extras during integration. |
 | Delivery | [Git 2.54.0](https://github.com/git/git/tags), [Docker Engine 29.10.1](https://docs.docker.com/engine/release-notes/29/) and [Compose 5.8.1](https://github.com/docker/compose/releases/tag/v5.8.1). Confirm installed Docker Desktop bundle on Windows and pin tested container images. |
+
+## Phase 2A provider
+
+The provider uses the locked Google Gen AI 3.6.1 SDK and its HTTPX2 transport dependency. Pydantic derives response schemas and performs strict local validation. SDK retries are disabled in favor of the adapter deadline and retry policy. No dependency manifest or lockfile changes were needed. Default model access remains a credentialed verification step. See [Gemini structured output](https://aistudio.google.com/docs/structured-output) and the [Phase 2A report](PHASE_2A_REPORT.md).
 
 ## Gemini and API verification
 
