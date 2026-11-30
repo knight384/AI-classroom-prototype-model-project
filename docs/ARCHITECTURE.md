@@ -37,6 +37,14 @@ Applications depend on `LLMProvider`, with typed `GenerationRequest`, `Generatio
 
 The Gemini adapter keeps one overall deadline per request, bounds concurrent attempts, and validates structured results against the caller's Pydantic model. The shared contract contains no SDK types. See the [Phase 2A report](PHASE_2A_REPORT.md) for routing, retry and validation decisions.
 
+## Phase 2B agent boundary
+
+`classroom.domain` owns immutable topic, concept, lesson, quiz, response and evidence models and deterministic grading. `classroom.agents` owns versioned prompt templates and four independently injectable agents. Teacher and Quiz Master select prior observations using concept membership. Classmate accepts only the current topic and explanation. Tracker compares IDs in Python and requests model feedback only for wrong choices.
+
+Use `InternalQuiz.for_learner()` for pre-submission output. It returns a separate DTO, with no answer-key field. Tracker results contain designated answers and are appropriate only after submission. The quiz quality gate can reject structurally valid items through an injected reviewer. A structural pass alone cannot verify educational correctness.
+
+The graph contract below describes future composition. Quiz Master and Classmate share no mutable lesson state and may run concurrently through the same scoped provider.
+
 ## Graph contract
 
 | Node | Inputs | Writes |
