@@ -170,13 +170,27 @@ class PersistentClassroom:
     async def get_assessment(self, owner: UUID, lesson_id: UUID) -> StoredAssessment:
         return await self._assessments.get_assessment(owner, lesson_id)
 
+    async def verify_published_checkpoint(self, owner: UUID, lesson_id: UUID) -> None:
+        await self._assessments.require_active(owner, lesson_id)
+        try:
+            quiz = await self._engine.get_private_quiz(lesson_id)
+        except WorkflowError as exc:
+            if exc.code not in {
+                WorkflowErrorCode.NOT_FOUND,
+                WorkflowErrorCode.NOT_READY,
+                WorkflowErrorCode.INVALID_CHECKPOINT,
+            }:
+                raise
+            raise StorageError(StorageCode.RECOVERY_REQUIRED) from None
+        await self._assessments.verify_checkpoint_quiz(owner, lesson_id, quiz)
+
     async def _finish(self, owner: UUID, accepted: AcceptedSubmission) -> StoredAssessment:
         lesson_id = accepted.lesson_id
         stored = await self.get_assessment(owner, lesson_id)
         if stored.completed_at is not None:
             return stored
         try:
-            await self._assessments.require_active(owner, lesson_id)
+            await self.verify_published_checkpoint(owner, lesson_id)
             await self._engine.submit_answers(lesson_id, accepted.answers)
             completed = await self._engine.get_assessment(lesson_id)
             metadata = await self._engine.get_feedback_metadata(lesson_id)

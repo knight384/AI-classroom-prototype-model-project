@@ -33,3 +33,10 @@ Epoch invalidation blocks old contexts and future writes immediately at the busi
 ## Phase 2E adaptive boundaries
 
 Recall validates owner, current epoch, topic membership and accepted incorrect evidence before using notes. The application supplies the retest target and does not send its observation ID or the original answer key to the model. Learner-facing adaptation flags exclude private observations and checkpoint addresses. Clear operations still invalidate stale graph context and report pending cleanup. Authentication and full erasure remain separate work.
+
+
+## Phase 2F worker and data boundaries
+
+The application takes explicit trusted UUIDs, returns learner-safe projections and logs operation, elapsed duration and normalized outcome. Existing provider metrics report request duration, retry count and available usage. Operational logs exclude generated lesson text, prompts, response payloads, submitted answers and keys. Untrusted model text remains data and the console demo renders it as plain text. Input schemas, scoped catalog selection and evidence validation reduce exposure. They do not establish educational truth or prevent every prompt injection.
+
+Before real student enrollment, independently review identity verification, worker authorization, rate limits, renderer escaping, retention, account erasure across business records and checkpoints, data access, and deployment isolation. Memory clearing is scoped to educational observations and affected checkpoint context. It does not fulfill account erasure. The single-worker guard is an interim execution boundary; jobs with distributed fencing remain a Phase 3 requirement.

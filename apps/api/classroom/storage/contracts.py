@@ -16,6 +16,7 @@ class StorageCode(StrEnum):
     STALE_EPOCH = "stale_epoch"
     UNAVAILABLE = "storage_unavailable"
     INCONSISTENT = "inconsistent_storage"
+    RECOVERY_REQUIRED = "recovery_required"
 
 
 class StorageError(ValueError):
@@ -32,6 +33,13 @@ class LessonRecord(DomainModel):
     status: Literal["created", "published", "submitted", "completed", "invalidated"]
     checkpoint_cleanup_pending: bool
     checkpoint_purged_at: datetime | None
+
+
+class LessonHistoryEntry(DomainModel):
+    lesson_id: UUID
+    topic_id: ConceptIdentifier
+    status: Literal["created", "published", "submitted", "completed", "invalidated"]
+    created_at: datetime
 
 
 class AcceptedSubmission(DomainModel):

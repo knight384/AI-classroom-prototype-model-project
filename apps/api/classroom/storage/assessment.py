@@ -27,13 +27,23 @@ from classroom.storage.adaptation import (
 from classroom.storage.catalog import reviewed_topic
 from classroom.storage.contracts import (
     AcceptedSubmission,
+    LessonHistoryEntry,
     LessonRecord,
     StorageCode,
     StorageError,
     StoredAssessment,
 )
 from classroom.storage.memory import add_observations
-from classroom.storage.models import Answer, Assessment, Lesson, Question, Quiz, Submission, Topic
+from classroom.storage.models import (
+    Answer,
+    Assessment,
+    Learner,
+    Lesson,
+    Question,
+    Quiz,
+    Submission,
+    Topic,
+)
 from classroom.storage.repository import Repository, as_utc, now, owned_lesson, require_current
 from classroom.workflow.contracts import (
     SCHEMA_VERSION,
@@ -186,6 +196,38 @@ class AssessmentRepository(Repository):
     async def get_lesson(self, owner: UUID, lesson_id: UUID) -> LessonRecord:
         async with self._read() as session:
             return _lesson_record(await owned_lesson(session, owner, lesson_id))
+
+    async def history(self, owner: UUID, *, limit: int = 20) -> tuple[LessonHistoryEntry, ...]:
+        if type(limit) is not int or not 1 <= limit <= 50:
+            raise StorageError(StorageCode.INVALID_INPUT)
+        async with self._read() as session:
+            if await session.get(Learner, owner) is None:
+                raise StorageError(StorageCode.NOT_FOUND)
+            rows = await session.scalars(
+                select(Lesson)
+                .where(Lesson.owner_id == owner)
+                .order_by(Lesson.created_at.desc(), Lesson.id.desc())
+                .limit(limit)
+            )
+            return tuple(
+                LessonHistoryEntry(
+                    lesson_id=row.id,
+                    topic_id=row.topic_id,
+                    status=row.status,
+                    created_at=as_utc(row.created_at),
+                )
+                for row in rows
+            )
+
+    async def verify_checkpoint_quiz(
+        self, owner: UUID, lesson_id: UUID, quiz: InternalQuiz
+    ) -> None:
+        async with self._read() as session:
+            lesson = await owned_lesson(session, owner, lesson_id)
+            if lesson.status == "invalidated":
+                raise StorageError(StorageCode.STALE_EPOCH)
+            if await _quiz(session, lesson) != quiz:
+                raise StorageError(StorageCode.RECOVERY_REQUIRED)
 
     async def require_active(self, owner: UUID, lesson_id: UUID) -> LessonRecord:
         async with self._owned_write(owner) as (session, learner):

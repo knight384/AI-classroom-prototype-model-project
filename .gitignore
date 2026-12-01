@@ -64,3 +64,4 @@ temp/
 *.swp
 *~
 *.pid
+*.classroom-worker.lock

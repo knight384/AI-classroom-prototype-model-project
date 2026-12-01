@@ -18,6 +18,7 @@ from classroom.domain.assessment import (
     validate_submission,
 )
 from classroom.domain.lesson import LessonExplanation, StudentLearningContext
+from classroom.observability import measure
 from classroom.providers.contracts import ProviderError
 from classroom.workflow.contracts import (
     DOUBT_ANSWERS,
@@ -82,7 +83,10 @@ def build_graph(
 
     async def teach(state: ClassroomState) -> ClassroomState:
         try:
-            reply = await teacher.explain(StudentLearningContext.model_validate(state["context"]))
+            with measure("agent", "teach"):
+                reply = await teacher.explain(
+                    StudentLearningContext.model_validate(state["context"])
+                )
         except (ProviderError, AgentOutputError) as exc:
             return {"failure": _failure("teach", exc), "status": LessonStatus.FAILED.value}
         return {
@@ -93,20 +97,22 @@ def build_graph(
 
     async def quiz(state: ClassroomState) -> ClassroomState:
         try:
-            reply = await quiz_master.generate(
-                StudentLearningContext.model_validate(state["context"]),
-                LessonExplanation.model_validate(state["explanation"]),
-            )
+            with measure("agent", "quiz"):
+                reply = await quiz_master.generate(
+                    StudentLearningContext.model_validate(state["context"]),
+                    LessonExplanation.model_validate(state["explanation"]),
+                )
         except (ProviderError, AgentOutputError) as exc:
             return {"quiz_failure": _failure("quiz", exc)}
         return {"quiz": dump(reply.value), "quiz_metadata": dump(reply.metadata)}
 
     async def ask_doubts(state: ClassroomState) -> ClassroomState:
         try:
-            reply = await classmate.generate(
-                StudentLearningContext.model_validate(state["context"]).topic,
-                LessonExplanation.model_validate(state["explanation"]),
-            )
+            with measure("agent", "classmate"):
+                reply = await classmate.generate(
+                    StudentLearningContext.model_validate(state["context"]).topic,
+                    LessonExplanation.model_validate(state["explanation"]),
+                )
         except (ProviderError, AgentOutputError) as exc:
             return {"classmate_failure": _failure("classmate", exc)}
         return {
@@ -119,11 +125,12 @@ def build_graph(
         if failure:
             return {"failure": failure, "status": LessonStatus.FAILED.value}
         try:
-            reply = await teacher.answer_doubts(
-                StudentLearningContext.model_validate(state["context"]).topic,
-                LessonExplanation.model_validate(state["explanation"]),
-                DOUBTS.validate_python(state["doubts"]),
-            )
+            with measure("agent", "answer_doubts"):
+                reply = await teacher.answer_doubts(
+                    StudentLearningContext.model_validate(state["context"]).topic,
+                    LessonExplanation.model_validate(state["explanation"]),
+                    DOUBTS.validate_python(state["doubts"]),
+                )
         except (ProviderError, AgentOutputError) as exc:
             return {"failure": _failure("answer_doubts", exc), "status": LessonStatus.FAILED.value}
         return {
@@ -173,7 +180,8 @@ def build_graph(
         if score.correct_count == score.total_count:
             return {"observations": []}
         try:
-            reply = await tracker.analyze(score)
+            with measure("agent", "tracker"):
+                reply = await tracker.analyze(score)
         except (ProviderError, AgentOutputError) as exc:
             return {"observations": [], "feedback_failure": _failure("tracker", exc)}
         update: ClassroomState = {"observations": [dump(item) for item in reply.observations]}

@@ -85,3 +85,8 @@ Use fixed edges from teach to quiz and classmate, then a list-form join into ans
 Workers hold a per-lesson execution lock across graph invocation and fence business writes by job generation. Use a dedicated PostgreSQL session lock plus renewable job lease. An expired lease cannot authorize a second graph writer while the lock is held. Cancel on connection or ownership loss and test that any stale process cannot continue checkpoint writes before enabling multiworker mode. Until that gate passes, deploy one graph worker. SQLite development uses one worker. Provider calls are at-least-once under ambiguous timeouts. Persist job and attempt status, use bounded retries and per-learner/global limits, and avoid holding a business transaction across a model call.
 
 Poll lesson status initially. Set queue age, graph/branch latency, provider spend, retry and failure metrics. Scale worker concurrency against measured provider and DB capacity. Use a managed runtime and separate migration operation once hosting is chosen.
+
+
+## Integrated classroom worker
+
+The supported composition is the owner-scoped ClassroomApplication from open_classroom_application. It acquires a business database worker guard, wires the existing agents, graph, repositories and adaptive policy, and releases its resources when the worker exits. Provider calls remain outside business transactions. See the [integrated lifecycle and recovery diagram](CLASSROOM_ENGINE_GUIDE.md).
