@@ -30,6 +30,20 @@ def similar(left: str, right: str) -> bool:
     )
 
 
+def normalized_option(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text).casefold()
+    return " ".join(text.split()).rstrip(".?!").rstrip()
+
+
+def reused_retest(
+    stem: str, options: tuple[str, ...], original_stem: str, original_options: tuple[str, ...]
+) -> bool:
+    return similar(stem, original_stem) or (
+        {normalized_option(text) for text in options}
+        == {normalized_option(text) for text in original_options}
+    )
+
+
 class QuizOption(DomainModel):
     id: OptionId
     text: ShortText
@@ -45,12 +59,7 @@ class LearnerQuestion(DomainModel):
     def distinct_options(self) -> Self:
         if {option.id for option in self.options} != set(OptionId):
             raise ValueError("Option identifiers must be A, B, C and D exactly once")
-        texts = [
-            " ".join(unicodedata.normalize("NFKC", option.text).casefold().split())
-            .rstrip(".?!")
-            .rstrip()
-            for option in self.options
-        ]
+        texts = [normalized_option(option.text) for option in self.options]
         if not all(texts) or len(set(texts)) != len(texts):
             raise ValueError("Options must be distinct")
         return self

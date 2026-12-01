@@ -19,6 +19,7 @@ from classroom.domain.assessment import (
     QuizAnswerKey,
     QuizOption,
     QuizQuestion,
+    reused_retest,
 )
 from classroom.domain.lesson import (
     ConceptIdentifier,
@@ -60,6 +61,11 @@ def _assemble(
         raise AgentOutputError("Quiz count or concept identifiers are invalid")
     if target and items[0].concept_id != target:
         raise AgentOutputError("Question one must address the selected retest concept")
+    primary = context.adaptive_recall.primary_target if context.adaptive_recall else None
+    if primary and reused_retest(
+        items[0].stem, items[0].options, primary.original_stem, primary.original_options
+    ):
+        raise AgentOutputError("Question one must use fresh retest evidence")
     try:
         return InternalQuiz(
             topic_id=context.topic.id,
@@ -93,10 +99,19 @@ class QuizMasterAgent:
     ) -> AgentResult[InternalQuiz]:
         previous = context.relevant_misconceptions
         retest = previous[0] if previous else None
+        primary = context.adaptive_recall.primary_target if context.adaptive_recall else None
+        prompt = prompts.ADAPTIVE_QUIZ if primary else prompts.QUIZ
+        reference = retest.model_dump() if retest else None
+        if primary and reference is not None:
+            reference = {
+                **reference,
+                "previous_stem": primary.original_stem,
+                "previous_options": primary.original_options,
+            }
         data = {
             **lesson_data(context.topic, explanation),
             "concepts": [concept.model_dump() for concept in context.topic.concepts],
-            "retest": retest.model_dump() if retest else None,
+            "retest": reference,
             "count": checked_count(count),
         }
         requests: list[RequestMetadata] = []
@@ -104,7 +119,7 @@ class QuizMasterAgent:
         while True:
             try:
                 reply = await self._provider.generate_structured(
-                    prompts.QUIZ.request(**data, correction_requested=correction), QuizDraft
+                    prompt.request(**data, correction_requested=correction), QuizDraft
                 )
                 requests.append(reply.metadata)
                 quiz = _assemble(reply.value, context, count, retest.concept_id if retest else None)
@@ -119,5 +134,5 @@ class QuizMasterAgent:
             else:
                 if self._quality_gate is not None and not self._quality_gate(quiz):
                     raise AgentOutputError("Quiz failed its configured quality gate")
-                return result(quiz, prompts.QUIZ, *requests, corrected=correction)
+                return result(quiz, prompt, *requests, corrected=correction)
             correction = True

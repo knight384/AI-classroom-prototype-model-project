@@ -100,9 +100,7 @@ class ClassroomEngine:
         self, context: StudentLearningContext, *, lesson_id: UUID | None = None
     ) -> LearnerLesson:
         lesson_id = lesson_id or uuid4()
-        filtered = StudentLearningContext(
-            topic=context.topic, previous_misconceptions=context.relevant_misconceptions
-        )
+        filtered = context.relevant_only()
         async with self._lock(lesson_id):
             snapshot, state = await self._snapshot(lesson_id, allow_missing=True)
             if not state:
@@ -180,6 +178,14 @@ class ClassroomEngine:
                 observations=OBSERVATIONS.validate_python(state["observations"]),
                 feedback_failure=state.get("feedback_failure"),
             )
+        except (KeyError, ValidationError):
+            raise WorkflowError(WorkflowErrorCode.INVALID_CHECKPOINT) from None
+
+    async def get_learning_context(self, lesson_id: UUID) -> StudentLearningContext:
+        """Internal recovery access. Never return this context to a learner."""
+        _, state = await self._snapshot(lesson_id)
+        try:
+            return StudentLearningContext.model_validate(state["context"])
         except (KeyError, ValidationError):
             raise WorkflowError(WorkflowErrorCode.INVALID_CHECKPOINT) from None
 

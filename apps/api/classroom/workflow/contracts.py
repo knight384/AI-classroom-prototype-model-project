@@ -57,6 +57,12 @@ class LessonFailure(DomainModel):
     category: str
 
 
+class LessonAdaptation(DomainModel):
+    personalized: bool
+    prior_observations_available: bool
+    includes_targeted_retest: bool
+
+
 class LearnerLesson(DomainModel):
     lesson_id: UUID
     status: LessonStatus
@@ -65,6 +71,7 @@ class LearnerLesson(DomainModel):
     doubts: tuple[ClassmateDoubt, ...] = ()
     doubt_responses: tuple[TeacherDoubtResponse, ...] = ()
     failure: LessonFailure | None = None
+    adaptation: LessonAdaptation | None = None
 
 
 class CompletedAssessment(DomainModel):

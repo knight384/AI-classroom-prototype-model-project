@@ -40,6 +40,12 @@ class AcceptedSubmission(DomainModel):
     answers: tuple[StudentAnswer, ...]
 
 
+class RetestOutcome(DomainModel):
+    includes_targeted_retest: bool
+    observation_resolved: bool
+    revision_may_help: bool
+
+
 class StoredAssessment(DomainModel):
     lesson_id: UUID
     submission_id: UUID
@@ -48,6 +54,7 @@ class StoredAssessment(DomainModel):
     observations: tuple[MisconceptionObservation, ...]
     feedback_failure: LessonFailure | None = None
     completed_at: datetime | None
+    retest: RetestOutcome | None = None
 
 
 class MemoryObservation(DomainModel):

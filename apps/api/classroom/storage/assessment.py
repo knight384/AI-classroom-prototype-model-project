@@ -17,6 +17,13 @@ from classroom.domain.assessment import (
     validate_submission,
 )
 from classroom.domain.lesson import StudentLearningContext
+from classroom.storage.adaptation import (
+    adaptive_target,
+    bind_adaptive_target,
+    resolve_adaptive_retest,
+    retest_outcome,
+    validate_recalled_evidence,
+)
 from classroom.storage.catalog import reviewed_topic
 from classroom.storage.contracts import (
     AcceptedSubmission,
@@ -26,7 +33,7 @@ from classroom.storage.contracts import (
     StoredAssessment,
 )
 from classroom.storage.memory import add_observations
-from classroom.storage.models import Answer, Assessment, Lesson, Question, Quiz, Submission
+from classroom.storage.models import Answer, Assessment, Lesson, Question, Quiz, Submission, Topic
 from classroom.storage.repository import Repository, as_utc, now, owned_lesson, require_current
 from classroom.workflow.contracts import (
     SCHEMA_VERSION,
@@ -120,6 +127,7 @@ async def _stored_assessment(
             for item in record.feedback
         ),
         completed_at=as_utc(record.completed_at) if record.completed_at is not None else None,
+        retest=await retest_outcome(session, lesson, submitted, record),
     )
 
 
@@ -135,6 +143,7 @@ class AssessmentRepository(Repository):
         encoded = json.dumps(dump(context), sort_keys=True, separators=(",", ":"))
         fingerprint = hashlib.sha256(encoded.encode()).hexdigest()
         async with self._owned_write(owner) as (session, learner):
+            recall = context.adaptive_recall
             if (context.previous_misconceptions and expected_epoch is None) or (
                 expected_epoch is not None and expected_epoch != learner.memory_epoch
             ):
@@ -147,9 +156,16 @@ class AssessmentRepository(Repository):
                     require_current(row, learner)
                 if row.context_digest != fingerprint:
                     raise StorageError(StorageCode.CONFLICT)
+                if row.status == "created":
+                    await validate_recalled_evidence(session, owner, context)
                 return _lesson_record(row)
             if await reviewed_topic(session, context.topic.id) != context.topic:
                 raise StorageError(StorageCode.INVALID_INPUT)
+            if recall is not None:
+                topic = await session.get(Topic, context.topic.id)
+                if topic is None or topic.catalog_version != recall.catalog_version:
+                    raise StorageError(StorageCode.CONFLICT)
+                await validate_recalled_evidence(session, owner, context)
             timestamp = now()
             row = Lesson(
                 id=lesson_id,
@@ -178,7 +194,13 @@ class AssessmentRepository(Repository):
             return _lesson_record(lesson)
 
     async def publish(
-        self, owner: UUID, lesson_id: UUID, quiz: InternalQuiz, view: LearnerLesson
+        self,
+        owner: UUID,
+        lesson_id: UUID,
+        quiz: InternalQuiz,
+        view: LearnerLesson,
+        *,
+        primary_retest_id: UUID | None = None,
     ) -> None:
         if (
             view.lesson_id != lesson_id
@@ -186,6 +208,8 @@ class AssessmentRepository(Repository):
             or view.quiz != quiz.for_learner()
             or view.explanation is None
             or view.explanation.topic_id != quiz.topic_id
+            or bool(view.adaptation and view.adaptation.includes_targeted_retest)
+            != (primary_retest_id is not None)
         ):
             raise StorageError(StorageCode.INVALID_INPUT)
         async with self._owned_write(owner) as (session, learner):
@@ -195,8 +219,15 @@ class AssessmentRepository(Repository):
                 raise StorageError(StorageCode.INVALID_INPUT)
             existing = await session.get(Quiz, lesson_id)
             if existing is not None:
-                if existing.learner_content != dump(view) or await _quiz(session, lesson) != quiz:
+                if (
+                    LearnerLesson.model_validate(existing.learner_content) != view
+                    or await _quiz(session, lesson) != quiz
+                ):
                     raise StorageError(StorageCode.CONFLICT)
+                if primary_retest_id is not None:
+                    target = await adaptive_target(session, lesson)
+                    if target is None or target.observation_id != primary_retest_id:
+                        raise StorageError(StorageCode.CONFLICT)
                 return
             timestamp = now()
             session.add(
@@ -209,7 +240,7 @@ class AssessmentRepository(Repository):
                 )
             )
             await session.flush()
-            session.add_all(
+            questions = tuple(
                 Question(
                     lesson_id=lesson.id,
                     id=item.learner.id,
@@ -223,6 +254,10 @@ class AssessmentRepository(Repository):
                 )
                 for position, item in enumerate(quiz.questions)
             )
+            session.add_all(questions)
+            if primary_retest_id is not None:
+                await session.flush()
+                await bind_adaptive_target(session, lesson, questions[0], primary_retest_id)
             lesson.status = "published"
             lesson.updated_at = timestamp
 
@@ -376,7 +411,8 @@ class AssessmentRepository(Repository):
             record.completed_at = timestamp
             lesson.status = "completed"
             lesson.updated_at = timestamp
-            add_observations(session, lesson, submitted, observations, metadata, timestamp)
+            await resolve_adaptive_retest(session, lesson, submitted, timestamp)
+            await add_observations(session, lesson, submitted, observations, metadata, timestamp)
             return StoredAssessment(
                 lesson_id=lesson.id,
                 submission_id=submitted.id,
@@ -385,4 +421,5 @@ class AssessmentRepository(Repository):
                 observations=observations,
                 feedback_failure=failure,
                 completed_at=timestamp,
+                retest=await retest_outcome(session, lesson, submitted, record),
             )
