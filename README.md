@@ -89,6 +89,10 @@ The backend now includes an async classroom engine with a fixed LangGraph topolo
 
 The internal classroom service persists reviewed topics, owner-scoped lessons, immutable questions, accepted submissions, deterministic assessments and tentative learner observations. Open the business database and the checkpoint saver separately. See the [Phase 2D report](docs/PHASE_2D_REPORT.md) for usage, entity relationships and recovery boundaries.
 
+## Phase 2E adaptive lessons
+
+The internal `AdaptiveClassroom` entry point selects a topic from a small reviewed synthetic physics catalog. Register the catalog explicitly with `install_catalog()`, then start an owned lesson by topic ID. The service ranks at most three current evidence-linked observations and binds at most one fresh retest. The [Phase 2E report](docs/PHASE_2E_REPORT.md) documents the selection policy, result flags and verification.
+
 ## Project documents
 
 | Document | Purpose |

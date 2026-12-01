@@ -34,8 +34,13 @@ class TeacherAgent:
         self._provider = provider
 
     async def explain(self, context: StudentLearningContext) -> AgentResult[LessonExplanation]:
+        prompt = (
+            prompts.ADAPTIVE_TEACH
+            if context.adaptive_recall and context.relevant_misconceptions
+            else prompts.TEACH
+        )
         reply = await self._provider.generate_text(
-            prompts.TEACH.request(
+            prompt.request(
                 topic=context.topic.title,
                 concepts=[concept.label for concept in context.topic.concepts],
                 previous_misconceptions=[
@@ -47,7 +52,7 @@ class TeacherAgent:
             explanation = LessonExplanation(topic_id=context.topic.id, text=reply.value)
         except ValidationError:
             raise AgentOutputError("Teacher returned an invalid explanation") from None
-        return result(explanation, prompts.TEACH, reply.metadata)
+        return result(explanation, prompt, reply.metadata)
 
     async def answer_doubts(
         self,

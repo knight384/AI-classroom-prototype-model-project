@@ -2,11 +2,13 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID, uuid5
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import case, delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from classroom.agents.contracts import AgentExecutionMetadata
 from classroom.domain.assessment import MisconceptionObservation
+from classroom.domain.lesson import PreviousMisconception, RecallCandidate
+from classroom.storage.adaptation import eligible_evidence, late_evidence_concepts
 from classroom.storage.contracts import MemoryObservation, StorageCode, StorageError
 from classroom.storage.models import (
     Answer,
@@ -22,7 +24,7 @@ from classroom.storage.models import (
 from classroom.storage.repository import Repository, as_utc, now, owned_lesson, require_current
 
 
-def add_observations(
+async def add_observations(
     session: AsyncSession,
     lesson: Lesson,
     submission: Submission,
@@ -31,6 +33,9 @@ def add_observations(
     timestamp: datetime,
 ) -> None:
     model = metadata.requests[-1].model if metadata and metadata.requests else None
+    superseded = await late_evidence_concepts(
+        session, lesson, submission, {item.evidence.concept_id for item in observations}
+    )
     session.add_all(
         Observation(
             id=uuid5(submission.id, str(item.evidence.question_id)),
@@ -41,7 +46,8 @@ def add_observations(
             concept_id=item.evidence.concept_id,
             memory_epoch=lesson.memory_epoch,
             note=item.possible_misconception,
-            status="unresolved",
+            status="resolved" if item.evidence.concept_id in superseded else "unresolved",
+            resolved_at=timestamp if item.evidence.concept_id in superseded else None,
             model_id=model,
             prompt_version=metadata.prompt_version if metadata else None,
             created_at=timestamp,
@@ -109,6 +115,37 @@ class MemoryRepository(Repository):
             )
             return tuple(_memory(item) for item in (await session.scalars(query)).all())
 
+    async def recall(
+        self, owner: UUID, *, direct: tuple[str, ...], related: tuple[str, ...]
+    ) -> tuple[int, tuple[RecallCandidate, ...]]:
+        async with self._read() as session:
+            learner = await session.get(Learner, owner)
+            if learner is None:
+                raise StorageError(StorageCode.NOT_FOUND)
+            eligible = set(direct) | set(related)
+            ranking = case((Observation.concept_id.in_(direct), 0), else_=1)
+            result = await session.execute(
+                eligible_evidence()
+                .join(Learner, Learner.id == Observation.owner_id)
+                .where(
+                    Observation.owner_id == owner,
+                    Observation.memory_epoch == learner.memory_epoch,
+                    Observation.memory_epoch == Learner.memory_epoch,
+                    Observation.concept_id.in_(eligible),
+                )
+                .order_by(ranking, Observation.created_at.desc(), Observation.id.desc())
+                .limit(3)
+            )
+            return learner.memory_epoch, tuple(
+                RecallCandidate(
+                    observation_id=note.id,
+                    misconception=PreviousMisconception(concept_id=note.concept_id, note=note.note),
+                    original_stem=question.stem,
+                    original_options=tuple(item["text"] for item in question.options),
+                )
+                for note, question in result.all()
+            )
+
     async def bind_retest(
         self, owner: UUID, lesson_id: UUID, question_id: UUID, observation_id: UUID
     ) -> None:
@@ -124,6 +161,9 @@ class MemoryRepository(Repository):
                 if existing.observation_id != observation_id:
                     raise StorageError(StorageCode.CONFLICT)
                 return
+            quiz = await session.get(Quiz, lesson.id)
+            if quiz is not None and quiz.learner_content.get("adaptation") is not None:
+                raise StorageError(StorageCode.INVALID_INPUT)
             question = await session.get(Question, (lesson_id, question_id))
             if (
                 lesson.status != "published"

@@ -83,6 +83,29 @@ class PersistentClassroom:
         async with self._memory.owner_lock(owner):
             return await self._start(owner, context, lesson_id or uuid4(), expected_epoch)
 
+    async def recover_preparation(
+        self, owner: UUID, lesson_id: UUID, topic_id: str
+    ) -> LearnerLesson | None:
+        async with self._memory.owner_lock(owner):
+            try:
+                lesson = await self._assessments.get_lesson(owner, lesson_id)
+            except StorageError as exc:
+                if exc.code != StorageCode.NOT_FOUND:
+                    raise
+                return None
+            if lesson.topic_id != topic_id:
+                raise StorageError(StorageCode.CONFLICT)
+            if lesson.status != "created":
+                return await self._assessments.get_published_view(owner, lesson_id)
+            await self._assessments.require_active(owner, lesson_id)
+            try:
+                context = await self._engine.get_learning_context(lesson_id)
+            except WorkflowError as exc:
+                if exc.code != WorkflowErrorCode.NOT_FOUND:
+                    raise
+                return None
+            return await self._start(owner, context, lesson_id, lesson.memory_epoch)
+
     async def _start(
         self,
         owner: UUID,
@@ -90,9 +113,7 @@ class PersistentClassroom:
         lesson_id: UUID,
         expected_epoch: int | None,
     ) -> LearnerLesson:
-        filtered = StudentLearningContext(
-            topic=context.topic, previous_misconceptions=context.relevant_misconceptions
-        )
+        filtered = context.relevant_only()
         lesson = await self._assessments.create_lesson(
             owner, lesson_id, filtered, expected_epoch=expected_epoch
         )
@@ -102,7 +123,14 @@ class PersistentClassroom:
             view = await self._engine.start_lesson(filtered, lesson_id=lesson.id)
             if view.status == LessonStatus.AWAITING_ANSWERS:
                 quiz = await self._engine.get_private_quiz(lesson.id)
-                await self._assessments.publish(owner, lesson.id, quiz, view)
+                recall = filtered.adaptive_recall
+                target = recall.primary_target if recall else None
+                if target is None:
+                    await self._assessments.publish(owner, lesson.id, quiz, view)
+                else:
+                    await self._assessments.publish(
+                        owner, lesson.id, quiz, view, primary_retest_id=target.observation_id
+                    )
             else:
                 await self._assessments.require_active(owner, lesson.id)
         except StorageError as exc:

@@ -26,7 +26,7 @@ class Prompt:
 TEACH = Prompt(
     "teacher.explanation",
     "1.0",
-    "Teach an Indian CBSE Class 9–10 learner in at most 180 words. Use understandable plain "
+    "Teach an Indian CBSE Class 9â€“10 learner in at most 180 words. Use understandable plain "
     "English, short paragraphs and one everyday Indian example. Correct relevant previous "
     "misconceptions early and connect them to the subject without assuming the learner's "
     "beliefs. End with the key formula or rule where applicable. No headings, Markdown or LaTeX.",
@@ -34,7 +34,7 @@ TEACH = Prompt(
 ANSWER_DOUBTS = Prompt(
     "teacher.doubts",
     "1.0",
-    "Answer each indexed doubt for an Indian CBSE Class 9–10 learner in at most 50 words. "
+    "Answer each indexed doubt for an Indian CBSE Class 9â€“10 learner in at most 50 words. "
     "Explicitly correct any false premise and explain why. Answer valid questions directly. "
     "Return the original index once per doubt, with no unrelated summary.",
 )
@@ -50,7 +50,7 @@ QUIZ = Prompt(
 ASK_DOUBTS = Prompt(
     "classmate.doubts",
     "1.0",
-    "As a curious CBSE Class 9–10 classmate, ask the requested number of distinct, natural "
+    "As a curious CBSE Class 9â€“10 classmate, ask the requested number of distinct, natural "
     "one-sentence doubts about conceptual gaps or edge cases. Avoid matters already explained.",
 )
 TRACK = Prompt(
@@ -59,4 +59,17 @@ TRACK = Prompt(
     "For each incorrect answer, infer a plausible misconception tentatively and give one "
     "short corrective explanation. Use at most 30 words total per observation. A wrong choice "
     "does not prove what the learner believes. Return each supplied question ID exactly once.",
+)
+
+ADAPTIVE_TEACH = Prompt(
+    TEACH.name,
+    "1.1",
+    TEACH.instruction + " Use each prior note as a possible misconception, not a confirmed belief. "
+    "Build a natural bridge from the related concept to the current topic.",
+)
+ADAPTIVE_QUIZ = Prompt(
+    QUIZ.name,
+    "1.1",
+    QUIZ.instruction + " Use a fresh scenario or calculation for question one. "
+    "Do not repeat or lightly paraphrase the previous question or copy its set of options.",
 )

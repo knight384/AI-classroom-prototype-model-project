@@ -55,6 +55,12 @@ The engine uses synchronous checkpoint durability and per-instance locks. It acc
 
 The business database is the source of truth for assessment acceptance and memory invalidation. Checkpoints track executable progress. A retry republishes a paused checkpoint whose business commit failed, or resumes a previously accepted answer set. PostgreSQL owner-row locking and the SQLite writer lock serialize conflicting business writes. The same-process owner guard coordinates engine invocations and memory invalidation. Distributed provider execution and fencing remain outside this implementation. See the [Phase 2D report](PHASE_2D_REPORT.md).
 
+## Phase 2E adaptive context
+
+`AdaptiveClassroom` builds a versioned context from reviewed topic focus concepts and one-hop prerequisite/related links. The owner-scoped memory repository ranks eligible evidence before the existing Teacher and parallel generation steps. Phase 2E keeps the workflow topology. A private context field carries the primary target and original question text for duplicate detection. Learner projections carry only boolean adaptation signals.
+
+The assessment repository validates the context against current evidence before generation, binds the application-selected target in the quiz publication transaction, and evaluates it during finalization. Retest credit and memory suppression depend on accepted question evidence and its ordering. Read and write transactions end before any provider call. See the [Phase 2E report](PHASE_2E_REPORT.md).
+
 ## Target graph contract with business persistence
 
 | Node | Inputs | Writes |

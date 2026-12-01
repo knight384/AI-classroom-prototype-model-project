@@ -29,3 +29,7 @@ The workflow is an internal interface for trusted callers. Learner views and int
 The storage service takes an explicit owner UUID from a trusted internal caller. It never derives ownership from request bodies. Composite parent references constrain lesson, answer and observation ownership, while SQLAlchemy binds input values and hides SQL parameters in errors. The business layer exposes learner DTOs before acceptance and keeps answer keys and detailed evidence private.
 
 Epoch invalidation blocks old contexts and future writes immediately at the business boundary. Checkpoint deletion is separate and reports pending cleanup. Assessment scores and private grading evidence have separate retention. Full erasure across archives, backups and multiple workers remains unverified. Authenticated ownership is still a Phase 3 requirement.
+
+## Phase 2E adaptive boundaries
+
+Recall validates owner, current epoch, topic membership and accepted incorrect evidence before using notes. The application supplies the retest target and does not send its observation ID or the original answer key to the model. Learner-facing adaptation flags exclude private observations and checkpoint addresses. Clear operations still invalidate stale graph context and report pending cleanup. Authentication and full erasure remain separate work.

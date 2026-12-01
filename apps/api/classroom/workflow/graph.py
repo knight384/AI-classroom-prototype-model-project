@@ -26,6 +26,7 @@ from classroom.workflow.contracts import (
     ClassroomState,
     JsonObject,
     LearnerLesson,
+    LessonAdaptation,
     LessonFailure,
     LessonStatus,
     dump,
@@ -47,6 +48,14 @@ def learner_view(state: ClassroomState) -> LearnerLesson:
         LessonStatus.COMPLETED,
     }:
         return LearnerLesson(lesson_id=state["lesson_id"], status=status, failure=failure)
+    recall = StudentLearningContext.model_validate(state["context"]).adaptive_recall
+    adaptation = None
+    if recall is not None:
+        adaptation = LessonAdaptation(
+            personalized=bool(recall.observation_ids),
+            prior_observations_available=bool(recall.observation_ids),
+            includes_targeted_retest=recall.primary_target is not None,
+        )
     return LearnerLesson(
         lesson_id=state["lesson_id"],
         status=status,
@@ -55,6 +64,7 @@ def learner_view(state: ClassroomState) -> LearnerLesson:
         doubts=DOUBTS.validate_python(state["doubts"]),
         doubt_responses=DOUBT_ANSWERS.validate_python(state["doubt_responses"]),
         failure=failure,
+        adaptation=adaptation,
     )
 
 
@@ -67,9 +77,7 @@ def build_graph(
 ) -> CompiledStateGraph:
     def load_context(state: ClassroomState) -> ClassroomState:
         context = StudentLearningContext.model_validate(state["context"])
-        filtered = StudentLearningContext(
-            topic=context.topic, previous_misconceptions=context.relevant_misconceptions
-        )
+        filtered = context.relevant_only()
         return {"context": dump(filtered), "status": LessonStatus.GENERATING_LESSON.value}
 
     async def teach(state: ClassroomState) -> ClassroomState:

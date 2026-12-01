@@ -64,9 +64,47 @@ class PreviousMisconception(DomainModel):
     note: QuestionText
 
 
+class RecallCandidate(DomainModel):
+    observation_id: UUID
+    misconception: PreviousMisconception
+    original_stem: QuestionText
+    original_options: tuple[ShortText, ...] = Field(min_length=4, max_length=4)
+
+
+class AdaptiveRecall(DomainModel):
+    memory_epoch: int = Field(ge=0)
+    catalog_version: str = Field(min_length=1, max_length=32)
+    policy_version: str = Field(min_length=1, max_length=32)
+    observation_ids: tuple[UUID, ...] = Field(max_length=3)
+    primary_target: RecallCandidate | None = None
+
+
 class StudentLearningContext(DomainModel):
     topic: LearningTopic
     previous_misconceptions: tuple[PreviousMisconception, ...] = Field(default=(), max_length=3)
+
+    adaptive_recall: AdaptiveRecall | None = Field(
+        default=None, exclude_if=lambda value: value is None, repr=False
+    )
+
+    def model_post_init(self, __context) -> None:
+        recall = self.adaptive_recall
+        if recall is None:
+            return
+        ids = recall.observation_ids
+        notes = self.previous_misconceptions
+        target = recall.primary_target
+        if len(set(ids)) != len(ids) or len(ids) != len(notes) or bool(ids) != bool(target):
+            raise ValueError("Inconsistent adaptive recall")
+        if self.relevant_misconceptions != notes:
+            raise ValueError("Adaptive recall must use reviewed topic concepts")
+        if target is not None and (
+            target.observation_id != ids[0] or target.misconception != notes[0]
+        ):
+            raise ValueError("Retest must target the first recalled observation")
+
+    def relevant_only(self) -> "StudentLearningContext":
+        return self.model_copy(update={"previous_misconceptions": self.relevant_misconceptions})
 
     @property
     def relevant_misconceptions(self) -> tuple[PreviousMisconception, ...]:

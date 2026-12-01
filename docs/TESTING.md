@@ -29,3 +29,7 @@ From `apps/api`, run `uv run --locked pytest tests/test_classroom_workflow.py -r
 ## Phase 2D business persistence verification
 
 From `apps/api`, run `uv run --locked pytest tests/test_persistence.py -ra`. SQLite cases use disposable files. PostgreSQL cases require `TEST_POSTGRES_DSN` for an isolated test database with schema creation rights. Tests create and drop only their generated schemas. The suite checks upgrades, concurrent independent sessions, transactional rollback, owner scoping, memory evidence, and restart recovery across business and checkpoint storage. Run the full suite for Phase 1 through 2C regressions.
+
+## Phase 2E adaptive verification
+
+From `apps/api`, run `uv run --locked pytest tests/test_adaptive.py -ra`. Use the same disposable PostgreSQL DSN as the persistence suite to exercise both dialects. Synthetic two-lesson tests cover related and unrelated topics, correct and incorrect retests, failure to generate feedback, copied question rejection, concurrent persistence, late evidence and checkpoint reopening. Run the full suite for the verification gate. Simulated provider tests exercise the policy and provide no factual-quality evidence.

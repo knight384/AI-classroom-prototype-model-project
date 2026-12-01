@@ -17,10 +17,10 @@ Phase 1 is published as draft PR #1. Push and PR CI passed. Final acceptance, in
 | 2B | 2A and approved exception | Implement versioned lesson DTOs, four independent role agents, deterministic assessment and output validation. See the [Phase 2B report](PHASE_2B_REPORT.md). |
 | 2C | 2B | Internal engine, fixed graph fan-out and fan-in, learner projection, interrupt/resume, and durable checkpoints. Verification is recorded in the [Phase 2C report](PHASE_2C_REPORT.md). |
 | 2D | 2C | Persist owned lessons, grading evidence and tentative observations. Verify concurrency, epoch invalidation and recovery. See the [Phase 2D report](PHASE_2D_REPORT.md). |
-| E3 | 2D | Add relevant memory ranking, adaptive retest selection and recovery policy. |
-| W1 | E3 | Implement verified Supabase sessions, jobs, ownership-scoped routes, projection allowlists and idempotency. Contract and DB race tests pass. |
+| 2E | 2D | Rank reviewed evidence, target one fresh retest, and reconcile resolution, late evidence and epochs. Verify two-lesson scenarios on both databases. See the [Phase 2E report](PHASE_2E_REPORT.md). |
+| W1 | 2E | Implement verified Supabase sessions, jobs, ownership-scoped routes, projection allowlists and idempotency. Contract and DB race tests pass. |
 | W2 | W1 | Build topic selection, lesson, quiz, result, history and memory views. Browser and accessibility walkthrough passes. |
 | P1 | W2 | Containerize API/web/worker, verify migration order and backups, deploy staging and measure failure rates, latency and provider usage. |
 | P2 | P1 | Review educational accuracy, privacy and security controls. Exercise incident and restore procedures. Gate student-facing rollout. |
 
-See [Roadmap](ROADMAP.md) for phase exits. The approved exception authorizes development through Phase 2D. Keep live Gemini and outstanding review gates open. Seek separate authorization before starting Phase 2E. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.
+See [Roadmap](ROADMAP.md) for phase exits. The approved exception authorizes development through Phase 2E. Keep live Gemini, educational evaluation and outstanding review gates open. Seek separate authorization before starting Phase 2F. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.
