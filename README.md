@@ -110,3 +110,8 @@ The internal `AdaptiveClassroom` entry point selects a topic from a small review
 | [Tasks](docs/TASKS.md) | Ordered backlog |
 | [Testing](docs/TESTING.md) | Verification strategy |
 | [Security](docs/SECURITY.md) | Trust boundaries and pilot gates |
+
+
+## Phase 2F classroom engine
+
+The trusted Python application service connects adaptive lessons, durable assessment, results, history and memory. The developer-only Gemini demonstration uses persistent SQLite. See the [classroom engine guide](docs/CLASSROOM_ENGINE_GUIDE.md), [educational evaluation](docs/EDUCATIONAL_EVALUATION.md) and [Phase 2F report](docs/PHASE_2F_REPORT.md).

@@ -33,3 +33,8 @@ From `apps/api`, run `uv run --locked pytest tests/test_persistence.py -ra`. SQL
 ## Phase 2E adaptive verification
 
 From `apps/api`, run `uv run --locked pytest tests/test_adaptive.py -ra`. Use the same disposable PostgreSQL DSN as the persistence suite to exercise both dialects. Synthetic two-lesson tests cover related and unrelated topics, correct and incorrect retests, failure to generate feedback, copied question rejection, concurrent persistence, late evidence and checkpoint reopening. Run the full suite for the verification gate. Simulated provider tests exercise the policy and provide no factual-quality evidence.
+
+
+## Integrated classroom verification
+
+Application cases run on both business backends when TEST_POSTGRES_DSN is set. They cover trusted owner isolation, singleton admission, durable assessment projections, replay, schema drift and accepted grades after checkpoint loss. They complement the existing durable cross-process recovery, parallel graph, transaction failure and two-lesson adaptive cases. See the [Phase 2F report](PHASE_2F_REPORT.md) for executed results and the [evaluation guide](EDUCATIONAL_EVALUATION.md) for offline and opt-in workloads.

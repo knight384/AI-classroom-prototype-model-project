@@ -30,3 +30,10 @@ Submission body has `gate_token` and `answers` as three objects with `question_i
 Retry uses the existing lesson only when the failure is safely resumable, and uses the existing durable submission for scoring. Once a submitted gate is consumed, completed retries of the same command replay the original acknowledgment. Refresh the lesson on 409. Stop polling at an actionable or terminal state. Back off during failures and honor Retry-After.
 
 Errors use `{code, message, request_id, field_errors?}`. Return 401 for invalid/missing auth, 404 for missing or cross-owner resources, 409 for stale or conflicting operations, 422 for failed input validation, 429 for application limit, and 503 for unavailable service. Strip validation input values from errors. Never serialize raw graph, provider or database objects.
+
+
+## Phase 2F internal contract and Phase 3 mapping
+
+The [engine guide](CLASSROOM_ENGINE_GUIDE.md) lists the implemented Python operations. The committed OpenAPI document still describes the foundation API. The classroom HTTP routes above remain proposed. The current worker returns in-process typed projections and uses a trusted UUID owner. Future authenticated routes must derive that owner from a verified identity and never trust an identity field in a request. Scope history, memory, results and mutation authorization to that owner, including background job execution.
+
+The worker optionally reuses a caller-provided lesson UUID and uses accepted answer equivalence for submission replay. The HTTP boundary needs durable intent keys bound to user and payload, cursor pagination for history, durable command receipt, and async jobs for generation, reconciliation and checkpoint cleanup. Map internal normalized failures to the published transport contract. Missing or foreign resources share not_found, conflicting answers yield conflict, invalidated lessons yield stale_epoch, and an unavailable or mismatched checkpoint yields recovery_required. A stored aggregate grade can exist while a full result is unavailable. Clearing memory may return pending checkpoint cleanup and does not erase account or all assessment data.

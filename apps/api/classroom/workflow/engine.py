@@ -192,7 +192,12 @@ class ClassroomEngine:
     async def get_private_quiz(self, lesson_id: UUID) -> InternalQuiz:
         """Internal persistence access. Never return this DTO to a learner."""
         snapshot, state = await self._snapshot(lesson_id)
-        if self._visible_status(snapshot, state) != LessonStatus.AWAITING_ANSWERS:
+        if self._visible_status(snapshot, state) not in {
+            LessonStatus.AWAITING_ANSWERS,
+            LessonStatus.PROCESSING_SUBMISSION,
+            LessonStatus.GRADING,
+            LessonStatus.COMPLETED,
+        }:
             raise WorkflowError(WorkflowErrorCode.NOT_READY)
         try:
             return InternalQuiz.model_validate(state["quiz"])

@@ -19,8 +19,8 @@ Phase 0 is complete. Phase 1 is implemented and published as draft PR #1, with s
 | 2C | Internal classroom engine, fixed parallel graph, learner-safe interruption and durable restart recovery. See the [Phase 2C report](PHASE_2C_REPORT.md). |
 | 2D | Transactional business storage, immutable assessment evidence, epoch-scoped student memory and checkpoint reconciliation. See the [Phase 2D report](PHASE_2D_REPORT.md). |
 | 2E | Reviewed synthetic catalog, deterministic memory retrieval, fresh targeted retests and evidence-ordered resolution. See the [Phase 2E report](PHASE_2E_REPORT.md). |
-| 2F | Two-lesson integration, content evaluation and engine readiness |
+| 2F | Integrated classroom service, reconciliation, evaluation harness and synthetic demo. See the [Phase 2F report](PHASE_2F_REPORT.md). |
 
-The owner extended the exception to Phase 2B. Live Gemini, outstanding review and final Phase 1 acceptance remain open. The owner also authorized Phase 2C under the exception. The owner authorized Phase 2D under the same exception. The owner authorized Phase 2E under the existing exception. Phase 2F requires separate authorization.
+The owner extended the exception to Phase 2B. Live Gemini, outstanding review and final Phase 1 acceptance remain open. The owner also authorized Phase 2C under the exception. The owner authorized Phase 2D under the same exception. The owner authorized Phase 2E under the existing exception. The owner authorized Phase 2F under the existing exception. Formal Phase 2 acceptance still requires live Gemini evidence, independent educational review and outstanding review. Phase 3 requires separate authorization.
 
 Phases are sequential and each has a reproducible test boundary. Use test doubles only in tests, keep checkpoint schema setup out of competing startup replicas, and verify actual SDK shapes before adopting examples. Future increments require separate requirements. Candidate increments include mastery and spaced repetition, textbook RAG and a Research Agent, adaptive difficulty and an Evaluator or Revision Agent, then Director-driven classroom interaction, voice and whiteboard.
