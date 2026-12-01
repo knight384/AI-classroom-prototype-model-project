@@ -23,3 +23,9 @@ Expose only the learner quiz projection before submission. Keep internal answer 
 ## Phase 2C workflow boundaries
 
 The workflow is an internal interface for trusted callers. Learner views and interrupt payloads project from the private checkpoint and exclude answer keys, prior notes, checkpoint identifiers and execution metadata. Results include designated answers only after completion. The checkpoint store itself contains quiz keys, learner context and submissions. Restrict its access and never serve raw checkpoints. Future API authorization and worker fencing remain required before exposing the workflow to users.
+
+## Phase 2D business storage boundaries
+
+The storage service takes an explicit owner UUID from a trusted internal caller. It never derives ownership from request bodies. Composite parent references constrain lesson, answer and observation ownership, while SQLAlchemy binds input values and hides SQL parameters in errors. The business layer exposes learner DTOs before acceptance and keeps answer keys and detailed evidence private.
+
+Epoch invalidation blocks old contexts and future writes immediately at the business boundary. Checkpoint deletion is separate and reports pending cleanup. Assessment scores and private grading evidence have separate retention. Full erasure across archives, backups and multiple workers remains unverified. Authenticated ownership is still a Phase 3 requirement.
