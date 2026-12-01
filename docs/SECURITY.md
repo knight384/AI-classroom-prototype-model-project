@@ -40,3 +40,8 @@ Recall validates owner, current epoch, topic membership and accepted incorrect e
 The application takes explicit trusted UUIDs, returns learner-safe projections and logs operation, elapsed duration and normalized outcome. Existing provider metrics report request duration, retry count and available usage. Operational logs exclude generated lesson text, prompts, response payloads, submitted answers and keys. Untrusted model text remains data and the console demo renders it as plain text. Input schemas, scoped catalog selection and evidence validation reduce exposure. They do not establish educational truth or prevent every prompt injection.
 
 Before real student enrollment, independently review identity verification, worker authorization, rate limits, renderer escaping, retention, account erasure across business records and checkpoints, data access, and deployment isolation. Memory clearing is scoped to educational observations and affected checkpoint context. It does not fulfill account erasure. The single-worker guard is an interim execution boundary; jobs with distributed fencing remain a Phase 3 requirement.
+
+
+## Phase 3A authentication
+
+Phase 3A trusts only HTTPS Supabase project JWKS, pins issuer, audience and asymmetric algorithms, limits refresh frequency and blocks expired caches during upstream failure. Verify token and account at the API before using the learner identity. Registration is closed by default. See [session and identity boundaries](SUPABASE_AUTH_SETUP.md).

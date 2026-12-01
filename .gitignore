@@ -65,3 +65,6 @@ temp/
 *~
 *.pid
 *.classroom-worker.lock
+
+apps/web/test-results/
+apps/web/playwright-report/

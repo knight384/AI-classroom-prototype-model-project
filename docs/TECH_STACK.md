@@ -30,3 +30,8 @@ Google documents [gemini-3.5-flash-lite](https://aistudio.google.com/docs/models
 Use `StateGraph.add_edge` and a list-form join, `interrupt`, `Command(resume=...)`, and an async saver. Verify versioned result shape when reading the interrupt. Use FastAPI lifespan for pools and provider resources and use HTTPBearer only to extract the token. Verify Supabase issuer, audience, signature and claim requirements explicitly. See [LangGraph checkpointer API](https://reference.langchain.com/python/langgraph/checkpoints), [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/#lifespan), [FastAPI HTTPBearer](https://fastapi.tiangolo.com/reference/security/#fastapi.security.HTTPBearer), and [Supabase SSR client setup](https://supabase.com/docs/guides/auth/server-side/creating-a-client).
 
 Phase 1 must resolve both lockfiles, import and build on target CI, verify both checkpoint backends and adapter shapes, and run a credentialed synthetic model discovery/text/schema smoke against the intended project when credentials are available. Project entitlement, billing tier, quotas, regional access, full toolchain compatibility, current managed PostgreSQL/pgvector support, and model response quality have yet to be verified. Record blocked live checks explicitly and complete them before declaring the related integration ready.
+
+
+## Phase 3A authentication
+
+Phase 3A adds @supabase/ssr 0.12.7 and @supabase/supabase-js 2.120.0 alongside Next.js 16.4.6 and React 19.3.0, and uses PyJWT 2.15.1 with cryptography on Python 3.12 and HTTPX for bounded asynchronous JWKS fetches. See the [Supabase SSR guide](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs) and [PyJWT API](https://pyjwt.readthedocs.io/en/stable/api.html).

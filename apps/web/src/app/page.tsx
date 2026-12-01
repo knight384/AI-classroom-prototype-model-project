@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { getBackendStatus } from "@/lib/backend";
 
@@ -22,6 +23,7 @@ export default async function Home() {
         <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
           A classroom for short lessons, quizzes, and follow-up practice informed by past mistakes.
         </p>
+        <Link href="/auth/login" className="inline-flex rounded-lg bg-red-800 px-4 py-2.5 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-800">Sign in</Link>
       </header>
       <Card className="space-y-3 p-6" aria-labelledby="backend-heading">
         <h2 id="backend-heading" className="text-sm font-semibold text-muted-foreground">

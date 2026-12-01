@@ -27,6 +27,13 @@ class Learner(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True)
     memory_epoch: Mapped[int] = mapped_column(default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    account_status: Mapped[str] = mapped_column(
+        String(8),
+        CheckConstraint(
+            "account_status IN ('active', 'inactive')", name="ck_learner_account_status"
+        ),
+        server_default="active",
+    )
 
 
 class Topic(Base):
