@@ -43,3 +43,8 @@ A correct accepted retest resolves its still-open target and suppresses older un
 ## Phase 2F reconciliation
 
 Business records are authoritative for ownership, published representations, accepted answers, deterministic score and completed results. A published or accepted assessment resumes only when its checkpoint quiz exactly matches the immutable business quiz, including its keys. A missing or mismatched checkpoint preserves any committed grade and requires explicit reconciliation. Checkpoint deletion remains retryable after memory clearing commits. SQLite uses a process admission lock beside the business file. PostgreSQL uses one advisory lock per business database on a dedicated connection. See the [engine guide](CLASSROOM_ENGINE_GUIDE.md).
+
+
+## Phase 3A authentication
+
+Migration 0003_learner_status adds an account state to the existing learner table without replacing it. Existing records default to active. The verified Supabase subject is the learner primary key. Idempotent concurrent provisioning uses the existing uniqueness constraint, preserves memory epoch and history, and never reactivates an inactive row.

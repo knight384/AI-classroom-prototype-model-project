@@ -1,9 +1,10 @@
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from classroom.domain.lesson import LearningTopic
+from classroom.domain.lesson import DomainModel, LearningTopic
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.models import Concept, Learner, Topic, TopicConcept
 from classroom.storage.repository import Repository, now
@@ -28,7 +29,20 @@ async def reviewed_topic(session: AsyncSession, topic_id: str) -> LearningTopic:
     )
 
 
+class LearnerAccount(DomainModel):
+    learner_id: UUID
+    status: Literal["active", "inactive"]
+
+
 class CatalogRepository(Repository):
+    async def provision_learner(self, owner: UUID) -> LearnerAccount:
+        await self.create_learner(owner)
+        async with self._read() as session:
+            row = await session.get(Learner, owner)
+            if row is None:
+                raise StorageError(StorageCode.NOT_FOUND)
+            return LearnerAccount(learner_id=row.id, status=row.account_status)
+
     async def create_learner(self, owner: UUID) -> None:
         try:
             async with self._transaction() as session:

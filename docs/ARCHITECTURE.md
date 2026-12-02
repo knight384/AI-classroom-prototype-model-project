@@ -90,3 +90,8 @@ Poll lesson status initially. Set queue age, graph/branch latency, provider spen
 ## Integrated classroom worker
 
 The supported composition is the owner-scoped ClassroomApplication from open_classroom_application. It acquires a business database worker guard, wires the existing agents, graph, repositories and adaptive policy, and releases its resources when the worker exits. Provider calls remain outside business transactions. See the [integrated lifecycle and recovery diagram](CLASSROOM_ENGINE_GUIDE.md).
+
+
+## Phase 3A authentication
+
+Phase 3A comprises a Next.js App Router session boundary, an independently verified API bearer principal, and an idempotent learner account repository. See the [authentication flow](PHASE_3A_REPORT.md) and [setup](SUPABASE_AUTH_SETUP.md).

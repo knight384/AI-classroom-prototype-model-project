@@ -38,3 +38,16 @@ From `apps/api`, run `uv run --locked pytest tests/test_adaptive.py -ra`. Use th
 ## Integrated classroom verification
 
 Application cases run on both business backends when TEST_POSTGRES_DSN is set. They cover trusted owner isolation, singleton admission, durable assessment projections, replay, schema drift and accepted grades after checkpoint loss. They complement the existing durable cross-process recovery, parallel graph, transaction failure and two-lesson adaptive cases. See the [Phase 2F report](PHASE_2F_REPORT.md) for executed results and the [evaluation guide](EDUCATIONAL_EVALUATION.md) for offline and opt-in workloads.
+
+
+## Phase 3A authentication
+
+Phase 3A uses generated asymmetric keys and an isolated JWKS transport in pytest. Browser tests exercise the Next.js flow using synthetic responses supplied only by the test process. See the [Phase 3A report](PHASE_3A_REPORT.md) for results and the [opt-in live check](SUPABASE_AUTH_SETUP.md).
+
+From apps/web, run the browser suite against the built app with Playwright Chromium.
+
+```powershell
+npm.cmd run build
+npx.cmd playwright install chromium --only-shell
+npm.cmd run test:auth -- --workers=1
+```

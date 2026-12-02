@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Literal
 
-from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -30,9 +30,43 @@ class Settings(BaseSettings):
     llm_max_output_tokens: int = Field(default=512, ge=1, le=65536)
     llm_max_concurrency: int = Field(default=4, ge=1, le=64)
     supabase_url: AnyHttpUrl | None = None
-    supabase_jwt_audience: str = "authenticated"
+    supabase_jwt_issuer: AnyHttpUrl | None = None
+    supabase_jwks_url: AnyHttpUrl | None = None
+    supabase_jwt_audience: str = Field(default="authenticated", min_length=1, max_length=128)
+    supabase_jwt_algorithms: tuple[Literal["ES256", "RS256"], ...] = Field(
+        default=("ES256", "RS256"), min_length=1, max_length=2
+    )
+    supabase_auth_timeout_seconds: float = Field(default=3, gt=0, le=10)
+    supabase_jwks_ttl_seconds: int = Field(default=300, ge=10, le=600)
 
-    @field_validator("gemini_api_key", "supabase_url", mode="before")
+    @property
+    def auth_issuer(self) -> str:
+        return f"{str(self.supabase_url).rstrip('/')}/auth/v1"
+
+    @property
+    def auth_jwks_url(self) -> str:
+        return f"{self.auth_issuer}/.well-known/jwks.json"
+
+    @model_validator(mode="after")
+    def validate_auth_origin(self):
+        origin = self.supabase_url
+        if origin is None:
+            if self.supabase_jwt_issuer or self.supabase_jwks_url:
+                raise ValueError("SUPABASE_URL is required with explicit Auth URLs")
+            return self
+        if (
+            origin.scheme != "https"
+            or origin.path not in ("/", None)
+            or any((origin.username, origin.password, origin.query, origin.fragment))
+            or (self.supabase_jwt_issuer and str(self.supabase_jwt_issuer) != self.auth_issuer)
+            or (self.supabase_jwks_url and str(self.supabase_jwks_url) != self.auth_jwks_url)
+        ):
+            raise ValueError("Configure the HTTPS Supabase origin and its matching Auth URLs")
+        return self
+
+    @field_validator(
+        "gemini_api_key", "supabase_url", "supabase_jwt_issuer", "supabase_jwks_url", mode="before"
+    )
     @classmethod
     def empty_is_none(cls, value: object) -> object:
         return None if isinstance(value, str) and not value.strip() else value

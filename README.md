@@ -115,3 +115,8 @@ The internal `AdaptiveClassroom` entry point selects a topic from a small review
 ## Phase 2F classroom engine
 
 The trusted Python application service connects adaptive lessons, durable assessment, results, history and memory. The developer-only Gemini demonstration uses persistent SQLite. See the [classroom engine guide](docs/CLASSROOM_ENGINE_GUIDE.md), [educational evaluation](docs/EDUCATIONAL_EVALUATION.md) and [Phase 2F report](docs/PHASE_2F_REPORT.md).
+
+
+## Phase 3A authentication
+
+Phase 3A adds synthetic Supabase authentication, a protected account page and an owner-scoped current learner endpoint. See [local setup](docs/SUPABASE_AUTH_SETUP.md) and the [Phase 3A report](docs/PHASE_3A_REPORT.md).
