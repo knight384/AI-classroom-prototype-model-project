@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from classroom.storage.contracts import StorageCode, StorageError
+from classroom.storage.fencing import admission_probe, verify_fence
 from classroom.storage.models import Learner, Lesson
 
 
@@ -58,6 +59,9 @@ class Repository:
 
     @asynccontextmanager
     async def _owned_write(self, owner: UUID) -> AsyncIterator[tuple[AsyncSession, Learner]]:
+        probe = admission_probe.get()
+        if probe is not None:
+            await probe()
         async with self._transaction() as session:
             # Take the PostgreSQL row lock or SQLite writer lock before reading.
             result = await session.execute(
@@ -67,4 +71,5 @@ class Repository:
                 raise StorageError(StorageCode.NOT_FOUND)
             learner = await session.get(Learner, owner)
             assert learner is not None
+            await verify_fence(session, learner, now())
             yield session, learner

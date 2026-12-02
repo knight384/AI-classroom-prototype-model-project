@@ -42,3 +42,8 @@ The worker optionally reuses a caller-provided lesson UUID and uses accepted ans
 ## Phase 3A authentication
 
 Implemented Phase 3A route: GET /v1/me derives the owner from verified Supabase claims, provisions an account if needed, and returns learner_id and status. Missing or invalid tokens return 401 with a Bearer challenge, inactive accounts return 403, and unavailable verification or storage returns 503. All account responses are private, no-store. Existing /health and /api/v1/health remain public. Classroom routes remain proposed.
+
+
+## Phase 3B durable jobs
+
+Phase 3B introduces internal prepare, submit and clear-memory commands. Each takes a verified Principal and idempotency token and returns a durable job receipt. Owner-scoped status excludes lease identifiers and educational payloads. The OpenAPI and public classroom routes remain unchanged. Phase 3C owns transport errors, opaque assessment gates and authorization adapters.

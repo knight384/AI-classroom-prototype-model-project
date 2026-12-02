@@ -51,3 +51,8 @@ npm.cmd run build
 npx.cmd playwright install chromium --only-shell
 npm.cmd run test:auth -- --workers=1
 ```
+
+
+## Phase 3B durable jobs
+
+Use uv run --locked pytest tests/test_jobs.py -ra with a disposable TEST_POSTGRES_DSN for both queue backends. The suite includes competing subprocesses, synthetic provider failure, durable retries, ownership fences and separate PostgreSQL advisory-connection termination. See the [Phase 3B report](PHASE_3B_REPORT.md).

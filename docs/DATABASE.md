@@ -48,3 +48,8 @@ Business records are authoritative for ownership, published representations, acc
 ## Phase 3A authentication
 
 Migration 0003_learner_status adds an account state to the existing learner table without replacing it. Existing records default to active. The verified Supabase subject is the learner primary key. Idempotent concurrent provisioning uses the existing uniqueness constraint, preserves memory epoch and history, and never reactivates an inactive row.
+
+
+## Phase 3B durable jobs
+
+Revision 0004_background_jobs creates jobs and idempotency_records. Jobs include logical operation, owner, optional lesson with composite epoch ownership, type, state, schedule, attempt limits, lease owner and expiry, generation, safe category and timestamps. Indexes support claim order, expiry and per-owner active counts. Receipts are unique by owner, operation, resource scope and hashed token. Request digest, receipt-to-job ownership and retention metadata remain durable. The receipt retention policy has no automatic expiration.

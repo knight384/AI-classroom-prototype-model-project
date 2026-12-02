@@ -30,7 +30,7 @@ Phases are sequential and each has a reproducible test boundary. Use test double
 | Milestone | Scope |
 | --- | --- |
 | 3A | Authentication, verified identity and account management |
-| 3B | Durable jobs, worker authorization and fencing |
+| 3B | Durable commands, queue leases, business fencing and recovery. See the [Phase 3B report](PHASE_3B_REPORT.md). |
 | 3C | Ownership-scoped classroom API, idempotency and response contracts |
 | 3D | Topic selection and classroom lesson experience |
 | 3E | Quiz submission, processing and assessment results |
@@ -38,4 +38,4 @@ Phases are sequential and each has a reproducible test boundary. Use test double
 | 3G | Authenticated browser regression, accessibility and reliability |
 | 3H | Staging and privacy readiness review before pilot authorization |
 
-Phase 3A was explicitly authorized while formal Phase 2 acceptance remains open. Phase 3B requires separate authorization.
+Phase 3A was explicitly authorized while formal Phase 2 acceptance remains open. Phase 3B was explicitly authorized. Phase 3C requires separate authorization.

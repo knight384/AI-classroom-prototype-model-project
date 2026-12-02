@@ -38,6 +38,26 @@ class Settings(BaseSettings):
     )
     supabase_auth_timeout_seconds: float = Field(default=3, gt=0, le=10)
     supabase_jwks_ttl_seconds: int = Field(default=300, ge=10, le=600)
+    worker_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._-]{1,64}$")
+    worker_poll_seconds: float = Field(default=1, ge=0.1, le=30)
+    worker_lease_seconds: float = Field(default=60, ge=3, le=600)
+    worker_heartbeat_seconds: float = Field(default=10, ge=0.25, le=120)
+    worker_max_attempts: int = Field(default=5, ge=1, le=20)
+    worker_owner_queue_limit: int = Field(default=20, ge=1, le=1000)
+    worker_retry_base_seconds: float = Field(default=2, ge=0.1, le=120)
+    worker_retry_max_seconds: float = Field(default=60, ge=0.1, le=900)
+    worker_concurrency: int = Field(default=1, ge=1, le=8)
+    worker_shutdown_seconds: float = Field(default=20, ge=0.1, le=300)
+    worker_checkpoint_file: Path | None = None
+    worker_checkpoint_dsn: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def validate_worker_timing(self):
+        if self.worker_heartbeat_seconds * 3 > self.worker_lease_seconds:
+            raise ValueError("The lease must allow at least three heartbeat intervals")
+        if self.worker_retry_base_seconds > self.worker_retry_max_seconds:
+            raise ValueError("The retry maximum must be at least the base delay")
+        return self
 
     @property
     def auth_issuer(self) -> str:
@@ -65,7 +85,14 @@ class Settings(BaseSettings):
         return self
 
     @field_validator(
-        "gemini_api_key", "supabase_url", "supabase_jwt_issuer", "supabase_jwks_url", mode="before"
+        "gemini_api_key",
+        "supabase_url",
+        "supabase_jwt_issuer",
+        "supabase_jwks_url",
+        "worker_id",
+        "worker_checkpoint_file",
+        "worker_checkpoint_dsn",
+        mode="before",
     )
     @classmethod
     def empty_is_none(cls, value: object) -> object:

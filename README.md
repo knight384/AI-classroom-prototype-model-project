@@ -120,3 +120,8 @@ The trusted Python application service connects adaptive lessons, durable assess
 ## Phase 3A authentication
 
 Phase 3A adds synthetic Supabase authentication, a protected account page and an owner-scoped current learner endpoint. See [local setup](docs/SUPABASE_AUTH_SETUP.md) and the [Phase 3A report](docs/PHASE_3A_REPORT.md).
+
+
+## Phase 3B durable jobs
+
+Phase 3B adds a dedicated database-backed classroom worker. See the [worker operations guide](docs/WORKER_OPERATIONS_GUIDE.md) for PowerShell bootstrap and the [phase report](docs/PHASE_3B_REPORT.md) for current verification.

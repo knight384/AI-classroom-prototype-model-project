@@ -19,7 +19,8 @@ from classroom.domain.assessment import (
 )
 from classroom.domain.lesson import LessonExplanation, StudentLearningContext
 from classroom.observability import measure
-from classroom.providers.contracts import ProviderError
+from classroom.providers.contracts import Outcome, ProviderError
+from classroom.storage.fencing import active_lease
 from classroom.workflow.contracts import (
     DOUBT_ANSWERS,
     DOUBTS,
@@ -69,6 +70,21 @@ def learner_view(state: ClassroomState) -> LearnerLesson:
     )
 
 
+def _retry_queued_preparation(error: Exception) -> None:
+    if (
+        active_lease.get() is not None
+        and isinstance(error, ProviderError)
+        and error.outcome
+        in {
+            Outcome.TIMEOUT,
+            Outcome.NETWORK,
+            Outcome.UNAVAILABLE,
+            Outcome.RATE_LIMIT,
+        }
+    ):
+        raise error
+
+
 def build_graph(
     teacher: TeacherAgent,
     quiz_master: QuizMasterAgent,
@@ -88,6 +104,7 @@ def build_graph(
                     StudentLearningContext.model_validate(state["context"])
                 )
         except (ProviderError, AgentOutputError) as exc:
+            _retry_queued_preparation(exc)
             return {"failure": _failure("teach", exc), "status": LessonStatus.FAILED.value}
         return {
             "explanation": dump(reply.value),
@@ -103,6 +120,7 @@ def build_graph(
                     LessonExplanation.model_validate(state["explanation"]),
                 )
         except (ProviderError, AgentOutputError) as exc:
+            _retry_queued_preparation(exc)
             return {"quiz_failure": _failure("quiz", exc)}
         return {"quiz": dump(reply.value), "quiz_metadata": dump(reply.metadata)}
 
@@ -114,6 +132,7 @@ def build_graph(
                     LessonExplanation.model_validate(state["explanation"]),
                 )
         except (ProviderError, AgentOutputError) as exc:
+            _retry_queued_preparation(exc)
             return {"classmate_failure": _failure("classmate", exc)}
         return {
             "doubts": [dump(item) for item in reply.value],
@@ -132,6 +151,7 @@ def build_graph(
                     DOUBTS.validate_python(state["doubts"]),
                 )
         except (ProviderError, AgentOutputError) as exc:
+            _retry_queued_preparation(exc)
             return {"failure": _failure("answer_doubts", exc), "status": LessonStatus.FAILED.value}
         return {
             "doubt_responses": [dump(item) for item in reply.value],
