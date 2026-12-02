@@ -1,0 +1,341 @@
+import asyncio
+from datetime import timedelta
+from uuid import UUID, uuid4
+
+import httpx
+from langgraph.checkpoint.memory import InMemorySaver
+from sqlalchemy import update
+from test_adaptive import power_quiz as power_quiz
+from test_auth import ORIGIN
+from test_auth import signer as signer
+from test_persistence import business_db as business_db
+from test_persistence import run_case
+from workflow_support import WorkflowProvider
+
+from classroom.config import Settings
+from classroom.http.main import create_app
+from classroom.job_contracts import JobState
+from classroom.providers.contracts import Outcome, ProviderError
+from classroom.runtime import open_admitted_classroom
+from classroom.storage.database import open_business_database
+from classroom.storage.jobs import JobRepository
+from classroom.storage.models import Job, Learner, Quiz
+from classroom.storage.repository import now
+from classroom.worker import Worker
+from classroom.workflow.engine import _thread_config
+
+
+def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, signer):
+    key, sign = signer
+
+    class SyntheticProvider(WorkflowProvider):
+        fail_feedback = False
+
+        async def generate_structured(self, request, response_model):
+            if self.fail_feedback and response_model.__name__ == "ObservationBatch":
+                raise ProviderError(Outcome.TIMEOUT)
+            return await super().generate_structured(request, response_model)
+
+    async def run():
+        owner, other = uuid4(), uuid4()
+        options = Settings(
+            supabase_url=ORIGIN,
+            classroom_signing_key="12" * 32,
+            database_url=business_db[1].render_as_string(hide_password=False),
+        )
+        from classroom.auth import SupabaseVerifier
+
+        provider = SyntheticProvider(quiz_payload)
+        saver = InMemorySaver()
+        async with (
+            httpx.AsyncClient(
+                transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"keys": [key]}))
+            ) as jwks,
+            open_business_database(business_db[1]) as sessions,
+            open_admitted_classroom(business_db[1], saver, provider) as (engine, probe),
+        ):
+            await engine.bootstrap_synthetic(owner)
+            app = create_app(options, verifier=SupabaseVerifier(options, jwks))
+            async with (
+                app.router.lifespan_context(app),
+                httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=app), base_url="http://test"
+                ) as client,
+            ):
+
+                async def send(method, path, *, user=owner, token=None, command=None, body=None):
+                    headers = {"Authorization": "Bearer " + (token or sign(sub=str(user)))}
+                    if command:
+                        headers["Idempotency-Key"] = command
+                    return await client.request(method, path, headers=headers, json=body)
+
+                assert (await client.get("/health/live")).status_code == 200
+                assert (await client.get("/health/ready")).status_code == 200
+                assert (await client.get("/v1/topics")).status_code == 401
+                assert (await send("GET", "/v1/topics", token="invalid")).status_code == 401
+                topics = await send("GET", "/v1/topics")
+                assert {item["id"] for item in topics.json()} >= {"ohms-law", "electric-power"}
+                assert topics.headers["cache-control"] == "private, no-store"
+                assert (
+                    await send("POST", "/v1/lessons", command="bad", body={"topic_id": "unknown"})
+                ).status_code == 422
+                forged = await send(
+                    "POST",
+                    "/v1/lessons",
+                    command="forge",
+                    body={"topic_id": "ohms-law", "owner_id": str(other)},
+                )
+                assert forged.status_code == 422 and str(other) not in forged.text
+                create = {"topic_id": "ohms-law"}
+                ack = await send("POST", "/v1/lessons", command="new", body=create)
+                assert ack.status_code == 202
+                path = ack.headers["location"]
+                first_id = ack.json()["lesson_id"]
+                assert (
+                    await send("POST", "/v1/lessons", command="new", body=create)
+                ).json() == ack.json()
+                conflicting = await send(
+                    "POST", "/v1/lessons", command="new", body={"topic_id": "electric-power"}
+                )
+                assert conflicting.status_code == 409
+                assert (await send("GET", path)).json()["status"] == "queued"
+                assert not provider.calls
+                assert (await send("GET", path, user=other)).status_code == 404
+                jobs = JobRepository(sessions)
+                worker = Worker(jobs, engine, options, probe)
+                lease = await jobs.claim(worker.identity, 60)
+                assert (await send("GET", path)).json()["status"] == "generating"
+                await worker.execute(lease)
+
+                view = (await send("GET", path)).json()
+                assert view["status"] == "awaiting_answers"
+                assert "correct_choice" not in str(view) and "answer_key" not in str(view)
+                gate = view["gate_token"]
+                assert (await send("GET", path)).json()["gate_token"] == gate
+                past = now() - timedelta(seconds=1)
+                async with sessions.begin() as session:
+                    quiz = await session.get(Quiz, UUID(first_id))
+                    original_expiry = quiz.gate_expires_at
+                    gate_id = quiz.gate_id
+                    quiz.gate_expires_at = past
+                expired_gate = app.state.classroom_reads.signer.gate(
+                    owner, UUID(first_id), gate_id, past
+                )
+                ids = [question["question_id"] for question in view["content"]["questions"]]
+                payload = {
+                    "gate_token": gate,
+                    "answers": [
+                        {"question_id": question, "choice": choice}
+                        for question, choice in zip(ids, "DBC", strict=True)
+                    ],
+                }
+                changed = {**payload, "gate_token": gate[:-1] + ("0" if gate[-1] != "0" else "1")}
+                submit_path = path + "/submission"
+                assert (await send("GET", path)).json()["action"] == "start_new_lesson"
+                expired = await send(
+                    "POST",
+                    submit_path,
+                    command="expired",
+                    body={**payload, "gate_token": expired_gate},
+                )
+                assert expired.status_code == 409 and expired.json()["code"] == "gate_expired"
+                async with sessions.begin() as session:
+                    quiz = await session.get(Quiz, UUID(first_id))
+                    quiz.gate_expires_at = original_expiry
+                assert (await send("POST", submit_path, command="changed", body=changed)).json()[
+                    "code"
+                ] == "invalid_gate"
+                assert (
+                    await send("POST", submit_path, command="foreign", body=payload, user=other)
+                ).status_code == 404
+                duplicate = {**payload, "answers": [payload["answers"][0]] * 3}
+                assert (
+                    await send("POST", submit_path, command="dup", body=duplicate)
+                ).status_code == 422
+                alternative = {
+                    **payload,
+                    "answers": [
+                        {"question_id": question, "choice": choice}
+                        for question, choice in zip(ids, "CBC", strict=True)
+                    ],
+                }
+                responses = await asyncio.gather(
+                    send("POST", submit_path, command="score-a", body=payload),
+                    send("POST", submit_path, command="score-b", body=alternative),
+                )
+                assert sorted(result.status_code for result in responses) == [202, 409]
+                winning = 0 if responses[0].status_code == 202 else 1
+                scoring = (await send("GET", path)).json()
+                assert scoring["status"] == "scoring"
+                assert "correct_choice" not in str(scoring)
+                async with sessions.begin() as session:
+                    await session.execute(
+                        update(Quiz).values(gate_expires_at=now() - timedelta(seconds=1))
+                    )
+                winning_key = ("score-a", "score-b")[winning]
+                winning_body = (payload, alternative)[winning]
+                replay = await send("POST", submit_path, command=winning_key, body=winning_body)
+                assert replay.json() == responses[winning].json()
+                await worker.execute(await jobs.claim(worker.identity, 60))
+                outcome = (await send("GET", path)).json()
+                assert outcome["status"] == "completed"
+                assert len(outcome["score"]["questions"]) == 3
+                assert "correct_choice" in outcome["score"]["questions"][0]
+
+                provider.quiz = power_quiz
+                related = await send(
+                    "POST", "/v1/lessons", command="related", body={"topic_id": "electric-power"}
+                )
+                related_path = related.headers["location"]
+                history = (await send("GET", "/v1/lessons?limit=1")).json()
+                cursor = history["next_cursor"]
+                assert (
+                    cursor
+                    and (
+                        await send("GET", "/v1/lessons?limit=1&cursor=" + cursor, user=other)
+                    ).status_code
+                    == 422
+                )
+                assert (await send("GET", "/v1/lessons?cursor=bad")).status_code == 422
+                assert (await send("GET", "/v1/lessons?limit=1&cursor=" + cursor)).json()["items"][
+                    0
+                ]["lesson_id"] == first_id
+                await worker.execute(await jobs.claim(worker.identity, 60))
+                related_view = (await send("GET", related_path)).json()
+                assert related_view["content"]["includes_targeted_retest"] is True
+                related_answers = [
+                    {"question_id": item["question_id"], "choice": choice}
+                    for item, choice in zip(
+                        related_view["content"]["questions"], "ADC", strict=True
+                    )
+                ]
+                cross = await send(
+                    "POST",
+                    related_path + "/submission",
+                    command="cross-gate",
+                    body={"gate_token": gate, "answers": related_answers},
+                )
+                assert cross.status_code == 409 and cross.json()["code"] == "invalid_gate"
+                provider.fail_feedback = True
+                accepted = await send(
+                    "POST",
+                    related_path + "/submission",
+                    command="related-score",
+                    body={"gate_token": related_view["gate_token"], "answers": related_answers},
+                )
+                assert accepted.status_code == 202
+                await worker.execute(await jobs.claim(worker.identity, 60))
+                related_result = (await send("GET", related_path)).json()
+                assert related_result["status"] == "completed"
+                assert related_result["score"]["correct_count"] == 2
+                assert related_result["score"]["feedback_status"] == "unavailable"
+                memory = await send("GET", "/v1/me/memory?limit=1")
+                assert memory.status_code == 200 and "submission_id" not in memory.text
+                third = await send("POST", "/v1/lessons", command="new-before-clear", body=create)
+                pending_path = third.headers["location"]
+                clear = await send("DELETE", "/v1/me/memory", command="clear")
+                assert clear.status_code == 202
+                assert (
+                    await send("DELETE", "/v1/me/memory", command="clear")
+                ).json() == clear.json()
+                assert (await send("GET", pending_path)).json()["status"] == "expired"
+                assert (await send("GET", "/v1/me/memory")).json()["items"] == []
+                operation_path = clear.headers["location"]
+                assert (await send("GET", operation_path, user=other)).status_code == 404
+                assert (await send("GET", operation_path)).json()["status"] == "pending"
+                await worker.execute(await jobs.claim(worker.identity, 60))
+                await worker.execute(await jobs.claim(worker.identity, 60))
+                assert (await send("GET", operation_path)).json()["status"] == "complete"
+                async with sessions.begin() as session:
+                    await session.execute(
+                        update(Learner).where(Learner.id == other).values(account_status="inactive")
+                    )
+                assert (await send("GET", "/v1/lessons", user=other)).status_code == 403
+
+    run_case(business_db, run)
+
+
+def test_retry_rate_and_checkpoint_loss(business_db, quiz_payload, signer):
+    public, sign = signer
+
+    async def run():
+        from classroom.auth import SupabaseVerifier
+
+        owner = uuid4()
+        options = Settings(
+            supabase_url=ORIGIN,
+            classroom_signing_key="23" * 32,
+            classroom_command_limit=4,
+            database_url=business_db[1].render_as_string(hide_password=False),
+        )
+        saver = InMemorySaver()
+        async with (
+            httpx.AsyncClient(
+                transport=httpx.MockTransport(
+                    lambda _: httpx.Response(200, json={"keys": [public]})
+                )
+            ) as jwks,
+            open_business_database(business_db[1]) as sessions,
+            open_admitted_classroom(business_db[1], saver, WorkflowProvider(quiz_payload)) as (
+                engine,
+                probe,
+            ),
+        ):
+            await engine.bootstrap_synthetic(owner)
+            app = create_app(options, verifier=SupabaseVerifier(options, jwks))
+            async with (
+                app.router.lifespan_context(app),
+                httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=app),
+                    base_url="http://test",
+                    headers={"Authorization": "Bearer " + sign(sub=str(owner))},
+                ) as client,
+            ):
+                created = await client.post(
+                    "/v1/lessons",
+                    json={"topic_id": "ohms-law"},
+                    headers={"Idempotency-Key": "prepare"},
+                )
+                path = created.headers["location"]
+                async with sessions.begin() as session:
+                    await session.execute(
+                        update(Job).values(state=JobState.FAILED, failure="attempts_exhausted")
+                    )
+                assert (await client.get(path)).json()["retry_allowed"] is True
+                retry = await client.post(path + "/retry", headers={"Idempotency-Key": "retry"})
+                assert retry.status_code == 202
+                assert (
+                    await client.post(path + "/retry", headers={"Idempotency-Key": "retry"})
+                ).json() == retry.json()
+                jobs = JobRepository(sessions)
+                worker = Worker(jobs, engine, options, probe)
+                await worker.execute(await jobs.claim(worker.identity, 60))
+                view = (await client.get(path)).json()
+                body = {
+                    "gate_token": view["gate_token"],
+                    "answers": [
+                        {"question_id": item["question_id"], "choice": "D"}
+                        for item in view["content"]["questions"]
+                    ],
+                }
+                accepted = await client.post(
+                    path + "/submission", headers={"Idempotency-Key": "score"}, json=body
+                )
+                assert accepted.status_code == 202
+                lease = await jobs.claim(worker.identity, 60)
+                await saver.adelete_thread(
+                    _thread_config(lease.lesson_id)["configurable"]["thread_id"]
+                )
+                await worker.execute(lease)
+                failed = (await client.get(path)).json()
+                assert failed["reason"] == "recovery_required" and failed["retry_allowed"] is False
+                assert failed["score"]["total_count"] == 3 and "questions" not in failed["score"]
+                blocked = await client.post(path + "/retry", headers={"Idempotency-Key": "unsafe"})
+                assert blocked.status_code == 409 and blocked.json()["code"] == "recovery_required"
+                assert (
+                    await client.delete("/v1/me/memory", headers={"Idempotency-Key": "fourth"})
+                ).status_code == 202
+                limited = await client.delete("/v1/me/memory", headers={"Idempotency-Key": "over"})
+                assert limited.status_code == 429 and limited.headers["retry-after"] == "60"
+
+    run_case(business_db, run)

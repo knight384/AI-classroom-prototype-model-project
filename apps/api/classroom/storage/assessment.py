@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from classroom.agents.contracts import AgentExecutionMetadata
+from classroom.api_signing import GATE_LIFETIME
 from classroom.domain.assessment import (
     InternalQuiz,
     LearnerQuestion,
@@ -339,6 +340,8 @@ class AssessmentRepository(Repository):
                     topic_id=lesson.topic_id,
                     learner_content=dump(view),
                     published_at=timestamp,
+                    gate_id=uuid4(),
+                    gate_expires_at=timestamp + GATE_LIFETIME,
                 )
             )
             await session.flush()

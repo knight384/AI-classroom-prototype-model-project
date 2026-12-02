@@ -1,11 +1,12 @@
 # HTTP API specification
 
-Planned OpenAPI contract. Next.js forwards same-origin authenticated requests with a Supabase bearer token to FastAPI. FastAPI derives owner from the verified subject. All IDs exposed to clients are opaque UUIDs. Return authenticated data with `Cache-Control: private, no-store`.
+Implemented OpenAPI contract. Next.js forwards same-origin authenticated requests with a Supabase bearer token to FastAPI. FastAPI derives owner from the verified subject. All IDs exposed to clients are opaque UUIDs. Return authenticated data with `Cache-Control: private, no-store`.
 
 | Method and path | Input | Success |
 | --- | --- | --- |
 | GET /health/live | None | 200 process health |
 | GET /health/ready | None | 200 or 503 minimal readiness |
+| GET /v1/me | Verified bearer token | 200 owner ID and active account status |
 | GET /v1/topics | No body | 200 reviewed topic IDs, labels and descriptions |
 | POST /v1/lessons | `{topic_id}`, Idempotency-Key | 202 with lesson ID, status and Location |
 | GET /v1/lessons | Optional cursor, limit 1–50, default 20 | 200 with newest-first lesson summaries and next cursor |
@@ -34,16 +35,19 @@ Errors use `{code, message, request_id, field_errors?}`. Return 401 for invalid/
 
 ## Phase 2F internal contract and Phase 3 mapping
 
-The [engine guide](CLASSROOM_ENGINE_GUIDE.md) lists the implemented Python operations. The committed OpenAPI includes foundation health checks and the Phase 3A account endpoint. The classroom HTTP routes above remain proposed. The current worker returns in-process typed projections and uses a trusted UUID owner. Future authenticated routes must derive that owner from a verified identity and never trust an identity field in a request. Scope history, memory, results and mutation authorization to that owner, including background job execution.
+The [engine guide](CLASSROOM_ENGINE_GUIDE.md) lists the implemented Python operations. The committed OpenAPI includes the classroom routes and existing public health aliases. The current worker returns in-process typed projections and uses a trusted UUID owner. Future authenticated routes must derive that owner from a verified identity and never trust an identity field in a request. Scope history, memory, results and mutation authorization to that owner, including background job execution.
 
 The worker optionally reuses a caller-provided lesson UUID and uses accepted answer equivalence for submission replay. The HTTP boundary needs durable intent keys bound to user and payload, cursor pagination for history, durable command receipt, and async jobs for generation, reconciliation and checkpoint cleanup. Map internal normalized failures to the published transport contract. Missing or foreign resources share not_found, conflicting answers yield conflict, invalidated lessons yield stale_epoch, and an unavailable or mismatched checkpoint yields recovery_required. A stored aggregate grade can exist while a full result is unavailable. Clearing memory may return pending checkpoint cleanup and does not erase account or all assessment data.
 
 
 ## Phase 3A authentication
 
-Implemented Phase 3A route: GET /v1/me derives the owner from verified Supabase claims, provisions an account if needed, and returns learner_id and status. Missing or invalid tokens return 401 with a Bearer challenge, inactive accounts return 403, and unavailable verification or storage returns 503. All account responses are private, no-store. Existing /health and /api/v1/health remain public. Classroom routes remain proposed.
+Implemented Phase 3A route: GET /v1/me derives the owner from verified Supabase claims, provisions an account if needed, and returns learner_id and status. Missing or invalid tokens return 401 with a Bearer challenge, inactive accounts return 403, and unavailable verification or storage returns 503. All account responses are private, no-store. Existing /health and /api/v1/health remain public. Classroom routes are implemented in Phase 3C.
 
 
 ## Phase 3B durable jobs
 
-Phase 3B introduces internal prepare, submit and clear-memory commands. Each takes a verified Principal and idempotency token and returns a durable job receipt. Owner-scoped status excludes lease identifiers and educational payloads. The OpenAPI and public classroom routes remain unchanged. Phase 3C owns transport errors, opaque assessment gates and authorization adapters.
+Phase 3B introduces internal prepare, submit and clear-memory commands. Each takes a verified Principal and idempotency token and returns a durable job receipt. Owner-scoped status excludes lease identifiers and educational payloads. Phase 3C adds the classroom OpenAPI routes, opaque gates and authorization adapters.
+
+
+The [Classroom API guide](CLASSROOM_API_GUIDE.md) covers gates, private no-store responses, linked operation status, pagination, owner limits, readiness and the gateway. A recovery-required scoring failure retains aggregate counts without exposing per-question answers until completion.

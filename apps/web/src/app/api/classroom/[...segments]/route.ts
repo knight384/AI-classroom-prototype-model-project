@@ -1,0 +1,132 @@
+import { type NextRequest } from "next/server";
+
+import { authServer } from "@/lib/auth-server";
+import { isSameOrigin } from "@/lib/auth-policy";
+
+const ID = "[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}";
+const ownedLesson = new RegExp("^lessons/" + ID + "$");
+const lessonCommand = new RegExp("^lessons/" + ID + "/(submission|retry)$");
+const cleanupStatus = new RegExp("^me/memory/operations/" + ID + "$");
+const cache = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
+
+function resultError(status: number, code: string, message: string) {
+  return Response.json({ code, message, request_id: crypto.randomUUID() }, { status, headers: cache });
+}
+
+async function bounded(stream: ReadableStream<Uint8Array> | null, max: number, signal: AbortSignal) {
+  signal.throwIfAborted();
+  const reader = stream?.getReader();
+  const buffer = new Uint8Array(max);
+  let length = 0;
+  if (!reader) return buffer.subarray(0, 0);
+  const cancel = () => { void reader.cancel().catch(() => undefined); };
+  signal.addEventListener("abort", cancel, { once: true });
+  try {
+    for (;;) {
+      const next = await reader.read();
+      signal.throwIfAborted();
+      if (next.done) return buffer.subarray(0, length);
+      if (length + next.value.byteLength > max) {
+        void reader.cancel().catch(() => undefined);
+        throw new RangeError("Request or response exceeds the configured limit");
+      }
+      buffer.set(next.value, length);
+      length += next.value.byteLength;
+    }
+  } finally {
+    signal.removeEventListener("abort", cancel);
+    reader.releaseLock();
+  }
+}
+
+function apiOrigin() {
+  try {
+    const url = new URL(process.env.BACKEND_API_URL ?? "");
+    if (url.href !== url.origin + "/") return null;
+    if (url.protocol === "https:") return url.origin;
+    if (url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname)) return url.origin;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+async function handle(request: NextRequest, context: RouteContext<"/api/classroom/[...segments]">) {
+  const { segments } = await context.params;
+  if (!segments.every((segment) => /^[A-Za-z0-9-]{1,70}$/.test(segment))) {
+    return resultError(404, "not_found", "Resource not found.");
+  }
+  const path = segments.join("/");
+  const method = request.method;
+  const allowed = method === "GET"
+    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path)
+    : method === "POST"
+      ? path === "lessons" || lessonCommand.test(path)
+      : method === "DELETE" && path === "me/memory";
+  if (!allowed) return resultError(404, "not_found", "Resource not found.");
+
+  const origin = apiOrigin();
+  const auth = await authServer();
+  if (!origin || !auth) return resultError(503, "gateway_unavailable", "Authentication or API configuration is required.");
+  if (method !== "GET" && !isSameOrigin(request.headers.get("origin"), auth.config.origin)) {
+    return resultError(403, "invalid_origin", "This request could not be verified.");
+  }
+  const url = new URL("/v1/" + path, origin);
+  for (const [key, value] of request.nextUrl.searchParams) {
+    const pageable = method === "GET" && ["lessons", "me/memory"].includes(path);
+    if (!pageable || !["limit", "cursor"].includes(key) || value.length > 512 || url.searchParams.has(key)) {
+      return resultError(422, "invalid_request", "Invalid query parameters.");
+    }
+    url.searchParams.set(key, value);
+  }
+
+  const deadline = AbortSignal.any([request.signal, AbortSignal.timeout(8000)]);
+  try {
+    const { data: identity } = await auth.client.auth.getClaims();
+    if (!identity?.claims.sub) return resultError(401, "unauthenticated", "Sign in to continue.");
+    const { data: session } = await auth.client.auth.getSession();
+    if (!session.session?.access_token) return resultError(401, "unauthenticated", "Sign in to continue.");
+    const headers = new Headers({ Authorization: "Bearer " + session.session.access_token, Accept: "application/json" });
+    let body: Uint8Array<ArrayBuffer> | undefined;
+    if (method !== "GET") {
+      const key = request.headers.get("idempotency-key");
+      if (!key || !/^[A-Za-z0-9_.:-]{1,128}$/.test(key)) {
+        return resultError(422, "invalid_request", "A valid idempotency key is required.");
+      }
+      headers.set("Idempotency-Key", key);
+      if (method === "POST" && !path.endsWith("/retry")) {
+        if (!/^application\/json(?:;|$)/i.test(request.headers.get("content-type") ?? "")) {
+          return resultError(422, "invalid_request", "Expected a JSON request.");
+        }
+        try {
+          body = await bounded(request.body, 16384, deadline);
+        } catch (error) {
+          if (error instanceof RangeError) return resultError(413, "request_too_large", "Request is too large.");
+          throw error;
+        }
+        headers.set("Content-Type", "application/json");
+      }
+    }
+    const upstream = await fetch(url, { method, headers, body, cache: "no-store", redirect: "error", signal: deadline });
+    if (!/^application\/json(?:;|$)/i.test(upstream.headers.get("content-type") ?? "")) {
+      return resultError(503, "gateway_unavailable", "The classroom API response is unavailable.");
+    }
+    const content = await bounded(upstream.body, 524288, deadline);
+    const reply = new Headers({ ...cache, "Content-Type": "application/json" });
+    const retryAfter = upstream.headers.get("retry-after");
+    if (retryAfter && /^\d{1,4}$/.test(retryAfter)) reply.set("Retry-After", retryAfter);
+    const requestId = upstream.headers.get("x-request-id");
+    if (requestId && /^[A-Za-z0-9-]{1,64}$/.test(requestId)) reply.set("X-Request-ID", requestId);
+    const location = upstream.headers.get("location");
+    if (location?.startsWith("/v1/") && (ownedLesson.test(location.slice(4)) || cleanupStatus.test(location.slice(4)))) {
+      reply.set("Location", "/api/classroom/" + location.slice(4));
+    }
+    return new Response(content, { status: upstream.status, headers: reply });
+  } catch {
+    return resultError(503, "gateway_unavailable", "The classroom API is temporarily unavailable.");
+  }
+}
+
+export const GET = handle;
+export const POST = handle;
+export const DELETE = handle;

@@ -53,3 +53,8 @@ Migration 0003_learner_status adds an account state to the existing learner tabl
 ## Phase 3B durable jobs
 
 Revision 0004_background_jobs creates jobs and idempotency_records. Jobs include logical operation, owner, optional lesson with composite epoch ownership, type, state, schedule, attempt limits, lease owner and expiry, generation, safe category and timestamps. Indexes support claim order, expiry and per-owner active counts. Receipts are unique by owner, operation, resource scope and hashed token. Request digest, receipt-to-job ownership and retention metadata remain durable. The receipt retention policy has no automatic expiration.
+
+
+## Phase 3C classroom API
+
+Revision 0005_classroom_transport adds persisted gate IDs and expiration to quizzes, indexes for owner command accounting and memory paging, and permits retry receipts. Existing lessons and receipts remain intact. Legacy published quizzes receive a gate when first served. Retry reuses the existing job ID, lesson and accepted submission.

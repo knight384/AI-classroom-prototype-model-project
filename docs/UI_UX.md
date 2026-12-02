@@ -19,3 +19,8 @@ Handle empty catalog, empty history, first lesson, long generation, retryable fa
 ## Phase 3A authentication
 
 The Phase 3A slice provides /auth/login, /auth/register, /auth/forgot, /auth/reset and /account. Forms use accessible names, keyboard focus, password visibility, pending and feedback states. The account page includes sign-out and distinguishes inactive, expired or unavailable access. Registration is closed by default and configuration-required pages remain usable without credentials.
+
+
+## Phase 3C classroom API
+
+Phase 3C exposes typed client operations and polling for future screens. Use the real lifecycle state, present scores only as provided, show expired and recovery actions, and stop polling on actionable or terminal states. The classroom interface remains Phase 3D work.

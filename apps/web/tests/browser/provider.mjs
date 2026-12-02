@@ -31,6 +31,14 @@ globalThis.fetch = async (input, init) => {
     if (url.pathname === "/v1/me" && new Headers(init?.headers ?? input?.headers).get("authorization")?.startsWith("Bearer ")) {
       return Response.json({ learner_id: subject, status: "active" });
     }
+    if (new Headers(init?.headers ?? input?.headers).get("authorization")?.startsWith("Bearer ")) {
+      if (url.pathname === "/v1/topics") return Response.json([{ id: "ohms-law", label: "Ohm's law" }]);
+      if (url.pathname === "/v1/lessons" && init?.method === "POST") {
+        return Response.json({ lesson_id: subject, status: "queued", poll_after_seconds: 2 }, {
+          status: 202, headers: { Location: "/v1/lessons/" + subject, "Retry-After": "2" },
+        });
+      }
+    }
     return Response.json({}, { status: 401 });
   }
   if (url.origin !== "https://auth.classroom.invalid") return original(input, init);

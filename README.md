@@ -125,3 +125,8 @@ Phase 3A adds synthetic Supabase authentication, a protected account page and an
 ## Phase 3B durable jobs
 
 Phase 3B adds a dedicated database-backed classroom worker. See the [worker operations guide](docs/WORKER_OPERATIONS_GUIDE.md) for PowerShell bootstrap and the [phase report](docs/PHASE_3B_REPORT.md) for current verification.
+
+
+## Phase 3C classroom API
+
+Phase 3C serves the authenticated classroom contract and a same-origin frontend gateway. See the [Classroom API guide](docs/CLASSROOM_API_GUIDE.md) and [verification report](docs/PHASE_3C_REPORT.md).
