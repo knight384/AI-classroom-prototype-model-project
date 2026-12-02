@@ -1,7 +1,8 @@
 """Resource composition and single-worker admission for the classroom application."""
 
+import asyncio
 import sys
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
@@ -27,6 +28,11 @@ from classroom.workflow.engine import ClassroomEngine
 
 # Database-local PostgreSQL advisory-lock namespace for this application.
 _WORKER_LOCK = 1532026625
+type AdmissionProbe = Callable[[], Awaitable[None]]
+
+
+async def _local_admission_probe() -> None:
+    pass
 
 
 @contextmanager
@@ -54,12 +60,12 @@ def _file_guard(database: Path) -> Iterator[None]:
 
 
 @asynccontextmanager
-async def _admit_worker(url: URL) -> AsyncIterator[None]:
+async def _admit_worker(url: URL) -> AsyncIterator[AdmissionProbe]:
     if url.get_backend_name() == "sqlite":
         if not url.database or url.database == ":memory:" or url.query:
             raise ApplicationError("file_required")
         with _file_guard(Path(url.database)):
-            yield
+            yield _local_admission_probe
         return
     if url.get_backend_name() != "postgresql":
         raise ApplicationError("unsupported_database")
@@ -70,8 +76,19 @@ async def _admit_worker(url: URL) -> AsyncIterator[None]:
             acquired = await connection.scalar(select(func.pg_try_advisory_lock(_WORKER_LOCK)))
             if not acquired:
                 raise ApplicationError("worker_busy")
-            # Dedicated connection. Closing it releases the session lock.
-            yield
+            backend_pid = await connection.scalar(select(func.pg_backend_pid()))
+            probe_lock = asyncio.Lock()
+
+            async def probe() -> None:
+                async with probe_lock:
+                    try:
+                        if await connection.scalar(select(func.pg_backend_pid())) == backend_pid:
+                            return
+                    except SQLAlchemyError:
+                        pass
+                    raise ApplicationError("worker_lock_lost")
+
+            yield probe
     except SQLAlchemyError:
         raise ApplicationError("worker_lock_unavailable") from None
     finally:
@@ -79,11 +96,11 @@ async def _admit_worker(url: URL) -> AsyncIterator[None]:
 
 
 @asynccontextmanager
-async def open_classroom_application(
+async def open_admitted_classroom(
     database_url: str | URL, saver: BaseCheckpointSaver, provider: LLMProvider
-) -> AsyncIterator[ClassroomApplication]:
+) -> AsyncIterator[tuple[ClassroomApplication, AdmissionProbe]]:
     url = make_url(database_url)
-    async with _admit_worker(url), open_business_database(url) as sessions:
+    async with _admit_worker(url) as probe, open_business_database(url) as sessions:
         catalog = CatalogRepository(sessions)
         memory = MemoryRepository(sessions)
         assessments = AssessmentRepository(sessions)
@@ -99,6 +116,14 @@ async def open_classroom_application(
         adaptive = AdaptiveClassroom(catalog, memory, persistent)
         app = ClassroomApplication(catalog, adaptive, assessments, memory, clearing, persistent)
         try:
-            yield app
+            yield app, probe
         finally:
             app.close()
+
+
+@asynccontextmanager
+async def open_classroom_application(
+    database_url: str | URL, saver: BaseCheckpointSaver, provider: LLMProvider
+) -> AsyncIterator[ClassroomApplication]:
+    async with open_admitted_classroom(database_url, saver, provider) as (app, _probe):
+        yield app

@@ -95,3 +95,8 @@ The supported composition is the owner-scoped ClassroomApplication from open_cla
 ## Phase 3A authentication
 
 Phase 3A comprises a Next.js App Router session boundary, an independently verified API bearer principal, and an idempotent learner account repository. See the [authentication flow](PHASE_3A_REPORT.md) and [setup](SUPABASE_AUTH_SETUP.md).
+
+
+## Phase 3B durable jobs
+
+Phase 3B composes the existing classroom engine in an admitted worker with renewable queue leases. Fencing covers job state and owner-scoped business write transactions. The saver remains separate and still requires one graph worker per database. See the [worker diagrams](WORKER_OPERATIONS_GUIDE.md).

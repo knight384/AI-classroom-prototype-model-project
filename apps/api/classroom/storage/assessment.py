@@ -33,6 +33,7 @@ from classroom.storage.contracts import (
     StorageError,
     StoredAssessment,
 )
+from classroom.storage.fencing import RESERVED_CONTEXT, active_lease
 from classroom.storage.memory import add_observations
 from classroom.storage.models import (
     Answer,
@@ -141,6 +142,57 @@ async def _stored_assessment(
     )
 
 
+async def accept_submission(
+    session: AsyncSession, learner: Learner, lesson_id: UUID, answers: tuple[StudentAnswer, ...]
+) -> AcceptedSubmission:
+    owner = learner.id
+    lesson = await owned_lesson(session, owner, lesson_id)
+    if lesson.status != "completed":
+        require_current(lesson, learner)
+    quiz = await _quiz(session, lesson)
+    try:
+        accepted = validate_submission(quiz, answers)
+    except SubmissionError:
+        raise StorageError(StorageCode.INVALID_INPUT) from None
+    submitted = await _submission(session, lesson)
+    if submitted is not None:
+        previous = validate_submission(quiz, _answers(await _answer_rows(session, submitted)))
+        if accepted != previous:
+            raise StorageError(StorageCode.CONFLICT)
+        return AcceptedSubmission(id=submitted.id, lesson_id=lesson.id, answers=accepted)
+    score = grade_quiz(quiz, accepted)
+    timestamp = now()
+    submitted = Submission(id=uuid4(), lesson_id=lesson.id, owner_id=owner, accepted_at=timestamp)
+    session.add(submitted)
+    await session.flush()
+    session.add_all(
+        Answer(
+            lesson_id=lesson.id,
+            owner_id=owner,
+            submission_id=submitted.id,
+            question_id=result.question_id,
+            selected_option_id=result.selected_option.id.value,
+            is_correct=result.is_correct,
+        )
+        for result in score.results
+    )
+    session.add(
+        Assessment(
+            lesson_id=lesson.id,
+            owner_id=owner,
+            submission_id=submitted.id,
+            correct_count=score.correct_count,
+            total_count=score.total_count,
+            feedback_status="pending",
+            feedback=[],
+            graded_at=timestamp,
+        )
+    )
+    lesson.status = "submitted"
+    lesson.updated_at = timestamp
+    return AcceptedSubmission(id=submitted.id, lesson_id=lesson.id, answers=accepted)
+
+
 class AssessmentRepository(Repository):
     async def create_lesson(
         self,
@@ -164,7 +216,15 @@ class AssessmentRepository(Repository):
             if row is not None:
                 if row.status != "completed":
                     require_current(row, learner)
-                if row.context_digest != fingerprint:
+                lease = active_lease.get()
+                reserved = (
+                    row.status == "created"
+                    and row.context_digest == RESERVED_CONTEXT
+                    and lease is not None
+                    and lease.lesson_id == row.id
+                    and lease.kind == "prepare"
+                )
+                if row.context_digest != fingerprint and not reserved:
                     raise StorageError(StorageCode.CONFLICT)
                 if row.status == "created":
                     await validate_recalled_evidence(session, owner, context)
@@ -334,55 +394,7 @@ class AssessmentRepository(Repository):
         self, owner: UUID, lesson_id: UUID, answers: tuple[StudentAnswer, ...]
     ) -> AcceptedSubmission:
         async with self._owned_write(owner) as (session, learner):
-            lesson = await owned_lesson(session, owner, lesson_id)
-            if lesson.status != "completed":
-                require_current(lesson, learner)
-            quiz = await _quiz(session, lesson)
-            try:
-                accepted = validate_submission(quiz, answers)
-            except SubmissionError:
-                raise StorageError(StorageCode.INVALID_INPUT) from None
-            submitted = await _submission(session, lesson)
-            if submitted is not None:
-                previous = validate_submission(
-                    quiz, _answers(await _answer_rows(session, submitted))
-                )
-                if accepted != previous:
-                    raise StorageError(StorageCode.CONFLICT)
-                return AcceptedSubmission(id=submitted.id, lesson_id=lesson.id, answers=accepted)
-            score = grade_quiz(quiz, accepted)
-            timestamp = now()
-            submitted = Submission(
-                id=uuid4(), lesson_id=lesson.id, owner_id=owner, accepted_at=timestamp
-            )
-            session.add(submitted)
-            await session.flush()
-            session.add_all(
-                Answer(
-                    lesson_id=lesson.id,
-                    owner_id=owner,
-                    submission_id=submitted.id,
-                    question_id=result.question_id,
-                    selected_option_id=result.selected_option.id.value,
-                    is_correct=result.is_correct,
-                )
-                for result in score.results
-            )
-            session.add(
-                Assessment(
-                    lesson_id=lesson.id,
-                    owner_id=owner,
-                    submission_id=submitted.id,
-                    correct_count=score.correct_count,
-                    total_count=score.total_count,
-                    feedback_status="pending",
-                    feedback=[],
-                    graded_at=timestamp,
-                )
-            )
-            lesson.status = "submitted"
-            lesson.updated_at = timestamp
-            return AcceptedSubmission(id=submitted.id, lesson_id=lesson.id, answers=accepted)
+            return await accept_submission(session, learner, lesson_id, answers)
 
     async def get_accepted(self, owner: UUID, lesson_id: UUID) -> AcceptedSubmission:
         async with self._read() as session:

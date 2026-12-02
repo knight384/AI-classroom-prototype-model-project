@@ -24,9 +24,9 @@ Phase 1 is published as draft PR #1. Push and PR CI passed. Final acceptance, in
 | P1 | W2 | Containerize API/web/worker, verify migration order and backups, deploy staging and measure failure rates, latency and provider usage. |
 | P2 | P1 | Review educational accuracy, privacy and security controls. Exercise incident and restore procedures. Gate student-facing rollout. |
 
-See [Roadmap](ROADMAP.md) for phase exits. The approved exception authorizes development through Phase 3A. Keep live Gemini, independent educational review and outstanding review gates open. Phase 3B requires separate authorization. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.
+See [Roadmap](ROADMAP.md) for phase exits. The approved exception authorizes development through Phase 3B. Keep live Gemini, independent educational review and outstanding review gates open. Phase 3C requires separate authorization. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.
 
 
 ## Phase 3A authentication
 
-3A covers verified identity, idempotent learner provisioning, session management and synthetic account flows. 3B requires separate authorization and owns durable job execution. The [roadmap](ROADMAP.md) defines subsequent Phase 3 boundaries.
+3A covers verified identity, idempotent learner provisioning, session management and synthetic account flows. 3B implements durable job execution. See the [Phase 3B report](PHASE_3B_REPORT.md). The [roadmap](ROADMAP.md) defines subsequent Phase 3 boundaries.

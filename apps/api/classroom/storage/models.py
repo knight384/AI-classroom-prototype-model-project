@@ -20,6 +20,78 @@ class Base(DeclarativeBase):
     pass
 
 
+class Job(Base):
+    __tablename__ = "jobs"
+    __table_args__ = (
+        UniqueConstraint("id", "owner_id", name="uq_job_owner"),
+        UniqueConstraint("owner_id", "kind", "operation_id", name="uq_job_operation"),
+        ForeignKeyConstraint(
+            ["lesson_id", "owner_id", "memory_epoch"],
+            ["lessons.id", "lessons.owner_id", "lessons.memory_epoch"],
+            name="fk_job_owned_lesson",
+        ),
+        CheckConstraint(
+            "(kind = 'cleanup' AND lesson_id IS NULL) OR "
+            "(kind IN ('prepare','resume') AND lesson_id IS NOT NULL)",
+            name="ck_job_kind_lesson",
+        ),
+        CheckConstraint(
+            "state IN ('queued','running','succeeded','failed','recovery_required')",
+            name="ck_job_state",
+        ),
+        CheckConstraint(
+            "(state = 'running' AND lease_owner IS NOT NULL AND lease_until IS NOT NULL) OR "
+            "(state <> 'running' AND lease_owner IS NULL AND lease_until IS NULL)",
+            name="ck_job_lease",
+        ),
+        CheckConstraint(
+            "attempts >= 0 AND attempts <= max_attempts AND max_attempts BETWEEN 1 AND 20 "
+            "AND generation >= attempts AND memory_epoch >= 0",
+            name="ck_job_counters",
+        ),
+        Index("ix_jobs_schedule", "state", "scheduled_at", "created_at", "id"),
+        Index("ix_jobs_expiry", "state", "lease_until"),
+        Index("ix_jobs_owner_state", "owner_id", "state"),
+    )
+
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    owner_id: Mapped[UUID] = mapped_column(ForeignKey("learners.id"))
+    operation_id: Mapped[UUID]
+    lesson_id: Mapped[UUID | None]
+    memory_epoch: Mapped[int]
+    kind: Mapped[str] = mapped_column(String(12))
+    state: Mapped[str] = mapped_column(String(20))
+    scheduled_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    attempts: Mapped[int]
+    max_attempts: Mapped[int]
+    lease_owner: Mapped[str | None] = mapped_column(String(64))
+    lease_until: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+    generation: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    updated_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    failure: Mapped[str | None] = mapped_column(String(40))
+
+
+class IdempotencyRecord(Base):
+    __tablename__ = "idempotency_records"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["job_id", "owner_id"], ["jobs.id", "jobs.owner_id"], name="fk_receipt_owned_job"
+        ),
+        CheckConstraint("operation IN ('prepare','resume','cleanup')", name="ck_receipt_operation"),
+        Index("ix_receipts_job_owner", "job_id", "owner_id"),
+    )
+
+    owner_id: Mapped[UUID] = mapped_column(primary_key=True)
+    operation: Mapped[str] = mapped_column(String(12), primary_key=True)
+    scope: Mapped[str] = mapped_column(String(36), primary_key=True)
+    token_digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    request_digest: Mapped[str] = mapped_column(String(64))
+    job_id: Mapped[UUID]
+    created_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    expires_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+
+
 class Learner(Base):
     __tablename__ = "learners"
     __table_args__ = (CheckConstraint("memory_epoch >= 0", name="ck_learner_epoch"),)

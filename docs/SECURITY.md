@@ -45,3 +45,8 @@ Before real student enrollment, independently review identity verification, work
 ## Phase 3A authentication
 
 Phase 3A trusts only HTTPS Supabase project JWKS, pins issuer, audience and asymmetric algorithms, limits refresh frequency and blocks expired caches during upstream failure. Verify token and account at the API before using the learner identity. Registration is closed by default. See [session and identity boundaries](SUPABASE_AUTH_SETUP.md).
+
+
+## Phase 3B durable jobs
+
+Queue commands bind ownership to a verified principal, and workers revalidate active account and epoch for graph work. Cleanup is authorized by the existing durable epoch change and only deletes marked checkpoint contexts. Lease expiry does not authorize parallel graph writers. Raw tokens, answers and prompt data do not enter the job queue or its logs.

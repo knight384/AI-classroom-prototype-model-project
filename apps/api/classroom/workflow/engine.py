@@ -23,6 +23,7 @@ from classroom.domain.assessment import (
     validate_submission,
 )
 from classroom.domain.lesson import StudentLearningContext
+from classroom.providers.contracts import ProviderError
 from classroom.workflow.contracts import (
     OBSERVATIONS,
     SCHEMA_VERSION,
@@ -92,6 +93,8 @@ class ClassroomEngine:
             await self._graph.ainvoke(payload, _thread_config(lesson_id), durability="sync")
         except (sqlite3.Error, psycopg.Error, OSError):
             raise WorkflowError(WorkflowErrorCode.CHECKPOINT_FAILURE) from None
+        except ProviderError:
+            raise
         except Exception:
             raise WorkflowError(WorkflowErrorCode.WORKFLOW_FAILURE) from None
         return await self.get_lesson(lesson_id)

@@ -78,6 +78,30 @@ async def _owned_observation(
     return row
 
 
+async def advance_epoch(session: AsyncSession, learner: Learner) -> int:
+    owner = learner.id
+    learner.memory_epoch += 1
+    timestamp = now()
+    await session.execute(delete(Observation).where(Observation.owner_id == owner))
+    await session.execute(
+        update(Assessment)
+        .where(Assessment.owner_id == owner, Assessment.feedback_status != "not_needed")
+        .values(feedback=[], feedback_failure=None, feedback_status="cleared")
+    )
+    await session.execute(update(Quiz).where(Quiz.owner_id == owner).values(learner_content={}))
+    await session.execute(
+        update(Lesson)
+        .where(Lesson.owner_id == owner, Lesson.status != "completed")
+        .values(status="invalidated", updated_at=timestamp)
+    )
+    await session.execute(
+        update(Lesson)
+        .where(Lesson.owner_id == owner, Lesson.checkpoint_purged_at.is_(None))
+        .values(checkpoint_cleanup_pending=True)
+    )
+    return learner.memory_epoch
+
+
 class MemoryRepository(Repository):
     async def get_epoch(self, owner: UUID) -> int:
         async with self._read() as session:
@@ -225,28 +249,7 @@ class MemoryRepository(Repository):
     async def advance_epoch(self, owner: UUID) -> int:
         """Invalidate recall and active lessons; pending checkpoint deletion is tracked."""
         async with self._owned_write(owner) as (session, learner):
-            learner.memory_epoch += 1
-            timestamp = now()
-            await session.execute(delete(Observation).where(Observation.owner_id == owner))
-            await session.execute(
-                update(Assessment)
-                .where(Assessment.owner_id == owner, Assessment.feedback_status != "not_needed")
-                .values(feedback=[], feedback_failure=None, feedback_status="cleared")
-            )
-            await session.execute(
-                update(Quiz).where(Quiz.owner_id == owner).values(learner_content={})
-            )
-            await session.execute(
-                update(Lesson)
-                .where(Lesson.owner_id == owner, Lesson.status != "completed")
-                .values(status="invalidated", updated_at=timestamp)
-            )
-            await session.execute(
-                update(Lesson)
-                .where(Lesson.owner_id == owner, Lesson.checkpoint_purged_at.is_(None))
-                .values(checkpoint_cleanup_pending=True)
-            )
-            return learner.memory_epoch
+            return await advance_epoch(session, learner)
 
     async def pending_checkpoint_cleanup(self, owner: UUID) -> tuple[UUID, ...]:
         async with self._read() as session:
