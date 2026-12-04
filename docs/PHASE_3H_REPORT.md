@@ -33,3 +33,7 @@ Compose v5.3.1 parsed the model using example inputs. The topology verifier pass
 In the Python app, run the existing opt-in Gemini smoke test with approved staging credentials and synthetic content. Use the live flow in the Supabase setup guide for synthetic login. With an approved staging worker, choose a reviewed topic, submit one incorrect answer, verify the persisted observation and follow it with an eligible related lesson. Track sanitized request counts, token usage, retries, provider errors and queue age during the run. Compare them with the pre-approved provider budget and use the configured per-owner command limits. Provider token metrics cannot account for an ambiguous network failure.
 
 For an incident, stop admissions and verify the current worker has stopped before starting a replacement. Preserve business and checkpoint storage until reconciliation. Inspect content-free job states and investigate recovery-required records using the worker guide. Restore backups into isolated stores and check migration compatibility, ownership, reconciliation and deletion records before resuming access.
+
+## PR #16 browser CI correction
+
+Both Foundation runs for the published staging commit failed on the shared browser fixture. The separate correction leaves staging topology and the Docker runtime blocker in place. [Correction and verification](PHASE_3G_REPORT.md#pr-16-browser-ci-correction).

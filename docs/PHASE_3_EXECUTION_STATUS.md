@@ -10,7 +10,7 @@ The current authorization covers 3G through 3M. The prior PDF Review Summary dis
 | 3F | Merged | [Phase 3F report](PHASE_3F_REPORT.md). Commit subject is feat: add learning history and durable memory controls. |
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
-| 3I | Next | Implement owner-scoped ingestion and private storage, first for bounded plain text and PDF. Verify MIME/signature agreement, safe names, deduplication, cross-owner visibility and deletion before adding source-grounded tutoring and notes. Recover the remainder of the combined brief for exact format, retrieval and acceptance requirements. |
+| 3I | Paused for PR #16 CI | Implement owner-scoped ingestion and private storage, first for bounded plain text and PDF. Verify MIME/signature agreement, safe names, deduplication, cross-owner visibility and deletion before adding source-grounded tutoring and notes. Recover the remainder of the combined brief for exact format, retrieval and acceptance requirements. |
 | 3J | Pending | Educational videos, structured visuals and interactive whiteboards. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
@@ -21,3 +21,7 @@ Live Gemini and Supabase, independent educational accuracy review, formal Phase 
 ## Resume safely
 
 Continue on feature/phase-3-completion. The Phase 3G checkpoint is 6b1950ebef5b70e59539c42a3af12d83c0e6c8fe. Locate the following Phase 3H commit with git log -1 and confirm a clean working tree. Run infra/staging/verify.ps1 from the repository on a Docker-enabled machine. Build and smoke-test the containers with authorized synthetic staging services. Docker verification and live provider access can remain open while independent Phase 3I work proceeds. Do not replay 3E or 3F.
+
+## PR #16 CI gate
+
+The published Phase 3H commit 4b3d909 failed both Foundation runs in the mobile assessment browser test after 209 backend passes. The correction isolates each test lesson and explicitly gates final results on the processing assertion. See the [Phase 3G CI correction](PHASE_3G_REPORT.md#pr-16-browser-ci-correction). Keep Phase 3I paused until the correction has passed hosted Linux CI on existing PR #16. Docker runtime verification and the other acceptance gates remain open.

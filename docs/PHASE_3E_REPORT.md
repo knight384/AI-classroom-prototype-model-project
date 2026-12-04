@@ -46,3 +46,7 @@ Chromium captured the running Next.js production build with synthetic educationa
 ## Remaining gates
 
 Live Gemini, live Supabase, independent educational review, and formal accessibility review remain open. The local branch is based on main at `31e2f99`, which includes Phase 3D through PR #13. GitHub CLI returned HTTP 401 in the sandbox. Branch publication, draft pull request and GitHub CI are pending. The branch is ready for review after publication and CI. Phase 3F needs separate authorization.
+
+## PR #16 browser CI correction
+
+The correction makes scoring and completion independently observable in the assessment test and isolates parallel fixture lessons. [Correction and verification](PHASE_3G_REPORT.md#pr-16-browser-ci-correction).

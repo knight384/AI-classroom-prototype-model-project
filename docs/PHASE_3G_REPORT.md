@@ -18,3 +18,21 @@ From apps/api, run `uv sync --locked`. From apps/web, use `npm ci --strict-peer-
 - Browser regression finished with 22 passing cases. An initial run found an ambiguous alert locator that also matched the Next.js route announcer. Scoping the locator to the lesson region resolved it.
 
 GitHub CI has been configured. Remote verification requires publication. Live Gemini, live Supabase, independent educational review, formal Phase 2 acceptance, full accessibility review, distributed checkpoint fencing, production privacy approval and student enrollment approval remain open.
+
+## PR #16 browser CI correction
+
+The push and pull request Foundation jobs each passed 209 backend tests. Both ran 22 Chromium cases with two workers on hosted Ubuntu and failed solely at the mobile assessment processing heading. Both runs referenced an error-context file, but their artifact listings were empty. The integrated command did not run after the failing regression command. [Push job](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47272893715/job/144839544245) · [Pull request job](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47272932639/job/144839672132)
+
+The original test transport shared one lesson ID, receipt and pair of poll counters across browser workers. A parallel lesson creation reset that state. A controlled Windows reproduction forwarded the first submission to the real frontend gateway, observed HTTP 202, created a second lesson before forwarding the acknowledgment to the browser and observed that the first post-acknowledgment read returned queued. Playwright reproduced the missing processing heading. The reproduction establishes the shared-state race without depending on absolute timing. The original hosted jobs did not retain response traces to reconstruct their precise interleavings.
+
+Each fixture lesson now has its own ID, receipt and status counters, and the synthetic expired refresh marker belongs to its own session token. The mobile test waits for the actual gateway acknowledgment and holds completed snapshots behind its processing assertion. It checks results separately after release. A second case exercises a completed first poll and verifies that another lesson stays ready for practice. Production polling and the Foundation workflow are unchanged.
+
+Local verification is recorded below. WSL access was denied and the Linux Docker engine was unavailable. Hosted Linux CI is required for final confirmation.
+### Windows verification
+
+- Focused mobile assessment passed by itself and four consecutive times in the resumed serial run. A direct fixture check independently verified that a second create after HTTP 202 leaves the first lesson scoring.
+- An earlier two-worker Windows attempt was interrupted after local failures that included sign-in remaining pending. These are distinct from the missing-processing reproduction. The checked-in assertions and workflow keep their existing timeouts and settings.
+- The full backend run collected 209 tests and recorded 204 passes, two failures and three setup errors. Windows recorded three PostgreSQL connection timeouts, one SQLite subprocess timeout and one PostgreSQL lost lease. Both original hosted runs passed all 209 backend cases. This correction contains no Python changes.
+- Locked Python sync, Ruff lint and formatting, ESLint, TypeScript, Next.js production build, generated OpenAPI and TypeScript contract comparisons, staging topology, secret-pattern and restricted-file scans, and local Markdown link checks passed.
+- The resumed serial Chromium run reported all 27 cases passing, comprising four focused repeats and the full 23-case regression suite. The separate integrated Chromium scenario passed through the real API, migrated SQLite and the LangGraph worker. Windows server teardown delayed the runner summaries. Each case reported its individual result.
+- The remote branch was verified at the published Phase 3H commit. GitHub CLI returned HTTP 401. The Git credential helper also failed in the Windows sandbox. Publish the local correction with a normal push to the existing branch, then check both Foundation runs.

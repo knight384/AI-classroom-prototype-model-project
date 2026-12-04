@@ -34,6 +34,14 @@ test("mobile assessment validates, preserves changes and submits once for detail
   let submissions = 0;
   await page.route(endpoint, async (route) => { submissions++; await route.continue(); });
   await start(page);
+  const { promise: allowCompletion, resolve: releaseCompletion } = Promise.withResolvers<void>();
+  await page.route(detail, async (route) => {
+    const response = await route.fetch();
+    const snapshot = await response.json();
+    // Keep the completed snapshot behind the processing assertion, without changing polling.
+    if (snapshot.status === "completed") await allowCompletion;
+    await route.fulfill({ response });
+  });
   await page.locator("#practice").scrollIntoViewIfNeeded();
   await capture(page, "assessment-mobile");
   await page.getByRole("button", { name: "Review submission" }).click();
@@ -53,9 +61,19 @@ test("mobile assessment validates, preserves changes and submits once for detail
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Review submission" })).toBeFocused();
   await page.getByRole("button", { name: "Review submission" }).click();
-  await page.getByRole("button", { name: "Submit answers", exact: true }).evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
-  await expect(page.getByRole("heading", { name: "Assessment processing" })).toBeVisible();
-  await capture(page, "assessment-processing");
+  const acknowledgment = page.waitForResponse((response) =>
+    response.url().endsWith("/submission") && response.request().method() === "POST");
+  try {
+    await page.getByRole("button", { name: "Submit answers", exact: true }).evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
+    const response = await acknowledgment;
+    expect(response.status()).toBe(202);
+    expect(await response.json()).toMatchObject({ status: "scoring" });
+    await expect(page.getByRole("heading", { name: "Assessment processing" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Assessment results" })).toHaveCount(0);
+    await capture(page, "assessment-processing");
+  } finally {
+    releaseCompletion();
+  }
   await expect(page.getByRole("heading", { name: "Assessment results" })).toBeVisible();
   await expect(page.getByText("2 of 3 correct")).toBeVisible();
   await expect(page.getByText("Possible misconception", { exact: true })).toBeVisible();
@@ -68,6 +86,30 @@ test("mobile assessment validates, preserves changes and submits once for detail
       path: process.env.ASSESSMENT_SCREENSHOTS + "/tracker-feedback.png",
     });
   }
+});
+
+test("a completed first poll renders results without advancing another lesson", async ({ page, context }) => {
+  await start(page);
+  const firstLesson = page.url();
+  const other = await context.newPage();
+  await other.goto("/classroom");
+  await other.getByRole("button", { name: "Start Ohm's law" }).click();
+  await expect(other.getByRole("heading", { name: "Practice assessment" })).toBeVisible();
+  expect(other.url()).not.toBe(firstLesson);
+
+  // Simulate a worker finishing before the browser receives its first scoring snapshot.
+  await page.route(detail, async (route) => {
+    const first = await route.fetch();
+    const snapshot = await first.json();
+    await route.fulfill({ response: snapshot.status === "scoring" ? await route.fetch() : first });
+  });
+  await answer(page, ["A", "B", "C"]);
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("button", { name: "Submit answers", exact: true }).click();
+  await expect(page.getByText("3 of 3 correct")).toBeVisible();
+  await other.reload();
+  await expect(other.getByRole("heading", { name: "Practice assessment" })).toBeVisible();
+  await expect(other.getByRole("progressbar", { name: "Answered 0 of 3" })).toBeVisible();
 });
 
 test("uncertain submission rechecks state and reuses the exact key and body", async ({ page }) => {
