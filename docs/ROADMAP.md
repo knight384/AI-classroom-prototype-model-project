@@ -34,11 +34,16 @@ Phases are sequential and each has a reproducible test boundary. Use test double
 | 3C | Ownership-scoped classroom API, idempotency and response contracts |
 | 3D | Topic selection and classroom lesson experience |
 | 3E | Quiz submission, processing and assessment results |
-| 3F | Lesson history and memory controls |
+| 3F | Lesson history, evidence-based analytics and memory controls |
 | 3G | Authenticated browser regression, accessibility and reliability |
 | 3H | Staging and privacy readiness review before pilot authorization |
+| 3I | Document intelligence, conversational tutoring and study notes |
+| 3J | Educational video, structured visual learning and interactive whiteboards |
+| 3K | Voice interaction, educational podcasts and original AI characters |
+| 3L | Flashcards, spaced repetition, study planners and mock exams |
+| 3M | Advanced integration, security, performance and final verification |
 
-Phase 3A was explicitly authorized while formal Phase 2 acceptance remains open. Phase 3B was explicitly authorized. Phase 3C was explicitly authorized. Phase 3D was explicitly authorized. Phase 3E was explicitly authorized. Phase 3F requires separate authorization.
+Phase 3A was explicitly authorized while formal Phase 2 acceptance remains open. Phase 3B was explicitly authorized. Phase 3C was explicitly authorized. Phase 3D was explicitly authorized. Phase 3E was explicitly authorized. The approved development scope extends through Phase 3M.
 
 Phase 3C implements the [classroom contracts](CLASSROOM_API_GUIDE.md). Live Gemini and Supabase, independent review and enrollment gates remain open.
 
@@ -48,3 +53,5 @@ Phase 3C implements the [classroom contracts](CLASSROOM_API_GUIDE.md). Live Gemi
 Phase 3D implements the classroom design system and workspace foundation. The [learning platform vision](LEARNING_PLATFORM_VISION.md) records separate proposals.
 
 Phase 3E ships quiz submission and results through the existing API. See the [verification report](PHASE_3E_REPORT.md).
+
+See the [Phase 3 execution tracker](PHASE_3_EXECUTION_STATUS.md) for sequencing, verification and open gates.

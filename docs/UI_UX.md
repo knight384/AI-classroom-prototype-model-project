@@ -33,3 +33,7 @@ The protected dashboard links to real recent lessons and reviewed topics. The cl
 ## Phase 3E assessment experience
 
 The lesson reader shows accessible radio groups, question navigation, actual answered progress and a final confirmation. It presents processing after durable acceptance and reads scores and feedback from completed lesson projections.
+
+## Phase 3F history and memory
+
+History counts completed practice from loaded rows. Memory shows tentative observations and distinguishes pending and complete checkpoint cleanup.

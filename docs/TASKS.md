@@ -24,7 +24,7 @@ Phase 1 is published as draft PR #1. Push and PR CI passed. Final acceptance, in
 | P1 | W2 | Containerize API/web/worker, verify migration order and backups, deploy staging and measure failure rates, latency and provider usage. |
 | P2 | P1 | Review educational accuracy, privacy and security controls. Exercise incident and restore procedures. Gate student-facing rollout. |
 
-See [Roadmap](ROADMAP.md) for phase exits. The approved exception authorizes development through Phase 3E. Keep live Gemini, independent educational review and outstanding review gates open. Phase 3D was explicitly authorized. Phase 3E was explicitly authorized. Phase 3F requires separate authorization. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.
+See [Roadmap](ROADMAP.md) for phase exits. The approved exception authorizes development through Phase 3M. Keep live Gemini, independent educational review and outstanding review gates open. Do not mark a product task complete based on synthetic fixtures alone when the task calls for a real provider or authenticated integration.
 
 
 ## Phase 3A authentication
@@ -36,6 +36,8 @@ Phase 3C adds authenticated REST, gate security and generated frontend contracts
 
 ## Phase 3D classroom workspace
 
-Phase 3D delivers protected topic selection and lesson reading. Phase 3E provides the assessment interaction. Phase 3F requires separate authorization.
+Phase 3D delivers protected topic selection and lesson reading. Phase 3E provides the assessment interaction. The approved development scope extends through Phase 3M.
 
 Phase 3E ships quiz submission and results through the existing API. See the [verification report](PHASE_3E_REPORT.md).
+
+See the [Phase 3 execution tracker](PHASE_3_EXECUTION_STATUS.md) for sequencing, verification and open gates.

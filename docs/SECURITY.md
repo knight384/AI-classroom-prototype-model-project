@@ -64,3 +64,7 @@ The classroom renderer uses explicit React text nodes and keeps answer-key metad
 ## Phase 3E assessment experience
 
 Drafts, gate tokens and unresolved submission intents are kept in component memory. The workspace remounts when its verified learner scope changes. On ambiguous outcomes the browser checks the owned lesson before replaying the same key and payload. Correct answers render only from a completed projection. The sign-in continuation accepts only a protected classroom lesson route with a UUID. The gateway checks learner ownership when the lesson reloads.
+
+## Phase 3F history and memory
+
+Memory clearing uses the authenticated same-origin gateway, a stable clear key and owner-scoped cleanup status. The browser hides previous observations after confirmation.

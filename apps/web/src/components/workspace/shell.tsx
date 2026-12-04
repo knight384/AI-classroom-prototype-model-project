@@ -11,6 +11,8 @@ export type Theme = "system" | "light" | "dark";
 const destinations = [
   { href: "/dashboard", label: "Dashboard", icon: "▦" },
   { href: "/classroom", label: "Classroom", icon: "◫" },
+  { href: "/history", label: "History", icon: "◷" },
+  { href: "/memory", label: "Memory", icon: "◈" },
   { href: "/account", label: "Account", icon: "◎" },
 ];
 

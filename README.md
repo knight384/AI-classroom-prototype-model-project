@@ -139,3 +139,7 @@ The protected workspace is available at /dashboard and /classroom. See the [desi
 ## Phase 3E assessment experience
 
 Phase 3E adds interactive assessment and detailed feedback on /classroom/{id}. See the [Phase 3E report](docs/PHASE_3E_REPORT.md) for the submission flow, screenshots and verification.
+
+## Phase 3F history and memory
+
+Protected History and Memory show owned lesson activity and support confirmed learning-memory clearing. See the [Phase 3F report](docs/PHASE_3F_REPORT.md).
