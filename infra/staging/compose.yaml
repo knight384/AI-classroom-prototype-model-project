@@ -1,0 +1,75 @@
+name: adaptive-classroom-staging
+
+x-api-image: &api-image
+  image: adaptive-classroom-api:staging
+  build:
+    context: ../../apps/api
+    dockerfile: ../../infra/staging/api.Dockerfile
+
+services:
+  migrations:
+    <<: *api-image
+    environment:
+      APP_ENV: staging
+      DATABASE_URL: ${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL}
+    command: ["alembic", "upgrade", "head"]
+
+  checkpoint-init:
+    <<: *api-image
+    environment:
+      APP_ENV: staging
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      WORKER_CHECKPOINT_DSN: ${CHECKPOINT_MIGRATION_DSN:?Set CHECKPOINT_MIGRATION_DSN}
+    command: ["python", "-m", "classroom.worker", "--init-checkpoints"]
+
+  api:
+    <<: *api-image
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: staging
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL}
+      CLASSROOM_SIGNING_KEY: ${CLASSROOM_SIGNING_KEY:?Set CLASSROOM_SIGNING_KEY}
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  worker:
+    <<: *api-image
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+      checkpoint-init:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: staging
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      WORKER_CHECKPOINT_DSN: ${WORKER_CHECKPOINT_DSN:?Set WORKER_CHECKPOINT_DSN}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:?Set GEMINI_MODEL}
+      WORKER_CONCURRENCY: "1"
+    command: ["python", "-m", "classroom.worker"]
+    stop_grace_period: 30s
+    deploy:
+      replicas: 1
+
+  web:
+    build:
+      context: ../../apps/web
+      dockerfile: ../../infra/staging/web.Dockerfile
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      APP_ENV: staging
+      BACKEND_API_URL: http://api:8000
+      AUTH_APP_ORIGIN: ${AUTH_APP_ORIGIN:?Set AUTH_APP_ORIGIN}
+      AUTH_ENABLE_TEST_SIGNUPS: "false"
+      NEXT_PUBLIC_SUPABASE_URL: ${SUPABASE_URL:?Set SUPABASE_URL}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set SUPABASE_PUBLISHABLE_KEY}
+    ports:
+      - "127.0.0.1:3000:3000"

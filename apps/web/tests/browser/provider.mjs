@@ -1,18 +1,27 @@
 // Test-only transport. Uses generated signing material; no external requests.
-import { generateKeyPairSync, sign } from "node:crypto";
+import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const kid = "browser-test-key";
+const jwks = { keys: [{ ...publicKey.export({ format: "jwk" }), alg: "ES256", use: "sig", kid }] };
+const integrationDir = process.env.BROWSER_INTEGRATION_DIR;
+const integrationPort = Number(process.env.BROWSER_API_PORT);
+if (integrationDir) {
+  if (!Number.isInteger(integrationPort) || integrationPort < 1024 || integrationPort > 65535) {
+    throw new Error("Invalid loopback integration port");
+  }
+  writeFileSync(join(integrationDir, "jwks.json"), JSON.stringify(jwks));
+}
 const issuer = "https://auth.classroom.invalid/auth/v1";
 const subject = "96c289d7-76ef-4e17-aa2a-81260ec864eb";
 const email = "learner@example.test";
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const user = { id: subject, email, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {} };
 const original = globalThis.fetch;
-let expireOnRefresh = false;
-let lessonReads = 0;
-let receipt = null;
-let scoringReads = 0;
+// Browser workers share one fixture server, so mutable state belongs to each created lesson.
+const lessons = new Map();
 const choices = ["A", "B", "C", "D"];
 const prompts = ["Which unit measures current?", "Which unit measures voltage?", "Which unit measures resistance?"];
 const questions = prompts.map((prompt, index) => ({
@@ -34,13 +43,14 @@ function session(expired = false) {
   const head = encode({ alg: "ES256", typ: "JWT", kid });
   const body = head + "." + payload;
   const signature = sign("sha256", Buffer.from(body), { key: privateKey, dsaEncoding: "ieee-p1363" });
-  return { user, access_token: body + "." + signature.toString("base64url"), refresh_token: "synthetic-refresh",
+  return { user, access_token: body + "." + signature.toString("base64url"), refresh_token: expired ? "synthetic-expired-refresh" : "synthetic-refresh",
     token_type: "bearer", expires_in: expired ? -10 : 3600, expires_at: exp };
 }
 
 globalThis.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
   if (url.origin === "https://api.classroom.invalid") {
+    if (integrationDir) return original("http://127.0.0.1:" + integrationPort + url.pathname + url.search, init);
     if (url.pathname === "/api/v1/health") {
       return Response.json({ status: "ok", service: "classroom-api" });
     }
@@ -55,31 +65,34 @@ globalThis.fetch = async (input, init) => {
       if (url.pathname === "/v1/lessons" && init?.method === "GET") {
         return Response.json({ items: [{ lesson_id: subject, topic_id: "ohms-law", created_at: "2026-11-30T11:00:00Z", status: "completed" }], next_cursor: null });
       }
-      if (url.pathname === "/v1/lessons/" + subject) {
-        if (receipt) {
-          const completed = scoringReads++ > 0;
-          const outcomes = receipt.answers.map(({ question_id, choice: selected_choice }, index) => ({
+      const [, lessonId, command] = url.pathname.match(/^\/v1\/lessons\/([^/]+)(?:\/(submission))?$/) ?? [];
+      const lesson = lessons.get(lessonId);
+      if (lesson && !command && init?.method === "GET") {
+        if (lesson.receipt) {
+          const completed = lesson.scoringReads++ > 0;
+          const outcomes = lesson.receipt.answers.map(({ question_id, choice: selected_choice }, index) => ({
             question_id, selected_choice, correct_choice: choices[index],
             is_correct: selected_choice === choices[index],
             possible_misconception: selected_choice === choices[index] ? null : "You may have mixed up electrical units.",
             correction: selected_choice === choices[index] ? null : "Check the unit that belongs to the quantity in the question.",
           }));
           return Response.json({
-            lesson_id: subject, topic_id: "ohms-law", status: completed ? "completed" : "scoring",
-            submission_id: subject, content: completed ? content : undefined, poll_after_seconds: 1,
+            lesson_id: lessonId, topic_id: "ohms-law", status: completed ? "completed" : "scoring",
+            submission_id: lessonId, content: completed ? content : undefined, poll_after_seconds: 1,
             score: completed ? {
               correct_count: outcomes.filter((item) => item.is_correct).length, total_count: 3,
               questions: outcomes, feedback_status: "available", observation_resolved: true,
             } : undefined,
           });
         }
-        const status = lessonReads++ === 0 ? "queued" : "awaiting_answers";
-        return Response.json({ lesson_id: subject, topic_id: "ohms-law", status, gate_token: "fixture-gate",
+        const status = lesson.reads++ === 0 ? "queued" : "awaiting_answers";
+        return Response.json({ lesson_id: lessonId, topic_id: "ohms-law", status, gate_token: "fixture-gate",
           content: status === "awaiting_answers" ? content : undefined });
       }
-      if (url.pathname === "/v1/lessons/" + subject + "/submission" && init?.method === "POST") {
+      if (lesson && command === "submission" && init?.method === "POST") {
         const body = JSON.parse(new TextDecoder().decode(init.body));
         const key = new Headers(init.headers).get("idempotency-key");
+        const { receipt } = lesson;
         if (receipt && (key !== receipt.key || JSON.stringify(body.answers) !== JSON.stringify(receipt.answers))) {
           return Response.json({ code: "conflict" }, { status: 409 });
         }
@@ -87,14 +100,14 @@ globalThis.fetch = async (input, init) => {
             body.answers.some(({ question_id, choice }, index) => question_id !== questions[index].question_id || !choices.includes(choice))) {
           return Response.json({ code: "invalid_request" }, { status: 422 });
         }
-        await new Promise((resolve) => setTimeout(resolve, 150));
-        receipt ??= { answers: body.answers, key };
-        return Response.json({ lesson_id: subject, submission_id: subject, status: "scoring", poll_after_seconds: 1 }, { status: 202 });
+        lesson.receipt ??= { answers: body.answers, key };
+        return Response.json({ lesson_id: lessonId, submission_id: lessonId, status: "scoring", poll_after_seconds: 1 }, { status: 202 });
       }
       if (url.pathname === "/v1/lessons" && init?.method === "POST") {
-        lessonReads = 0; receipt = null; scoringReads = 0;
-        return Response.json({ lesson_id: subject, status: "queued", poll_after_seconds: 2 }, {
-          status: 202, headers: { Location: "/v1/lessons/" + subject, "Retry-After": "2" },
+        const id = randomUUID();
+        lessons.set(id, { reads: 0, scoringReads: 0, receipt: null });
+        return Response.json({ lesson_id: id, status: "queued", poll_after_seconds: 2 }, {
+          status: 202, headers: { Location: "/v1/lessons/" + id, "Retry-After": "2" },
         });
       }
     }
@@ -102,7 +115,7 @@ globalThis.fetch = async (input, init) => {
   }
   if (url.origin !== "https://auth.classroom.invalid") return original(input, init);
   if (url.pathname.endsWith("/jwks.json")) {
-    return Response.json({ keys: [{ ...publicKey.export({ format: "jwk" }), alg: "ES256", use: "sig", kid }] });
+    return Response.json(jwks);
   }
   if (url.pathname.endsWith("/token")) {
     await new Promise((resolve) => setTimeout(resolve, 300));
@@ -111,12 +124,11 @@ globalThis.fetch = async (input, init) => {
         body.auth_code === "synthetic-email-code" && body.code_verifier) {
       return Response.json(session());
     }
-    if (url.searchParams.get("grant_type") === "refresh_token" && expireOnRefresh) {
+    if (url.searchParams.get("grant_type") === "refresh_token" && body.refresh_token === "synthetic-expired-refresh") {
       return Response.json({ msg: "Synthetic session expired", error_code: "refresh_token_not_found" }, { status: 400 });
     }
     if (body.password === "synthetic-success" || body.password === "synthetic-expired") {
-      expireOnRefresh = body.password === "synthetic-expired";
-      return Response.json(session(expireOnRefresh));
+      return Response.json(session(body.password === "synthetic-expired"));
     }
     return Response.json({ msg: "Synthetic invalid credentials", error_code: "invalid_credentials" }, { status: 400 });
   }

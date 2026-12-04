@@ -1,0 +1,76 @@
+import { expect, test, type Page } from "@playwright/test";
+
+async function answer(page: Page, choices: string[]) {
+  for (const [index, choice] of choices.entries()) {
+    await page.getByRole("button", { name: new RegExp("^Question " + (index + 1) + ",") }).click();
+    await page.getByRole("radio", { name: new RegExp("^" + choice + "\\.") }).check();
+  }
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await expect(page.getByRole("dialog", { name: "Submit your answers?" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Review submission" })).toBeFocused();
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("button", { name: "Submit answers", exact: true }).click();
+}
+
+async function signIn(page: Page) {
+  await page.goto("/auth/login");
+  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Your learner account is active.")).toBeVisible();
+}
+
+test("real worker scores, adapts and clears memory while preserving owned history", async ({ page, context }) => {
+  await signIn(page);
+  await page.goto("/classroom");
+  await page.getByRole("button", { name: "Start Ohm's law" }).click();
+  await expect(page.getByRole("heading", { name: "Practice assessment" })).toBeVisible({ timeout: 15_000 });
+  const firstLesson = page.url();
+  const lessonId = firstLesson.split("/").at(-1);
+  const gatewayLesson = "/api/classroom/lessons/" + lessonId;
+  const practice = await page.request.get(gatewayLesson);
+  expect(await practice.text()).not.toContain("correct_choice");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  let lostAcknowledgment = false;
+  await page.route("**/submission", async (route) => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(202);
+    lostAcknowledgment = true;
+    await route.abort("connectionreset");
+  }, { times: 1 });
+  await answer(page, ["D", "B", "C"]);
+  await expect(page.getByText(/submission was not confirmed/)).toBeVisible();
+  expect(lostAcknowledgment).toBe(true);
+  await page.getByRole("button", { name: "Check submission and retry" }).click();
+  await expect(page.getByText("2 of 3 correct")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Possible misconception", { exact: true })).toBeVisible();
+
+  await context.clearCookies();
+  expect((await page.request.get(gatewayLesson)).status()).toBe(401);
+  await page.goto(firstLesson);
+  await expect(page).toHaveURL(/\/auth\/login$/);
+  await signIn(page);
+  await page.goto(firstLesson);
+  await expect(page.getByText("2 of 3 correct")).toBeVisible();
+
+  await page.getByRole("link", { name: "Choose another topic" }).click();
+  await page.getByRole("button", { name: "Start Electric power" }).click();
+  await expect(page.getByText("Includes a review question from previous practice.")).toBeVisible({ timeout: 15_000 });
+  await answer(page, ["A", "B", "C"]);
+  await expect(page.getByText(/resolved an earlier observation/)).toBeVisible({ timeout: 15_000 });
+  await page.goto("/memory");
+  await expect(page.getByText("Resolved by later practice", { exact: true })).toBeVisible();
+  const screenshots = process.env.INTEGRATION_SCREENSHOTS;
+  if (screenshots) await page.screenshot({ path: screenshots + "/resolved-memory.png", fullPage: true });
+  await page.getByRole("button", { name: "Clear learning memory" }).click();
+  await page.getByRole("button", { name: "Clear memory", exact: true }).click();
+  await expect(page.getByText("Memory clearing and checkpoint cleanup are complete.")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("No saved observations.")).toBeVisible();
+  await page.goto("/history");
+  await expect(page.getByRole("link", { name: "View lesson" })).toHaveCount(2);
+  await page.goto(firstLesson);
+  await expect(page.getByText("2 of 3 correct")).toBeVisible();
+  await expect(page.getByText("Additional feedback was cleared.")).toBeVisible();
+});

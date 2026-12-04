@@ -43,7 +43,7 @@ Phases are sequential and each has a reproducible test boundary. Use test double
 | 3L | Flashcards, spaced repetition, study planners and mock exams |
 | 3M | Advanced integration, security, performance and final verification |
 
-Phase 3A was explicitly authorized while formal Phase 2 acceptance remains open. Phase 3B was explicitly authorized. Phase 3C was explicitly authorized. Phase 3D was explicitly authorized. Phase 3E was explicitly authorized. The approved development scope extends through Phase 3M.
+Phase 3A was explicitly authorized while formal Phase 2 acceptance remains open. Phase 3B was explicitly authorized. Phase 3C was explicitly authorized. Phase 3D was explicitly authorized. Phase 3E was explicitly authorized. The latest authorization covers implementation of all remaining milestones, 3G through 3M. Phase 4, public deployment, enrollment and paid external work remain outside this scope.
 
 Phase 3C implements the [classroom contracts](CLASSROOM_API_GUIDE.md). Live Gemini and Supabase, independent review and enrollment gates remain open.
 

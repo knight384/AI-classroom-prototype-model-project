@@ -35,7 +35,7 @@ test("learning history loads owned pages and bounds progress counts to shown rec
   await page.getByRole("navigation", { name: "Workspace", exact: true }).getByRole("link", { name: "History" }).click();
   await expect(page.getByText("Counts cover the lessons loaded below.")).toBeVisible();
   await page.getByRole("button", { name: "Load more lessons" }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lessons" }).getByRole("alert")).toBeVisible();
   await expect(page.getByRole("link", { name: "View lesson" })).toHaveCount(1);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("link", { name: "View lesson" })).toHaveCount(2);

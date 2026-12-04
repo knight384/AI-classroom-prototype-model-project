@@ -1,0 +1,11 @@
+*
+!classroom/
+!classroom/**
+!migrations/
+!migrations/**
+!pyproject.toml
+!uv.lock
+!.python-version
+!alembic.ini
+**/__pycache__/
+**/*.pyc

@@ -56,3 +56,12 @@ jobs:
           npm run lint
           npm run typecheck
           npm run build
+
+      - name: Verify Chromium and the integrated classroom
+        working-directory: apps/web
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          npm run test:auth
+          npx --no-install playwright test --config playwright.integration.config.ts
