@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 
 import { AgentLabel } from "@/components/workspace/content";
 import { ClassroomApiError, classroomApi } from "@/lib/classroom-api";
@@ -34,6 +34,13 @@ export function Assessment({ lesson, onSnapshot, onAccept }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const review = useRef<HTMLButtonElement>(null);
   const legend = useRef<HTMLLegendElement>(null);
+  const moveFocus = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    legend.current?.focus();
+  }, [index]);
 
   useEffect(() => () => active.current?.abort(), []);
 
@@ -43,8 +50,12 @@ export function Assessment({ lesson, onSnapshot, onAccept }: {
   const busy = phase === "sending";
 
   function navigate(target: number) {
+    if (target === index) {
+      legend.current?.focus();
+      return;
+    }
+    moveFocus.current = true;
     setIndex(target);
-    requestAnimationFrame(() => legend.current?.focus());
   }
 
   function confirm(event: FormEvent<HTMLFormElement>) {
