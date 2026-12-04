@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { type AuthMode, type FormState, isAuthMode, isSameOrigin, validateFields } from "@/lib/auth-policy";
+import { type AuthMode, type FormState, classroomReturnPath, isAuthMode, isSameOrigin, validateFields } from "@/lib/auth-policy";
 import { authServer } from "@/lib/auth-server";
 import { recoveryCookie } from "@/lib/supabase";
 
@@ -21,7 +21,7 @@ export async function authenticate(mode: AuthMode, _previous: FormState, data: F
     const { error } = await auth.client.auth.signInWithPassword({ email, password });
     if (error) return { error: "Unable to sign in. Check your credentials or email confirmation." };
     auth.jar.delete(recoveryCookie);
-    redirect("/account");
+    redirect(classroomReturnPath(data.get("next")) ?? "/account");
   }
   if (mode === "register") {
     if (!registrationEnabled()) return { error: "Registration is closed." };

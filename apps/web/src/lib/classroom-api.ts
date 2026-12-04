@@ -26,6 +26,7 @@ function query(path: string, page: Query) {
 
 async function request<T>(
   path: string, signal?: AbortSignal, method = "GET", key?: string, body?: object,
+  responseHint?: (headers: Headers) => void,
 ): Promise<T> {
   const headers = new Headers({ Accept: "application/json" });
   if (key) headers.set("Idempotency-Key", key);
@@ -52,6 +53,7 @@ async function request<T>(
     );
   }
   if (!value || typeof value !== "object") throw new ClassroomApiError(503, "invalid_response");
+  responseHint?.(response.headers);
   return value as T;
 }
 
@@ -59,7 +61,19 @@ export const classroomApi = {
   topics: (signal?: AbortSignal) => request<Schema["TopicView"][]>("topics", signal),
   create: (body: Schema["CreateLesson"], key: string, signal?: AbortSignal) =>
     request<Schema["LessonAck"]>("lessons", signal, "POST", key, body),
-  lesson: (id: string, signal?: AbortSignal) => request<Schema["LessonDetail"]>("lessons/" + encodeURIComponent(id), signal),
+  async lesson(id: string, signal?: AbortSignal) {
+    let retryAfter: number | undefined;
+    const lesson = await request<Schema["LessonDetail"]>(
+      "lessons/" + encodeURIComponent(id), signal, "GET", undefined, undefined,
+      (headers) => {
+        const value = headers.get("retry-after");
+        if (value && /^\d{1,4}$/.test(value)) retryAfter = Number(value);
+      },
+    );
+    return retryAfter === undefined ? lesson : {
+      ...lesson, poll_after_seconds: Math.max(retryAfter, lesson.poll_after_seconds ?? 0),
+    };
+  },
   history: (page: Query = {}, signal?: AbortSignal) => request<History>(query("lessons", page), signal),
   submit: (id: string, body: Schema["SubmissionBody"], key: string, signal?: AbortSignal) =>
     request<Schema["SubmissionAck"]>("lessons/" + encodeURIComponent(id) + "/submission", signal, "POST", key, body),
@@ -89,8 +103,13 @@ export async function pollClassroom<T>(
   pending: (value: T) => boolean,
   signal: AbortSignal,
   notify?: (value: T) => void,
+  suggestedDelay?: (value: T) => number | null | undefined,
+  initialDelaySeconds?: number,
 ): Promise<T> {
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(180000)]);
+  if (initialDelaySeconds != null && Number.isFinite(initialDelaySeconds) && initialDelaySeconds > 0) {
+    await wait(initialDelaySeconds * 1000, deadline);
+  }
   for (let attempt = 0; attempt < 30; attempt++) {
     deadline.throwIfAborted();
     let delay = Math.min(10000, 1000 * 2 ** Math.min(attempt, 4));
@@ -98,7 +117,9 @@ export async function pollClassroom<T>(
       const value = await get(deadline);
       notify?.(value);
       if (!pending(value)) return value;
-      delay = Math.max(delay, 2000);
+      const seconds = suggestedDelay?.(value);
+      delay = seconds != null && Number.isFinite(seconds) && seconds >= 0
+        ? Math.max(delay, seconds * 1000) : Math.max(delay, 2000);
     } catch (error) {
       if (!(error instanceof ClassroomApiError) || ![429, 503].includes(error.status)) throw error;
       delay = Math.max(delay, (error.retryAfterSeconds ?? 0) * 1000);

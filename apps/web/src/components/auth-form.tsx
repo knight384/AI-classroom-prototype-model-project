@@ -18,11 +18,12 @@ function Feedback({ state }: { state: FormState }) {
   );
 }
 
-export function AuthForm({ mode }: { mode: AuthMode }) {
+export function AuthForm({ mode, next }: { mode: AuthMode; next?: string }) {
   const [visible, setVisible] = useState(false);
   const [state, action, pending] = useActionState(authenticate.bind(null, mode), {});
   return (
     <form action={action} aria-busy={pending} className="grid gap-4">
+      {next && <input type="hidden" name="next" value={next} />}
       {mode !== "reset" && (
         <label className="grid gap-1 text-sm font-semibold">
           Email

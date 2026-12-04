@@ -21,3 +21,7 @@ Teacher uses a red star, Classmate an indigo circle, Quiz Master a question mark
 Generated content renders as React text nodes. The small block renderer recognizes simple headings, lists and fenced code. Formulas and pipe tables remain readable text. HTML, links, images, SVG and scripts in generated text stay inert. Full Markdown, TeX typesetting and rich content require a separate renderer review.
 
 The manual verification target is WCAG 2.2 AA. Keyboard and focus tests and representative viewports cover high-use paths. Full assistive technology and exhaustive accessibility validation remain open.
+
+## Phase 3E assessment experience
+
+The assessment reuses the classroom cards, role labels, form controls, theme tokens and safe text renderer. Native radios and dialog provide keyboard navigation and focus restoration. Answered indicators and result labels pair text with color.

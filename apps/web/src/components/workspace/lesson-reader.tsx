@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { Assessment } from "@/components/workspace/assessment";
+import { AssessmentResults } from "@/components/workspace/assessment-results";
 import { AgentLabel, LessonText } from "@/components/workspace/content";
 import { ErrorPanel, LoadingPanel, StatusChip, lessonLabels } from "@/components/workspace/states";
 import { classroomApi, pollClassroom } from "@/lib/classroom-api";
@@ -12,6 +14,9 @@ type Detail = components["schemas"]["LessonDetail"];
 const pending = (lesson: Detail) => ["queued", "generating", "scoring"].includes(lesson.status);
 
 export function LessonReader({ id }: { id: string }) {
+  const acknowledged = useRef(false);
+  const initialDelay = useRef<number | undefined>(undefined);
+  const [accepted, setAccepted] = useState<components["schemas"]["SubmissionAck"] | null>(null);
   const [lesson, setLesson] = useState<Detail | null>(null);
   const [topic, setTopic] = useState<string>();
   const [problem, setProblem] = useState<{ error: unknown } | null>(null);
@@ -24,16 +29,22 @@ export function LessonReader({ id }: { id: string }) {
     const controller = new AbortController();
     const { signal } = controller;
     let topicRequested = false;
-    void pollClassroom((signal) => classroomApi.lesson(id, signal), pending, signal, (snapshot) => {
+    void pollClassroom((signal) => classroomApi.lesson(id, signal),
+      (snapshot) => pending(snapshot) || (acknowledged.current && snapshot.status === "awaiting_answers"), signal, (snapshot) => {
       if (signal.aborted) return;
       setLesson(snapshot);
+      if (snapshot.status !== "awaiting_answers") {
+        acknowledged.current = false;
+        setAccepted(null);
+      }
       if (!topicRequested) {
         topicRequested = true;
         void classroomApi.topics(signal).then((items) => {
           if (!signal.aborted) setTopic(items.find((item) => item.id === snapshot.topic_id)?.label);
         }).catch(() => undefined);
       }
-    }).catch((error: unknown) => { if (!signal.aborted) setProblem({ error }); });
+    }, (snapshot) => snapshot.poll_after_seconds, initialDelay.current).catch((error: unknown) => { if (!signal.aborted) setProblem({ error }); });
+    initialDelay.current = undefined;
     return () => controller.abort();
   }, [id, round]);
 
@@ -65,10 +76,12 @@ export function LessonReader({ id }: { id: string }) {
       <h1 className="break-words text-4xl font-bold tracking-tight">{topic ?? lesson?.topic_id.replaceAll("-", " ") ?? "Classroom lesson"}</h1>
       {lesson && <div role="status" className="mt-3"><StatusChip status={lesson.status} /></div>}
     </header>
-    {problem && <ErrorPanel error={problem.error} retry={refresh} />}
+    {problem && <ErrorPanel error={problem.error} retry={refresh} signInHref={"/auth/login?next=" + encodeURIComponent("/classroom/" + id)} />}
     {!lesson && !problem && <LoadingPanel label="Loading lesson…" />}
+    {accepted && lesson?.status === "awaiting_answers" && <LoadingPanel label="Submission accepted. Checking assessment status…" />}
     {lesson && pending(lesson) && <section className="surface grid gap-2 p-6">
-      <h2 className="text-lg font-bold">{lessonLabels[lesson.status]}</h2>
+      {lesson.status === "scoring" && <AgentLabel role="tracker" />}
+      <h2 className="text-lg font-bold">{lesson.status === "scoring" ? "Assessment processing" : lessonLabels[lesson.status]}</h2>
       <p className="text-muted-foreground">{lesson.status === "queued" ? "Your lesson is waiting for an available classroom worker."
         : lesson.status === "scoring" ? "Your answers were received. Check back for the completed lesson."
         : "The classroom worker is preparing your lesson. This page checks for updates automatically."}</p>
@@ -85,18 +98,14 @@ export function LessonReader({ id }: { id: string }) {
       <p className="text-muted-foreground">This lesson or its practice window has expired.</p>
       <Link className="action" href="/classroom">Choose a topic</Link>
     </section>}
-    {lesson?.status === "completed" && lesson.score && <section className="surface grid gap-2 p-6">
-      <AgentLabel role="tracker" /><h2 className="text-xl font-bold">Lesson complete</h2>
-      <p>Score: {lesson.score.correct_count} of {lesson.score.total_count}</p>
-      {lesson.score.feedback_status === "unavailable" && <p className="text-muted-foreground">Additional feedback is unavailable.</p>}
-    </section>}
+    {lesson?.status === "completed" && <AssessmentResults lesson={lesson} />}
     {lesson?.content && (lesson.status === "awaiting_answers" || lesson.status === "completed") && <>
       <section className="surface grid gap-4 p-5 sm:p-7">
         <AgentLabel role="teacher" />
         <h2 className="text-2xl font-bold">Explanation</h2>
         {lesson.content.personalized && <p className="text-sm font-semibold text-primary">Personalized from earlier classroom practice</p>}
         <LessonText text={lesson.content.explanation} />
-        {lesson.status === "awaiting_answers" && lesson.content.questions.length > 0 && <Link className="control w-fit" href="#practice">Preview practice questions</Link>}
+        {lesson.status === "awaiting_answers" && lesson.content.questions.length > 0 && <Link className="control w-fit" href="#practice">Go to assessment</Link>}
       </section>
       {lesson.content.doubts.length > 0 && <section className="surface grid gap-4 p-5 sm:p-7">
         <AgentLabel role="classmate" />
@@ -106,17 +115,20 @@ export function LessonReader({ id }: { id: string }) {
           {item.reply && <><AgentLabel role="teacher" /><LessonText text={item.reply} /></>}
         </div>)}
       </section>}
-      {lesson.status === "awaiting_answers" && <section id="practice" tabIndex={-1} className="surface grid gap-4 p-5 sm:p-7">
-        <AgentLabel role="quiz" />
-        <h2 className="text-2xl font-bold">Practice preview</h2>
-        {lesson.content.includes_targeted_retest && <p className="text-sm text-muted-foreground">Includes a review question from previous practice.</p>}
-        <ol className="grid list-decimal gap-4 pl-5">
-          {lesson.content.questions.map((item) => <li key={item.question_id}>
-            <LessonText text={item.prompt} />
-            <ul className="mt-2 grid gap-1">{item.options.map((option) => <li className="break-words" key={option.choice}>{option.choice}. {option.label}</li>)}</ul>
-          </li>)}
-        </ol>
-      </section>}
+      {lesson.status === "awaiting_answers" && !accepted && <Assessment
+        key={JSON.stringify([lesson.gate_token, lesson.content.questions.map((item) => item.question_id)])}
+        lesson={lesson}
+        onSnapshot={(snapshot) => {
+          setLesson(snapshot);
+          if (pending(snapshot)) refresh();
+        }}
+        onAccept={(ack) => {
+          acknowledged.current = true;
+          initialDelay.current = ack.poll_after_seconds;
+          setAccepted(ack);
+          refresh();
+        }}
+      />}
     </>}
   </div>;
 }

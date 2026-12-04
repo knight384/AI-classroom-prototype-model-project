@@ -11,6 +11,21 @@ const user = { id: subject, email, aud: "authenticated", role: "authenticated", 
 const original = globalThis.fetch;
 let expireOnRefresh = false;
 let lessonReads = 0;
+let receipt = null;
+let scoringReads = 0;
+const choices = ["A", "B", "C", "D"];
+const prompts = ["Which unit measures current?", "Which unit measures voltage?", "Which unit measures resistance?"];
+const questions = prompts.map((prompt, index) => ({
+  question_id: "a6c289d7-76ef-4e17-aa2a-81260ec864e" + index,
+  prompt,
+  options: choices.map((choice, i) => ({ choice, label: ["Ampere", "Volt", "Ohm", "Watt"][i] })),
+  answer_key: "forbidden-fixture-key",
+}));
+const content = {
+  explanation: "Ohm's law relates voltage, current and resistance.\n\n<script>unsafe_fixture()</script>",
+  doubts: [{ question: "What changes if we double the resistance?", reply: "At fixed voltage, the current halves." }],
+  personalized: false, includes_targeted_retest: true, questions,
+};
 
 function session(expired = false) {
   const iat = Math.floor(Date.now() / 1000);
@@ -41,18 +56,43 @@ globalThis.fetch = async (input, init) => {
         return Response.json({ items: [{ lesson_id: subject, topic_id: "ohms-law", created_at: "2026-11-30T11:00:00Z", status: "completed" }], next_cursor: null });
       }
       if (url.pathname === "/v1/lessons/" + subject) {
+        if (receipt) {
+          const completed = scoringReads++ > 0;
+          const outcomes = receipt.answers.map(({ question_id, choice: selected_choice }, index) => ({
+            question_id, selected_choice, correct_choice: choices[index],
+            is_correct: selected_choice === choices[index],
+            possible_misconception: selected_choice === choices[index] ? null : "You may have mixed up electrical units.",
+            correction: selected_choice === choices[index] ? null : "Check the unit that belongs to the quantity in the question.",
+          }));
+          return Response.json({
+            lesson_id: subject, topic_id: "ohms-law", status: completed ? "completed" : "scoring",
+            submission_id: subject, content: completed ? content : undefined, poll_after_seconds: 1,
+            score: completed ? {
+              correct_count: outcomes.filter((item) => item.is_correct).length, total_count: 3,
+              questions: outcomes, feedback_status: "available", observation_resolved: true,
+            } : undefined,
+          });
+        }
         const status = lessonReads++ === 0 ? "queued" : "awaiting_answers";
-        return Response.json({ lesson_id: subject, topic_id: "ohms-law", status,
-          content: status === "awaiting_answers" ? {
-            explanation: "Ohm's law relates voltage, current and resistance. For a fixed resistance, doubling voltage doubles current.\n\n<script>unsafe_fixture()</script>",
-            doubts: [{ question: "What changes if we double the resistance?", reply: "At fixed voltage, the current halves." }],
-            personalized: false, includes_targeted_retest: false,
-            questions: [{ question_id: subject, prompt: "Which unit measures current?", options: [{ choice: "A", label: "Ampere" }, { choice: "B", label: "Volt" }], answer_key: "forbidden-fixture-key" }],
-          } : undefined,
-        });
+        return Response.json({ lesson_id: subject, topic_id: "ohms-law", status, gate_token: "fixture-gate",
+          content: status === "awaiting_answers" ? content : undefined });
+      }
+      if (url.pathname === "/v1/lessons/" + subject + "/submission" && init?.method === "POST") {
+        const body = JSON.parse(new TextDecoder().decode(init.body));
+        const key = new Headers(init.headers).get("idempotency-key");
+        if (receipt && (key !== receipt.key || JSON.stringify(body.answers) !== JSON.stringify(receipt.answers))) {
+          return Response.json({ code: "conflict" }, { status: 409 });
+        }
+        if (body.gate_token !== "fixture-gate" || !key || body.answers.length !== 3 ||
+            body.answers.some(({ question_id, choice }, index) => question_id !== questions[index].question_id || !choices.includes(choice))) {
+          return Response.json({ code: "invalid_request" }, { status: 422 });
+        }
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        receipt ??= { answers: body.answers, key };
+        return Response.json({ lesson_id: subject, submission_id: subject, status: "scoring", poll_after_seconds: 1 }, { status: 202 });
       }
       if (url.pathname === "/v1/lessons" && init?.method === "POST") {
-        lessonReads = 0;
+        lessonReads = 0; receipt = null; scoringReads = 0;
         return Response.json({ lesson_id: subject, status: "queued", poll_after_seconds: 2 }, {
           status: 202, headers: { Location: "/v1/lessons/" + subject, "Retry-After": "2" },
         });

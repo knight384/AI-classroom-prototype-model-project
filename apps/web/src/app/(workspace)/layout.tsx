@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -14,5 +15,6 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   const { data } = await auth.client.auth.getClaims();
   if (!data?.claims.sub) redirect("/auth/login");
   const value = (await cookies()).get("classroom-theme")?.value;
-  return <WorkspaceShell initialTheme={value === "dark" || value === "light" ? value : "system"}>{children}</WorkspaceShell>;
+  const scope = createHash("sha256").update(data.claims.sub).digest("hex");
+  return <WorkspaceShell key={scope} initialTheme={value === "dark" || value === "light" ? value : "system"}>{children}</WorkspaceShell>;
 }

@@ -28,3 +28,10 @@ export function validateFields(mode: AuthMode, data: FormData) {
   }
   return { email, password } as const;
 }
+
+/** Allow resuming only an existing protected classroom lesson route after sign-in. */
+export function classroomReturnPath(value: unknown): string | undefined {
+  return typeof value === "string" &&
+    /^\/classroom\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value) &&
+    value.length === 47 ? value : undefined;
+}

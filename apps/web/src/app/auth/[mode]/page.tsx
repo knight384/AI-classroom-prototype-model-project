@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { AuthForm } from "@/components/auth-form";
 import { AuthShell } from "@/components/auth-shell";
-import { isAuthMode } from "@/lib/auth-policy";
+import { classroomReturnPath, isAuthMode } from "@/lib/auth-policy";
 import { authServer } from "@/lib/auth-server";
 import { recoveryCookie } from "@/lib/supabase";
 
@@ -18,10 +18,12 @@ export default async function AuthPage({ params, searchParams }: PageProps<"/aut
   }
   const { data } = await auth.client.auth.getClaims();
   const subject = data?.claims.sub;
-  if (subject && mode !== "reset") redirect("/account");
+  const query = await searchParams;
+  const next = mode === "login" ? classroomReturnPath(query.next) : undefined;
+  if (subject && mode !== "reset") redirect(next ?? "/account");
   const canReset = subject && auth.jar.get(recoveryCookie)?.value === subject;
   const signupsOpen = process.env.APP_ENV === "development" && process.env.AUTH_ENABLE_TEST_SIGNUPS === "true";
-  const notice = (await searchParams).notice;
+  const notice = query.notice;
   return (
     <AuthShell title={heading[mode]}>
       {notice === "expired" && <p role="alert">The link is invalid or expired. Request a new link.</p>}
@@ -29,7 +31,7 @@ export default async function AuthPage({ params, searchParams }: PageProps<"/aut
         <p role="alert">Your recovery session expired. <Link className="underline" href="/auth/forgot">Request a new link</Link>.</p>
       ) : mode === "register" && !signupsOpen ? (
         <p role="status">Registration is closed.</p>
-      ) : <AuthForm key={mode} mode={mode} />}
+      ) : <AuthForm key={mode} mode={mode} next={next} />}
       <nav aria-label="Account options" className="flex flex-wrap gap-4 text-sm font-semibold text-primary">
         {mode !== "login" && <Link className="underline" href="/auth/login">Sign in</Link>}
         {mode === "login" && <Link className="underline" href="/auth/forgot">Forgot password?</Link>}

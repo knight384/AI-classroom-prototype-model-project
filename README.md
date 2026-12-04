@@ -135,3 +135,7 @@ Phase 3C serves the authenticated classroom contract and a same-origin frontend 
 ## Phase 3D classroom workspace
 
 The protected workspace is available at /dashboard and /classroom. See the [design system](docs/DESIGN_SYSTEM.md) and [Phase 3D report](docs/PHASE_3D_REPORT.md).
+
+## Phase 3E assessment experience
+
+Phase 3E adds interactive assessment and detailed feedback on /classroom/{id}. See the [Phase 3E report](docs/PHASE_3E_REPORT.md) for the submission flow, screenshots and verification.

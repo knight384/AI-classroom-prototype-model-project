@@ -29,3 +29,7 @@ Phase 3C exposes typed client operations and polling for future screens. Use the
 ## Phase 3D classroom workspace
 
 The protected dashboard links to real recent lessons and reviewed topics. The classroom route shows a safe practice preview and aggregate completed scores. Full assessment interaction remains Phase 3E. See the [design system](DESIGN_SYSTEM.md).
+
+## Phase 3E assessment experience
+
+The lesson reader shows accessible radio groups, question navigation, actual answered progress and a final confirmation. It presents processing after durable acceptance and reads scores and feedback from completed lesson projections.

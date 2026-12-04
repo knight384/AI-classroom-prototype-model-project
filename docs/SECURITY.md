@@ -60,3 +60,7 @@ Phase 3C verifies the bearer and active account, binds gates and encrypted curso
 ## Phase 3D classroom workspace
 
 The classroom renderer uses explicit React text nodes and keeps answer-key metadata out of the practice preview. The workspace verifies identity and continues to use the existing same-origin gateway.
+
+## Phase 3E assessment experience
+
+Drafts, gate tokens and unresolved submission intents are kept in component memory. The workspace remounts when its verified learner scope changes. On ambiguous outcomes the browser checks the owned lesson before replaying the same key and payload. Correct answers render only from a completed projection. The sign-in continuation accepts only a protected classroom lesson route with a UUID. The gateway checks learner ownership when the lesson reloads.

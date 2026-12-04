@@ -69,7 +69,7 @@ test("topics load, filter, start once and poll safe classroom content", async ({
   await expect(page.getByText("<script>unsafe_fixture()</script>", { exact: true })).toBeVisible();
   expect(await page.locator("script").filter({ hasText: /^unsafe_fixture\(\)$/ }).count()).toBe(0);
   await expect(page.getByText("forbidden-fixture-key")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Practice preview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Practice assessment" })).toBeVisible();
   expect(creates).toBe(1);
   await capture(page, "classroom-content");
 });
