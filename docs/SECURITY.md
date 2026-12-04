@@ -50,3 +50,8 @@ Phase 3A trusts only HTTPS Supabase project JWKS, pins issuer, audience and asym
 ## Phase 3B durable jobs
 
 Queue commands bind ownership to a verified principal, and workers revalidate active account and epoch for graph work. Cleanup is authorized by the existing durable epoch change and only deletes marked checkpoint contexts. Lease expiry does not authorize parallel graph writers. Raw tokens, answers and prompt data do not enter the job queue or its logs.
+
+
+## Phase 3C classroom API
+
+Phase 3C verifies the bearer and active account, binds gates and encrypted cursors to the authenticated owner, and keeps answer keys out of pre-completion projections. The same-origin gateway validates write Origin and limits bodies and upstream responses. The persisted command budget is per learner. Infrastructure abuse controls and enrollment approvals remain separate.

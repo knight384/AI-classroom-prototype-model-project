@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -10,14 +11,25 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
+from classroom.api_signing import ClassroomSigner
 from classroom.auth import SupabaseVerifier, TokenVerifier
 from classroom.config import Settings
 from classroom.http.account import AccountError
 from classroom.http.account import router as account_router
+from classroom.http.bounds import ClassroomBodyLimit
+from classroom.http.classroom import router as classroom_router
+from classroom.job_contracts import JobError
+from classroom.storage.api_reads import ClassroomReads
 from classroom.storage.catalog import CatalogRepository
+from classroom.storage.commands import ClassroomCommands
+from classroom.storage.contracts import StorageError
 from classroom.storage.database import open_business_database
+from classroom.storage.jobs import JobRepository
+from classroom.storage.models import IdempotencyRecord, Quiz
 
 logger = logging.getLogger("classroom.http")
 
@@ -31,6 +43,24 @@ class ErrorBody(BaseModel):
     code: str
     message: str
     request_id: str
+
+
+_CLASSROOM_ERRORS = {
+    "not_found": (404, "Resource not found."),
+    "inactive_account": (403, "Account access is disabled."),
+    "conflict": (409, "The request conflicts with the current resource."),
+    "not_ready": (409, "The lesson is not ready."),
+    "stale_epoch": (409, "The lesson context has expired."),
+    "invalid_gate": (409, "Refresh the lesson before submitting."),
+    "gate_expired": (409, "The assessment window has expired."),
+    "recovery_required": (409, "The assessment needs recovery."),
+    "invalid_input": (422, "Request validation failed."),
+    "invalid_cursor": (422, "The page cursor is invalid or expired."),
+    "queue_full": (429, "Too much work is already queued."),
+    "rate_limited": (429, "The classroom command limit was reached."),
+    "catalog_unavailable": (503, "The classroom curriculum is unavailable."),
+    "storage_unavailable": (503, "The classroom database is unavailable."),
+}
 
 
 def error_response(request: Request, status: int, code: str, message: str) -> JSONResponse:
@@ -59,11 +89,26 @@ def create_app(
             if verifier is None and config.supabase_url is not None:
                 app.state.verifier = SupabaseVerifier(config, client)
             app.state.accounts = CatalogRepository(sessions)
+            app.state.commands = ClassroomCommands(sessions, config)
+            app.state.jobs = JobRepository(sessions)
+            app.state.classroom_sessions = sessions
+            key = config.classroom_signing_key
+            app.state.classroom_reads = (
+                ClassroomReads(sessions, ClassroomSigner(bytes.fromhex(key.get_secret_value())))
+                if key
+                else None
+            )
             yield
 
     app = FastAPI(title="Adaptive Classroom API", version="0.1.0", lifespan=lifespan)
     app.include_router(
         account_router, responses={status: {"model": ErrorBody} for status in (401, 403, 503)}
+    )
+    app.include_router(
+        classroom_router,
+        responses={
+            status: {"model": ErrorBody} for status in (401, 403, 404, 409, 413, 422, 429, 503)
+        },
     )
 
     @app.middleware("http")
@@ -75,7 +120,7 @@ def create_app(
             response = error_response(request, 500, "internal_error", "Something went wrong.")
         response.headers["X-Request-ID"] = request.state.request_id
         response.headers["Cache-Control"] = (
-            "private, no-store" if request.url.path.rstrip("/") == "/v1/me" else "no-store"
+            "private, no-store" if request.url.path.startswith("/v1/") else "no-store"
         )
         event = {
             "timestamp": datetime.now(UTC).isoformat(),
@@ -106,11 +151,38 @@ def create_app(
             response.headers["WWW-Authenticate"] = "Bearer"
         return response
 
+    @app.exception_handler(JobError)
+    @app.exception_handler(StorageError)
+    async def classroom_error(request: Request, exc: JobError | StorageError) -> JSONResponse:
+        code = str(exc.code)
+        if code not in _CLASSROOM_ERRORS:
+            code = "storage_unavailable"
+        status, message = _CLASSROOM_ERRORS[code]
+        response = error_response(request, status, code, message)
+        if status == 429:
+            response.headers["Retry-After"] = "60"
+        return response
+
     @app.get("/health", response_model=Health)
     @app.get("/api/v1/health", response_model=Health)
+    @app.get("/health/live", response_model=Health)
     def health() -> Health:
         return Health()
 
+    @app.get("/health/ready", response_model=Health, responses={503: {"model": ErrorBody}})
+    async def readiness(request: Request) -> Health | JSONResponse:
+        state = request.app.state
+        try:
+            if getattr(state, "verifier", None) and state.classroom_reads:
+                async with asyncio.timeout(2), state.classroom_sessions() as session:
+                    await session.execute(select(Quiz.gate_id).limit(1))
+                    await session.execute(select(IdempotencyRecord.job_id).limit(1))
+                return Health()
+        except (SQLAlchemyError, TimeoutError):
+            pass
+        return error_response(request, 503, "not_ready", "Classroom API is unavailable.")
+
+    app.add_middleware(ClassroomBodyLimit)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[str(origin).rstrip("/") for origin in config.cors_origins],

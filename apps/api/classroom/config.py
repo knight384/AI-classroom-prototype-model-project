@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -50,6 +51,21 @@ class Settings(BaseSettings):
     worker_shutdown_seconds: float = Field(default=20, ge=0.1, le=300)
     worker_checkpoint_file: Path | None = None
     worker_checkpoint_dsn: SecretStr | None = None
+    classroom_signing_key: SecretStr | None = None
+    classroom_command_limit: int = Field(default=30, ge=1, le=120)
+
+    @field_validator("classroom_signing_key", mode="before")
+    @classmethod
+    def validate_classroom_signing_key(cls, value: object) -> object:
+        if isinstance(value, SecretStr):
+            value = value.get_secret_value()
+        if isinstance(value, str) and not value.strip():
+            return None
+        if value is not None and (
+            not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", value)
+        ):
+            raise ValueError("Use a 32-byte hexadecimal classroom signing key")
+        return value
 
     @model_validator(mode="after")
     def validate_worker_timing(self):

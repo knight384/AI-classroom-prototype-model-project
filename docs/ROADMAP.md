@@ -38,4 +38,6 @@ Phases are sequential and each has a reproducible test boundary. Use test double
 | 3G | Authenticated browser regression, accessibility and reliability |
 | 3H | Staging and privacy readiness review before pilot authorization |
 
-Phase 3A was explicitly authorized while formal Phase 2 acceptance remains open. Phase 3B was explicitly authorized. Phase 3C requires separate authorization.
+Phase 3A was explicitly authorized while formal Phase 2 acceptance remains open. Phase 3B was explicitly authorized. Phase 3C was explicitly authorized. Phase 3D requires separate authorization.
+
+Phase 3C implements the [classroom contracts](CLASSROOM_API_GUIDE.md). Live Gemini and Supabase, independent review and enrollment gates remain open.

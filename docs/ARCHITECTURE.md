@@ -100,3 +100,8 @@ Phase 3A comprises a Next.js App Router session boundary, an independently verif
 ## Phase 3B durable jobs
 
 Phase 3B composes the existing classroom engine in an admitted worker with renewable queue leases. Fencing covers job state and owner-scoped business write transactions. The saver remains separate and still requires one graph worker per database. See the [worker diagrams](WORKER_OPERATIONS_GUIDE.md).
+
+
+## Phase 3C classroom API
+
+The Next.js gateway forwards an allowlisted classroom request using the verified session token. FastAPI reads authoritative business projections and schedules writes through the durable command service. Only the designated worker executes the graph. See the [sequence diagrams](CLASSROOM_API_GUIDE.md).

@@ -78,8 +78,11 @@ class IdempotencyRecord(Base):
         ForeignKeyConstraint(
             ["job_id", "owner_id"], ["jobs.id", "jobs.owner_id"], name="fk_receipt_owned_job"
         ),
-        CheckConstraint("operation IN ('prepare','resume','cleanup')", name="ck_receipt_operation"),
+        CheckConstraint(
+            "operation IN ('prepare','resume','cleanup','retry')", name="ck_receipt_operation"
+        ),
         Index("ix_receipts_job_owner", "job_id", "owner_id"),
+        Index("ix_receipts_owner_time", "owner_id", "created_at"),
     )
 
     owner_id: Mapped[UUID] = mapped_column(primary_key=True)
@@ -178,6 +181,8 @@ class Quiz(Base):
     topic_id: Mapped[str] = mapped_column(String(64))
     learner_content: Mapped[dict] = mapped_column(JSON)
     published_at: Mapped[datetime] = mapped_column(TIMESTAMP)
+    gate_id: Mapped[UUID | None]
+    gate_expires_at: Mapped[datetime | None] = mapped_column(TIMESTAMP)
 
 
 class Question(Base):
@@ -289,6 +294,7 @@ class Assessment(Base):
 class Observation(Base):
     __tablename__ = "memory_observations"
     __table_args__ = (
+        Index("ix_memory_owner_page", "owner_id", "memory_epoch", "created_at", "id"),
         ForeignKeyConstraint(
             ["lesson_id", "owner_id", "memory_epoch"],
             ["lessons.id", "lessons.owner_id", "lessons.memory_epoch"],

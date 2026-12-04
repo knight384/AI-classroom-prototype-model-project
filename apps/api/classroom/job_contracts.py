@@ -23,6 +23,7 @@ class JobState(StrEnum):
 class CommandReceipt(DomainModel):
     job_id: UUID
     lesson_id: UUID | None
+    submission_id: UUID | None = None
 
 
 class JobStatus(DomainModel):
