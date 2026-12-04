@@ -55,3 +55,8 @@ Queue commands bind ownership to a verified principal, and workers revalidate ac
 ## Phase 3C classroom API
 
 Phase 3C verifies the bearer and active account, binds gates and encrypted cursors to the authenticated owner, and keeps answer keys out of pre-completion projections. The same-origin gateway validates write Origin and limits bodies and upstream responses. The persisted command budget is per learner. Infrastructure abuse controls and enrollment approvals remain separate.
+
+
+## Phase 3D classroom workspace
+
+The classroom renderer uses explicit React text nodes and keeps answer-key metadata out of the practice preview. The workspace verifies identity and continues to use the existing same-origin gateway.

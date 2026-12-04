@@ -6,14 +6,14 @@ import { authenticate, logout } from "@/app/auth/actions";
 import type { AuthMode, FormState } from "@/lib/auth-policy";
 
 const titles = { login: "Sign in", register: "Create account", forgot: "Send reset link", reset: "Set new password" };
-const button = "rounded-lg bg-red-800 px-4 py-3 font-semibold text-white transition-colors hover:bg-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-800 disabled:opacity-60";
-const field = "w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-stone-900 focus-visible:outline-2 focus-visible:outline-red-800";
+const button = "action";
+const field = "field w-full";
 
 function Feedback({ state }: { state: FormState }) {
   return (
     <>
-      {state.error && <p role="alert" className="text-sm font-medium text-red-800">{state.error}</p>}
-      {state.success && <p role="status" className="text-sm text-stone-700">{state.success}</p>}
+      {state.error && <p role="alert" className="text-sm font-medium text-primary">{state.error}</p>}
+      {state.success && <p role="status" className="text-sm text-muted-foreground">{state.success}</p>}
     </>
   );
 }
@@ -39,7 +39,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           />
           <button
             type="button" aria-pressed={visible} onClick={() => setVisible(!visible)}
-            className="justify-self-start rounded px-1 py-1 text-sm font-semibold text-red-800 focus-visible:outline-2"
+            className="justify-self-start rounded px-1 py-1 text-sm font-semibold text-primary focus-visible:outline-2"
           >
             {visible ? "Hide password" : "Show password"}
           </button>

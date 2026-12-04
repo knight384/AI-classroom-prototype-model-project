@@ -10,6 +10,7 @@ const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url
 const user = { id: subject, email, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {} };
 const original = globalThis.fetch;
 let expireOnRefresh = false;
+let lessonReads = 0;
 
 function session(expired = false) {
   const iat = Math.floor(Date.now() / 1000);
@@ -32,8 +33,26 @@ globalThis.fetch = async (input, init) => {
       return Response.json({ learner_id: subject, status: "active" });
     }
     if (new Headers(init?.headers ?? input?.headers).get("authorization")?.startsWith("Bearer ")) {
-      if (url.pathname === "/v1/topics") return Response.json([{ id: "ohms-law", label: "Ohm's law" }]);
+      if (url.pathname === "/v1/topics") return Response.json([
+        { id: "ohms-law", label: "Ohm's law", description: "Explore how voltage, current and resistance relate.", focus_concepts: ["current"], curriculum_version: "test" },
+        { id: "electric-power", label: "Electric power", description: "Discover how a circuit transfers energy.", focus_concepts: ["power"], curriculum_version: "test" },
+      ]);
+      if (url.pathname === "/v1/lessons" && init?.method === "GET") {
+        return Response.json({ items: [{ lesson_id: subject, topic_id: "ohms-law", created_at: "2026-11-30T11:00:00Z", status: "completed" }], next_cursor: null });
+      }
+      if (url.pathname === "/v1/lessons/" + subject) {
+        const status = lessonReads++ === 0 ? "queued" : "awaiting_answers";
+        return Response.json({ lesson_id: subject, topic_id: "ohms-law", status,
+          content: status === "awaiting_answers" ? {
+            explanation: "Ohm's law relates voltage, current and resistance. For a fixed resistance, doubling voltage doubles current.\n\n<script>unsafe_fixture()</script>",
+            doubts: [{ question: "What changes if we double the resistance?", reply: "At fixed voltage, the current halves." }],
+            personalized: false, includes_targeted_retest: false,
+            questions: [{ question_id: subject, prompt: "Which unit measures current?", options: [{ choice: "A", label: "Ampere" }, { choice: "B", label: "Volt" }], answer_key: "forbidden-fixture-key" }],
+          } : undefined,
+        });
+      }
       if (url.pathname === "/v1/lessons" && init?.method === "POST") {
+        lessonReads = 0;
         return Response.json({ lesson_id: subject, status: "queued", poll_after_seconds: 2 }, {
           status: 202, headers: { Location: "/v1/lessons/" + subject, "Retry-After": "2" },
         });
