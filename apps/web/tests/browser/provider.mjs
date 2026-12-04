@@ -1,8 +1,19 @@
 // Test-only transport. Uses generated signing material; no external requests.
 import { generateKeyPairSync, sign } from "node:crypto";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
 const kid = "browser-test-key";
+const jwks = { keys: [{ ...publicKey.export({ format: "jwk" }), alg: "ES256", use: "sig", kid }] };
+const integrationDir = process.env.BROWSER_INTEGRATION_DIR;
+const integrationPort = Number(process.env.BROWSER_API_PORT);
+if (integrationDir) {
+  if (!Number.isInteger(integrationPort) || integrationPort < 1024 || integrationPort > 65535) {
+    throw new Error("Invalid loopback integration port");
+  }
+  writeFileSync(join(integrationDir, "jwks.json"), JSON.stringify(jwks));
+}
 const issuer = "https://auth.classroom.invalid/auth/v1";
 const subject = "96c289d7-76ef-4e17-aa2a-81260ec864eb";
 const email = "learner@example.test";
@@ -41,6 +52,7 @@ function session(expired = false) {
 globalThis.fetch = async (input, init) => {
   const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
   if (url.origin === "https://api.classroom.invalid") {
+    if (integrationDir) return original("http://127.0.0.1:" + integrationPort + url.pathname + url.search, init);
     if (url.pathname === "/api/v1/health") {
       return Response.json({ status: "ok", service: "classroom-api" });
     }
@@ -102,7 +114,7 @@ globalThis.fetch = async (input, init) => {
   }
   if (url.origin !== "https://auth.classroom.invalid") return original(input, init);
   if (url.pathname.endsWith("/jwks.json")) {
-    return Response.json({ keys: [{ ...publicKey.export({ format: "jwk" }), alg: "ES256", use: "sig", kid }] });
+    return Response.json(jwks);
   }
   if (url.pathname.endsWith("/token")) {
     await new Promise((resolve) => setTimeout(resolve, 300));

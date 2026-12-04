@@ -1,0 +1,81 @@
+"""Serve disposable browser integration fixtures on loopback only."""
+
+import asyncio
+import json
+import os
+import secrets
+from pathlib import Path
+from uuid import UUID
+
+import httpx
+import uvicorn
+from alembic.command import upgrade
+from alembic.config import Config
+from conftest import quiz_payload
+from pydantic import BaseModel
+from test_adaptive import power_quiz
+from workflow_support import WorkflowProvider
+
+from classroom.auth import SupabaseVerifier
+from classroom.config import Settings
+from classroom.http.main import create_app
+from classroom.providers.contracts import GenerationRequest, GenerationResult
+from classroom.runtime import open_admitted_classroom
+from classroom.storage.database import open_business_database
+from classroom.storage.jobs import JobRepository
+from classroom.worker import Worker
+from classroom.workflow.checkpoints import open_sqlite_checkpoints
+
+
+class BrowserProvider(WorkflowProvider):
+    async def generate_structured[T: BaseModel](
+        self, request: GenerationRequest, response_model: type[T]
+    ) -> GenerationResult[T]:
+        if response_model.__name__ == "QuizDraft":
+            topic = json.loads(request.prompt)["topic"]
+            self.quiz = (
+                power_quiz.__wrapped__()
+                if topic == "Electric power"
+                else quiz_payload.__wrapped__()
+            )
+        return await super().generate_structured(request, response_model)
+
+
+async def serve(root: Path, port: int, settings: Settings) -> None:
+    def jwks(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=json.loads((root / "jwks.json").read_text("utf-8")))
+
+    async with (
+        httpx.AsyncClient(transport=httpx.MockTransport(jwks)) as auth,
+        open_business_database(settings.database_url) as sessions,
+        open_sqlite_checkpoints(root / "graph.sqlite") as saver,
+        open_admitted_classroom(settings.database_url, saver, BrowserProvider()) as (engine, probe),
+    ):
+        await engine.bootstrap_synthetic(UUID("96c289d7-76ef-4e17-aa2a-81260ec864eb"))
+        stop = asyncio.Event()
+        worker = Worker(JobRepository(sessions), engine, settings, probe)
+        service = create_app(settings, verifier=SupabaseVerifier(settings, auth))
+        server = uvicorn.Server(
+            uvicorn.Config(service, host="127.0.0.1", port=port, access_log=False)
+        )
+        async with asyncio.TaskGroup() as tasks:
+            tasks.create_task(worker.run(stop))
+            try:
+                await server.serve()
+            finally:
+                stop.set()
+
+
+if __name__ == "__main__":
+    root = Path(os.environ["BROWSER_INTEGRATION_DIR"]).resolve()
+    database = root / "browser.sqlite"
+    database.touch(exist_ok=False)
+    os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///" + database.as_posix()
+    settings = Settings(
+        _env_file=None,
+        worker_poll_seconds=0.15,
+        supabase_url="https://auth.classroom.invalid",
+        classroom_signing_key=secrets.token_hex(32),
+    )
+    upgrade(Config("alembic.ini"), "head")
+    asyncio.run(serve(root, int(os.environ["BROWSER_API_PORT"]), settings))
