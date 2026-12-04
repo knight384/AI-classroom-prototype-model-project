@@ -2,7 +2,7 @@
 
 Development branch `feature/phase-3-completion` starts at `2360e309bf6a3b4b56b4994591984e7cd8cc79cd`, the verified merge of Phase 3E through PR #14. Its tree matches Phase 3E commit `b55dd74abd47953428fc3ecb6139da9f3609c86d`. Foundation CI succeeded on the Phase 3E PR and merge. Phase 3F was merged through PR #15 at d8ea5cf. The completion branch was fast-forwarded to that merge. This branch can target `main`.
 
-The current authorization covers 3G through 3M. The prior PDF Review Summary discussion contains the combined master brief. The chat connector supplied the full 3G and 3H sections and the start of 3I. Its 20,000-character response cut off the remaining sections. Browser retrieval stopped because Windows Computer Use could not verify the current browser URL. Use the explicit scope and record any requirements that need the rest of the brief.
+The current authorization covers the remaining milestones 3I through 3M. The self-contained Phase 3I–3M brief was located in the prior discussion. The connector supplied all of Phase 3I and most of 3J. Obtain the later sections before claiming their detailed requirements. The prior PDF Review Summary discussion contains the combined master brief. The chat connector supplied the full 3G and 3H sections and the start of 3I. Its 20,000-character response cut off the remaining sections. Browser retrieval stopped because Windows Computer Use could not verify the current browser URL. Use the explicit scope and record any requirements that need the rest of the brief.
 
 | Milestone | State | Evidence or next task |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ The current authorization covers 3G through 3M. The prior PDF Review Summary dis
 | 3F | Merged | [Phase 3F report](PHASE_3F_REPORT.md). Commit subject is feat: add learning history and durable memory controls. |
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
-| 3I | Paused for PR #16 CI | Implement owner-scoped ingestion and private storage, first for bounded plain text and PDF. Verify MIME/signature agreement, safe names, deduplication, cross-owner visibility and deletion before adding source-grounded tutoring and notes. Recover the remainder of the combined brief for exact format, retrieval and acceptance requirements. |
+| 3I | In progress | [Intake checkpoint](PHASE_3I_REPORT.md). Next, wire the authenticated library gateway and browser UI, then deterministic retrieval, tutor citations and editable notes. |
 | 3J | Pending | Educational videos, structured visuals and interactive whiteboards. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
@@ -24,4 +24,7 @@ Continue on feature/phase-3-completion. The Phase 3G checkpoint is 6b1950ebef5b7
 
 ## PR #16 CI gate
 
-The published Phase 3H commit 4b3d909 failed both Foundation runs in the mobile assessment browser test after 209 backend passes. The correction isolates each test lesson and explicitly gates final results on the processing assertion. See the [Phase 3G CI correction](PHASE_3G_REPORT.md#pr-16-browser-ci-correction). Keep Phase 3I paused until the correction has passed hosted Linux CI on existing PR #16. Docker runtime verification and the other acceptance gates remain open.
+The published Phase 3H commit 4b3d909 failed both Foundation runs in the mobile assessment browser test after 209 backend passes. The correction isolates each test lesson and explicitly gates final results on the processing assertion. See the [Phase 3G CI correction](PHASE_3G_REPORT.md#pr-16-browser-ci-correction). PR #16 merged at 5952fb0, and the branch was fast-forwarded to that main commit. The post-merge Foundation retry passed 209 backend tests, 23 Chromium cases and one full-stack scenario. A separate focus-order correction was committed after the first attempt exposed a keyboard race. Phase 3I local development has resumed. Docker runtime verification and the other acceptance gates remain open.
+## Phase 3I resume checkpoint
+
+Continue on feature/phase-3-completion. Verify the merge at 5952fb0 and the separate assessment focus commit 20a9b4a. The following Phase 3I commit records the private intake slice. Start from the [document intelligence guide](DOCUMENT_INTELLIGENCE_GUIDE.md) and implement the same-origin study library gateway, upload, extracted-page preview and delete UI with Chromium coverage. Continue with Phase 3I retrieval and tutor before later milestones. Preserve all release and Docker runtime gates.

@@ -22,6 +22,7 @@ from classroom.http.account import AccountError
 from classroom.http.account import router as account_router
 from classroom.http.bounds import ClassroomBodyLimit
 from classroom.http.classroom import router as classroom_router
+from classroom.http.study import router as study_router
 from classroom.job_contracts import JobError
 from classroom.storage.api_reads import ClassroomReads
 from classroom.storage.catalog import CatalogRepository
@@ -92,6 +93,7 @@ def create_app(
             app.state.commands = ClassroomCommands(sessions, config)
             app.state.jobs = JobRepository(sessions)
             app.state.classroom_sessions = sessions
+            app.state.study_uploads = asyncio.Semaphore(2)
             key = config.classroom_signing_key
             app.state.classroom_reads = (
                 ClassroomReads(sessions, ClassroomSigner(bytes.fromhex(key.get_secret_value())))
@@ -108,6 +110,14 @@ def create_app(
         classroom_router,
         responses={
             status: {"model": ErrorBody} for status in (401, 403, 404, 409, 413, 422, 429, 503)
+        },
+    )
+
+    app.include_router(
+        study_router,
+        responses={
+            status: {"model": ErrorBody}
+            for status in (401, 403, 404, 408, 409, 413, 415, 422, 429, 503)
         },
     )
 

@@ -15,6 +15,7 @@ class ClassroomBodyLimit:
             scope["type"] == "http"
             and scope["method"] in {"POST", "DELETE"}
             and scope["path"].startswith("/v1/")
+            and not (scope["method"] == "POST" and scope["path"] == "/v1/study/documents")
         )
         if not applies:
             await self.app(scope, receive, send)

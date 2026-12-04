@@ -1,0 +1,20 @@
+from datetime import datetime
+from typing import Literal
+from uuid import UUID
+
+from classroom.domain.lesson import DomainModel
+
+
+class StudyDocumentView(DomainModel):
+    id: UUID
+    name: str
+    media_type: Literal["text/plain", "application/pdf"]
+    size_bytes: int
+    page_count: int
+    created_at: datetime
+    status: Literal["ready"] = "ready"
+
+
+class StudyPage(DomainModel):
+    number: int
+    text: str

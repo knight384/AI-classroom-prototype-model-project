@@ -1,0 +1,116 @@
+import asyncio
+from io import BytesIO
+from uuid import uuid4
+
+import httpx
+from pypdf import PdfWriter
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+from test_auth import ORIGIN
+from test_auth import signer as signer
+from test_persistence import business_db as business_db
+from test_persistence import run_case
+
+from classroom.auth import SupabaseVerifier
+from classroom.config import Settings
+from classroom.http.main import create_app
+from classroom.study_extract import MAX_BYTES
+
+
+def synthetic_pdf() -> bytes:
+    writer = PdfWriter()
+    for line in ("Current flows through a circuit.", "Voltage measures potential difference."):
+        page = writer.add_blank_page(width=300, height=300)
+        page[NameObject("/Resources")] = DictionaryObject(
+            {
+                NameObject("/Font"): DictionaryObject(
+                    {
+                        NameObject("/F1"): DictionaryObject(
+                            {
+                                NameObject("/Type"): NameObject("/Font"),
+                                NameObject("/Subtype"): NameObject("/Type1"),
+                                NameObject("/BaseFont"): NameObject("/Helvetica"),
+                            }
+                        ),
+                    }
+                ),
+            }
+        )
+        stream = DecodedStreamObject()
+        stream.set_data(f"BT /F1 12 Tf 10 10 Td ({line}) Tj ET".encode())
+        page[NameObject("/Contents")] = writer._add_object(stream)
+    buffer = BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
+def test_private_study_intake(business_db, signer):
+    public, sign = signer
+    route = "/v1/study/documents"
+
+    async def run():
+        owner, other = uuid4(), uuid4()
+        settings = Settings(
+            supabase_url=ORIGIN,
+            database_url=business_db[1].render_as_string(hide_password=False),
+        )
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"keys": [public]}))
+        ) as jwks:
+            app = create_app(settings, verifier=SupabaseVerifier(settings, jwks))
+            async with (
+                app.router.lifespan_context(app),
+                httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=app), base_url="http://test"
+                ) as client,
+            ):
+                headers = {"Authorization": "Bearer " + sign(sub=str(owner))}
+                foreign = {"Authorization": "Bearer " + sign(sub=str(other))}
+
+                async def upload(data, name="circuits.txt", media="text/plain", auth=headers):
+                    return await client.post(
+                        route,
+                        content=data,
+                        headers={**auth, "Content-Type": media, "X-Document-Name": name},
+                    )
+
+                assert (await upload(b"current", auth={})).status_code == 401
+                assert (await upload(b"current", name="../circuits.txt")).status_code == 422
+                assert (await upload(b"current", name="circuits.pdf")).status_code == 415
+                assert (await upload(b"a" * (MAX_BYTES + 1))).status_code == 413
+                assert (await upload(b"current\x00")).status_code == 422
+                assert (
+                    await upload(b"%PDF-1.7 broken", "broken.pdf", "application/pdf")
+                ).status_code == 422
+                one, two = await asyncio.gather(
+                    upload(b"current " * 3000), upload(b"current " * 3000)
+                )
+                assert one.status_code == two.status_code == 200
+                doc = one.json()
+                assert doc == two.json()
+                assert set(doc) == {
+                    "id",
+                    "name",
+                    "media_type",
+                    "size_bytes",
+                    "page_count",
+                    "created_at",
+                    "status",
+                }
+                assert one.headers["cache-control"] == "private, no-store"
+                pdf = await upload(synthetic_pdf(), "circuits.pdf", "application/pdf")
+                assert pdf.status_code == 200, pdf.text
+                pdf_path = route + "/" + pdf.json()["id"]
+                assert pdf.json()["page_count"] == 2
+                preview = pdf_path + "/pages/2"
+                assert (await client.get(preview, headers=headers)).json() == {
+                    "number": 2,
+                    "text": "Voltage measures potential difference.",
+                }
+                assert (await client.get(preview, headers=foreign)).status_code == 404
+                assert (await client.delete(pdf_path, headers=foreign)).status_code == 404
+                assert (await client.get(route, headers=foreign)).json() == []
+                assert len((await client.get(route, headers=headers)).json()) == 2
+                assert (await client.delete(pdf_path, headers=headers)).status_code == 204
+                assert (await client.get(preview, headers=headers)).status_code == 404
+
+    run_case(business_db, run)
