@@ -1,0 +1,178 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const endpoint = "**/api/classroom/lessons/*/submission";
+const detail = "**/api/classroom/lessons/*";
+
+async function start(page: Page) {
+  await page.goto("/auth/login");
+  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await page.goto("/classroom");
+  await page.getByRole("button", { name: "Start Ohm's law" }).click();
+  await expect(page.getByRole("heading", { name: "Practice assessment" })).toBeVisible();
+}
+
+async function answer(page: Page, picks: string[]) {
+  for (let i = 0; i < picks.length; i++) {
+    await page.getByRole("button", { name: new RegExp("^Question " + (i + 1) + ",") }).click();
+    await page.getByRole("radio", { name: new RegExp("^" + picks[i] + "\\.") }).check();
+  }
+}
+
+async function capture(page: Page, name: string) {
+  const folder = process.env.ASSESSMENT_SCREENSHOTS;
+  if (!folder) return;
+  const focus = page.locator("#practice, #result-heading").first();
+  if (await focus.count()) await focus.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: folder + "/" + name + ".png", fullPage: true });
+}
+
+test("mobile assessment validates, preserves changes and submits once for detailed results", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let submissions = 0;
+  await page.route(endpoint, async (route) => { submissions++; await route.continue(); });
+  await start(page);
+  await page.locator("#practice").scrollIntoViewIfNeeded();
+  await capture(page, "assessment-mobile");
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await expect(page.getByText(/Choose an answer for every question/)).toBeVisible();
+  await expect(page.locator("legend")).toBeFocused();
+  await answer(page, ["A", "B", "C"]);
+  await page.getByRole("button", { name: "Question 1, answered" }).click();
+  await expect(page.getByRole("radio", { name: "A. Ampere" })).toBeChecked();
+  await page.getByRole("radio", { name: "A. Ampere" }).focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("radio", { name: "B. Volt" })).toBeChecked();
+  await expect(page.getByRole("progressbar", { name: "Answered 3 of 3" })).toBeVisible();
+  await capture(page, "answers-selected");
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await expect(page.getByRole("dialog", { name: "Submit your answers?" })).toBeVisible();
+  await capture(page, "submission-confirmation");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Review submission" })).toBeFocused();
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("button", { name: "Submit answers", exact: true }).evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
+  await expect(page.getByRole("heading", { name: "Assessment processing" })).toBeVisible();
+  await capture(page, "assessment-processing");
+  await expect(page.getByRole("heading", { name: "Assessment results" })).toBeVisible();
+  await expect(page.getByText("2 of 3 correct")).toBeVisible();
+  await expect(page.getByText("Possible misconception", { exact: true })).toBeVisible();
+  await expect(page.getByText(/resolved an earlier observation/)).toBeVisible();
+  expect(submissions).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await capture(page, "detailed-results");
+  if (process.env.ASSESSMENT_SCREENSHOTS) {
+    await page.getByRole("listitem").filter({ hasText: "Possible misconception" }).screenshot({
+      path: process.env.ASSESSMENT_SCREENSHOTS + "/tracker-feedback.png",
+    });
+  }
+});
+
+test("uncertain submission rechecks state and reuses the exact key and body", async ({ page }) => {
+  const commands: { key: string | undefined; body: string | null }[] = [];
+  await page.route(endpoint, async (route) => {
+    const request = route.request();
+    commands.push({ key: request.headers()["idempotency-key"], body: request.postData() });
+    if (commands.length === 1) await route.fulfill({ status: 503, json: { code: "gateway_unavailable" } });
+    else await route.continue();
+  });
+  await start(page);
+  await capture(page, "assessment-desktop");
+  await answer(page, ["A", "B", "C"]);
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("button", { name: "Submit answers", exact: true }).click();
+  await expect(page.getByText(/The submission was not confirmed/)).toBeVisible();
+  await expect(page.getByRole("radio", { name: "C. Ohm" })).toBeChecked();
+  await page.getByRole("button", { name: "Check submission and retry" }).click();
+  await expect(page.getByText("3 of 3 correct")).toBeVisible();
+  expect(commands).toHaveLength(2);
+  expect(commands[0].key).toBeTruthy();
+  expect(commands[1]).toEqual(commands[0]);
+});
+
+test("a lost accepted acknowledgment does not create a second submission", async ({ page }) => {
+  let writes = 0;
+  await page.route(endpoint, async (route) => {
+    writes++;
+    const accepted = await route.fetch();
+    expect(accepted.status()).toBe(202);
+    await route.fulfill({ status: 503, json: { code: "gateway_unavailable" } });
+  });
+  await start(page);
+  await answer(page, ["D", "D", "D"]);
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("button", { name: "Submit answers", exact: true }).click();
+  await page.getByRole("button", { name: "Check submission and retry" }).click();
+  await expect(page.getByText("0 of 3 correct")).toBeVisible();
+  expect(writes).toBe(1);
+});
+
+test("duplicate tabs reconcile a conflict without replacing accepted answers", async ({ page, context }) => {
+  await start(page);
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await expect(other.getByRole("heading", { name: "Practice assessment" })).toBeVisible();
+  await answer(other, ["D", "D", "D"]);
+  await answer(page, ["A", "B", "C"]);
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("button", { name: "Submit answers", exact: true }).click();
+  await expect(page.getByText("3 of 3 correct")).toBeVisible();
+  await other.getByRole("button", { name: "Review submission" }).click();
+  await other.getByRole("button", { name: "Submit answers", exact: true }).click();
+  await expect(other.getByText("3 of 3 correct")).toBeVisible();
+});
+
+test("session expiry keeps the in-page draft and reloads the lesson after sign-in", async ({ page, context }) => {
+  await page.route(endpoint, (route) => route.fulfill({ status: 401, json: { code: "unauthenticated" } }));
+  await start(page);
+  await answer(page, ["A", "B", "C"]);
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await page.getByRole("button", { name: "Submit answers", exact: true }).click();
+  await expect(page.getByText(/Your session expired/)).toBeVisible();
+  await expect(page.getByRole("radio", { name: "C. Ohm" })).toBeChecked();
+  const signIn = page.getByRole("link", { name: "Sign in", exact: true });
+  await expect(signIn).toHaveAttribute("href", /^\/auth\/login\?next=%2Fclassroom%2F[0-9a-f-]+$/);
+  const lessonUrl = page.url();
+  await context.clearCookies();
+  await signIn.click();
+  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(lessonUrl);
+  await expect(page.getByRole("progressbar", { name: "Answered 0 of 3" })).toBeVisible();
+});
+
+test("expired and recovery snapshots show only permitted actions and scores", async ({ page }) => {
+  await start(page);
+  const lessonUrl = page.url();
+  const lessonId = lessonUrl.split("/").at(-1);
+  const snapshot = { lesson_id: lessonId, topic_id: "ohms-law", created_at: "2026-11-30T11:00:00Z" };
+  await page.route(detail, (route) => route.fulfill({ json: { ...snapshot, status: "expired", reason: "gate_expired" } }));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Start a new lesson" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Review submission" })).toHaveCount(0);
+  await page.unroute(detail);
+  await page.route(detail, (route) => route.fulfill({ json: {
+    ...snapshot, status: "failed", reason: "recovery_required", retry_allowed: false,
+    score: { correct_count: 1, total_count: 3, feedback_status: "unavailable" },
+  } }));
+  await page.reload();
+  await expect(page.getByText("Accepted score: 1 of 3")).toBeVisible();
+  await expect(page.getByText("Correct answer", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Retry lesson" })).toHaveCount(0);
+  await capture(page, "recovery-required");
+  await page.unroute(detail);
+  await page.route(detail, (route) => route.fulfill({ json: {
+    ...snapshot, status: "completed",
+    score: { correct_count: 0, total_count: 3, feedback_status: "unavailable" },
+  } }));
+  await page.getByText("Account menu", { exact: true }).click();
+  await page.getByLabel("Theme").selectOption("dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByText("0 of 3 correct")).toBeVisible();
+  await expect(page.getByText("Additional feedback is unavailable. Your score is still recorded.")).toBeVisible();
+  await capture(page, "dark-results");
+});

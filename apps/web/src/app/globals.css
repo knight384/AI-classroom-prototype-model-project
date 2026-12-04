@@ -107,3 +107,6 @@ body { font-family: system-ui, sans-serif; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 .study-hero :focus-visible { outline-color: white; }
+
+.assessment-option:has(input:checked) { background: var(--accent); border-color: var(--primary); }
+.assessment-dialog::backdrop { background: #111827aa; }

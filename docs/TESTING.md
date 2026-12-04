@@ -66,3 +66,7 @@ Phase 3C test_classroom_api.py runs the authenticated API-to-worker path with di
 ## Phase 3D classroom workspace
 
 The Playwright workspace tests use the explicit synthetic provider. Set WORKSPACE_SCREENSHOTS to an output directory to capture the actual browser surfaces.
+
+## Phase 3E assessment experience
+
+The Chromium assessment suite exercises the same-origin gateway with an explicit synthetic transport. The backend API-to-worker suite separately verifies durable persistence and adaptive retesting on real SQLite and PostgreSQL. Set ASSESSMENT_SCREENSHOTS to capture the assessment surfaces from the browser suite.

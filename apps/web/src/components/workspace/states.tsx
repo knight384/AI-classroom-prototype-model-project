@@ -21,7 +21,7 @@ export function LoadingPanel({ label }: { label: string }) {
   </section>;
 }
 
-export function ErrorPanel({ error, retry }: { error: unknown; retry: () => void }) {
+export function ErrorPanel({ error, retry, signInHref = "/auth/login" }: { error: unknown; retry: () => void; signInHref?: string }) {
   const status = error instanceof ClassroomApiError ? error.status : 503;
   const message = status === 401 ? "Your session has expired. Sign in to continue."
     : status === 403 ? "Your account cannot access this workspace."
@@ -30,7 +30,7 @@ export function ErrorPanel({ error, retry }: { error: unknown; retry: () => void
     : "The classroom service is temporarily unavailable.";
   return <section className="surface grid justify-items-start gap-3 p-6">
     <p role="alert">{message}</p>
-    {status === 401 ? <Link className="action" href="/auth/login">Sign in</Link>
+    {status === 401 ? <Link className="action" href={signInHref}>Sign in</Link>
       : status === 403 || status === 404 ? <Link className="control" href="/dashboard">Dashboard</Link>
       : <button className="control" type="button" onClick={retry}>Try again</button>}
   </section>;
