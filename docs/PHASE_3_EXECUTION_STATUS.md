@@ -10,7 +10,7 @@ The current authorization covers the remaining milestones 3I through 3M. The sel
 | 3F | Merged | [Phase 3F report](PHASE_3F_REPORT.md). Commit subject is feat: add learning history and durable memory controls. |
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
-| 3I | In progress | [Library and retrieval checkpoints](PHASE_3I_REPORT.md). Next, persist owned tutor conversations and source-grounded answers with citation revalidation before publication. |
+| 3I | In progress | [Library and retrieval checkpoints](PHASE_3I_REPORT.md). Private tutor API and citation-race checks are implemented. Next, expose the existing tutor endpoints through the same-origin gateway and build Ask Anything with private history and page-linked citations. |
 | 3J | Pending | Educational videos, structured visuals and interactive whiteboards. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
@@ -28,3 +28,6 @@ The published Phase 3H commit 4b3d909 failed both Foundation runs in the mobile 
 ## Phase 3I resume checkpoint
 
 Continue on feature/phase-3-completion. Verify the merge at 5952fb0 and the separate assessment focus commit 20a9b4a. The following Phase 3I commit records the private intake slice. The authenticated study library and lexical retrieval checkpoints follow the intake commit. Start the tutor from the [document intelligence guide](DOCUMENT_INTELLIGENCE_GUIDE.md). Add owned conversations and message persistence. Revalidate selected documents and citations before durable publication, then add notes. The Windows backend reruns established that all five affected cases pass under the original deadlines. The earlier host-side stalls remain unexplained. Continue through later milestones after verified Phase 3I completion. Preserve all release and Docker runtime gates.
+## Phase 3I tutor resume checkpoint
+
+The backend slice implements owner-scoped conversations, title changes, deletion and sourced turns. The next work is the authenticated Ask Anything UI, including selection of study documents and links to authorized page previews. Add full-stack browser and screenshot coverage before proceeding to notes. Continue the remaining authorized milestones after Phase 3I. All original acceptance gates remain open, including the Windows host-side cause of the earlier stalls, which remains unconfirmed.

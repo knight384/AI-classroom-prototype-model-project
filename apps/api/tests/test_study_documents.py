@@ -1,4 +1,6 @@
 import asyncio
+import json
+from contextlib import asynccontextmanager
 from io import BytesIO
 from uuid import UUID, uuid4
 
@@ -9,10 +11,12 @@ from test_auth import ORIGIN
 from test_auth import signer as signer
 from test_persistence import business_db as business_db
 from test_persistence import run_case
+from workflow_support import WorkflowProvider
 
 from classroom.auth import SupabaseVerifier
 from classroom.config import Settings
 from classroom.http.main import create_app
+from classroom.providers.contracts import Outcome, ProviderError
 from classroom.storage.study import StudyRepository
 from classroom.study_extract import MAX_BYTES
 from classroom.study_retrieval import retrieve
@@ -55,10 +59,34 @@ def test_private_study_intake(business_db, signer):
             supabase_url=ORIGIN,
             database_url=business_db[1].render_as_string(hide_password=False),
         )
+        started, release = asyncio.Event(), asyncio.Event()
+
+        class TutorProvider(WorkflowProvider):
+            async def generate_structured(self, request, response_model):
+                data = json.loads(request.prompt)
+                assert "untrusted" in request.system_instruction
+                assert str(owner) not in request.prompt
+                if data["question"] == "potential difference unavailable":
+                    raise ProviderError(Outcome.UNAVAILABLE)
+                if data["question"] == "potential difference fake":
+                    return self.response(response_model(answer="Invalid evidence", citations=(99,)))
+                if data["question"] == "potential difference again":
+                    started.set()
+                    await release.wait()
+                return self.response(
+                    response_model(answer="Potential difference measures voltage.", citations=(1,))
+                )
+
+        @asynccontextmanager
+        async def provider_factory():
+            yield TutorProvider()
+
         async with httpx.AsyncClient(
             transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"keys": [public]}))
         ) as jwks:
-            app = create_app(settings, verifier=SupabaseVerifier(settings, jwks))
+            app = create_app(
+                settings, verifier=SupabaseVerifier(settings, jwks), tutor_provider=provider_factory
+            )
             async with (
                 app.router.lifespan_context(app),
                 httpx.AsyncClient(
@@ -120,7 +148,57 @@ def test_private_study_intake(business_db, signer):
                 assert evidence[0].text == "Voltage measures potential difference."
                 assert evidence == await retrieve(repo, owner, source_ids, "POTENTIAL DIFFERENCE")
                 assert await retrieve(repo, other, source_ids, "potential difference") == ()
-                assert (await client.delete(pdf_path, headers=headers)).status_code == 204
+                tutor = "/v1/study/conversations"
+                created = await client.post(
+                    tutor, json={"title": "Circuit review"}, headers=headers
+                )
+                assert created.status_code == 201
+                conversation = tutor + "/" + created.json()["id"]
+                assert (await client.get(conversation, headers=foreign)).status_code == 404
+                assert (await client.get(tutor, headers=foreign)).json() == []
+                renamed = await client.post(
+                    conversation + "/title", json={"title": "Voltage"}, headers=headers
+                )
+                assert renamed.json()["title"] == "Voltage"
+                body = {"question": "potential difference", "documents": [pdf.json()["id"]]}
+                command = {**headers, "Idempotency-Key": "ask-one"}
+                answer = await client.post(conversation + "/turns", headers=command, json=body)
+                assert answer.status_code == 200, answer.text
+                assert answer.json()["turns"][0]["citations"][0]["page"] == 2
+                for suffix, status in (("unavailable", 503), ("fake", 502)):
+                    invalid = await client.post(
+                        conversation + "/turns",
+                        headers={**headers, "Idempotency-Key": suffix},
+                        json={**body, "question": "potential difference " + suffix},
+                    )
+                    assert invalid.status_code == status
+                retry = await client.post(conversation + "/turns", headers=command, json=body)
+                assert retry.json() == answer.json()
+                pending = asyncio.create_task(
+                    client.post(
+                        conversation + "/turns",
+                        headers={**headers, "Idempotency-Key": "ask-two"},
+                        json={**body, "question": "potential difference again"},
+                    )
+                )
+                try:
+                    await asyncio.wait_for(started.wait(), 5)
+                    assert (await client.delete(pdf_path, headers=headers)).status_code == 204
+                finally:
+                    release.set()
+                assert (await pending).status_code in (404, 409)
+                after = await client.get(conversation, headers=headers)
+                assert after.json()["turns"] == [
+                    {
+                        "question": "potential difference",
+                        "answer": None,
+                        "citations": [],
+                        "withdrawn": True,
+                    }
+                ]
+                assert (await client.delete(conversation, headers=foreign)).status_code == 404
+                assert (await client.delete(conversation, headers=headers)).status_code == 204
+                assert (await client.get(conversation, headers=headers)).status_code == 404
                 assert await retrieve(repo, owner, source_ids, "potential difference") == ()
                 assert (await client.get(preview, headers=headers)).status_code == 404
 

@@ -19,3 +19,10 @@ The browser library supports bounded upload through the authenticated same-origi
 - [Desktop study library in dark mode](phase-3i-screenshots/study-desktop-dark.png)
 
 Deterministic lexical retrieval now returns bounded passages with stable IDs, document names, page references, offsets and an extraction version. Owner filtering applies before extracting page contents into the service. Both SQLite and PostgreSQL intake tests passed after adding assertions for stable references, foreign-owner exclusion and post-delete retrieval. Pending task invalidation still needs a persistence design when asynchronous generation is introduced.
+## Private tutor backend checkpoint
+
+The API persists learner-owned conversations and bounded question-and-answer turns. Learners can list, reopen, rename and delete conversations. Matching source excerpts are numbered before provider invocation. The API resolves those numbers to stored passages and rejects invalid citations. Conversation data stays separate from the authoritative classroom assessment, grading and memory tables.
+
+Repeated turn commands replay the persisted result. Source deletion immediately withdraws existing derived answers and citations in the database transaction. Publication after generation rechecks ownership and document presence under the same learner lock. No worker or durable generation job was added in this checkpoint. Live-provider performance and educational review remain open. Eight targeted intake, migration and signed API tests passed on SQLite and real PostgreSQL in 36.75 seconds. The tests used an injected provider to verify invalid citations, provider failure, duplicate requests, cross-owner isolation, source withdrawal and deletion during generation. Ruff lint and formatting passed, and OpenAPI and TypeScript contracts were regenerated.
+
+The next deliverable is the same-origin tutor gateway and Ask Anything interface with authorized page links, followed by notes and the remaining Phase 3I work. Browser screenshots for tutoring are pending that interface.

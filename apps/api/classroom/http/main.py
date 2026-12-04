@@ -23,7 +23,9 @@ from classroom.http.account import router as account_router
 from classroom.http.bounds import ClassroomBodyLimit
 from classroom.http.classroom import router as classroom_router
 from classroom.http.study import router as study_router
+from classroom.http.tutor import router as tutor_router
 from classroom.job_contracts import JobError
+from classroom.providers.factory import open_provider
 from classroom.storage.api_reads import ClassroomReads
 from classroom.storage.catalog import CatalogRepository
 from classroom.storage.commands import ClassroomCommands
@@ -31,6 +33,7 @@ from classroom.storage.contracts import StorageError
 from classroom.storage.database import open_business_database
 from classroom.storage.jobs import JobRepository
 from classroom.storage.models import IdempotencyRecord, Quiz
+from classroom.tutor import ProviderFactory
 
 logger = logging.getLogger("classroom.http")
 
@@ -74,7 +77,10 @@ def error_response(request: Request, status: int, code: str, message: str) -> JS
 
 
 def create_app(
-    settings: Settings | None = None, *, verifier: TokenVerifier | None = None
+    settings: Settings | None = None,
+    *,
+    verifier: TokenVerifier | None = None,
+    tutor_provider: ProviderFactory | None = None,
 ) -> FastAPI:
     config = settings or Settings()
 
@@ -94,6 +100,8 @@ def create_app(
             app.state.jobs = JobRepository(sessions)
             app.state.classroom_sessions = sessions
             app.state.study_uploads = asyncio.Semaphore(2)
+            app.state.tutor_slots = asyncio.Semaphore(2)
+            app.state.tutor_provider = tutor_provider or (lambda: open_provider(config))
             key = config.classroom_signing_key
             app.state.classroom_reads = (
                 ClassroomReads(sessions, ClassroomSigner(bytes.fromhex(key.get_secret_value())))
@@ -120,6 +128,8 @@ def create_app(
             for status in (401, 403, 404, 408, 409, 413, 415, 422, 429, 503)
         },
     )
+
+    app.include_router(tutor_router)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
