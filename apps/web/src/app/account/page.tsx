@@ -1,6 +1,9 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { LogoutForm } from "@/components/auth-form";
+import { WorkspaceShell } from "@/components/workspace/shell";
 import { AuthShell } from "@/components/auth-shell";
 import { authServer } from "@/lib/auth-server";
 import type { components } from "@/types/api.generated";
@@ -41,5 +44,13 @@ export default async function AccountPage() {
     invalid: "The API could not verify this session. Sign out and try again.",
     unavailable: "Account verification is temporarily unavailable.",
   };
-  return <AuthShell title="Account"><p role="status">{messages[status]}</p><LogoutForm /></AuthShell>;
+  const theme = (await cookies()).get("classroom-theme")?.value;
+  return <WorkspaceShell initialTheme={theme === "light" || theme === "dark" ? theme : "system"}>
+    <section className="surface grid max-w-xl justify-items-start gap-4 p-6 sm:p-8">
+      <h1 className="text-3xl font-bold">Account</h1>
+      <p role="status">{messages[status]}</p>
+      {status === "active" && <Link className="control" href="/dashboard">Learning dashboard</Link>}
+      <LogoutForm />
+    </section>
+  </WorkspaceShell>;
 }

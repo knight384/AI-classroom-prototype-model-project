@@ -105,3 +105,8 @@ Phase 3B composes the existing classroom engine in an admitted worker with renew
 ## Phase 3C classroom API
 
 The Next.js gateway forwards an allowlisted classroom request using the verified session token. FastAPI reads authoritative business projections and schedules writes through the durable command service. Only the designated worker executes the graph. See the [sequence diagrams](CLASSROOM_API_GUIDE.md).
+
+
+## Phase 3D classroom workspace
+
+The workspace layout verifies Supabase identity. Client components call the existing same-origin gateway and generated contracts. No new backend endpoint or worker protocol was added.

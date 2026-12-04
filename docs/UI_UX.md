@@ -24,3 +24,8 @@ The Phase 3A slice provides /auth/login, /auth/register, /auth/forgot, /auth/res
 ## Phase 3C classroom API
 
 Phase 3C exposes typed client operations and polling for future screens. Use the real lifecycle state, present scores only as provided, show expired and recovery actions, and stop polling on actionable or terminal states. The classroom interface remains Phase 3D work.
+
+
+## Phase 3D classroom workspace
+
+The protected dashboard links to real recent lessons and reviewed topics. The classroom route shows a safe practice preview and aggregate completed scores. Full assessment interaction remains Phase 3E. See the [design system](DESIGN_SYSTEM.md).

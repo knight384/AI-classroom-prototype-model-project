@@ -61,3 +61,8 @@ Use uv run --locked pytest tests/test_jobs.py -ra with a disposable TEST_POSTGRE
 ## Phase 3C classroom API
 
 Phase 3C test_classroom_api.py runs the authenticated API-to-worker path with disposable SQLite and PostgreSQL. Chromium exercises the same-origin gateway using the existing synthetic provider transport, plus the six existing authentication cases. See the [Phase 3C report](PHASE_3C_REPORT.md).
+
+
+## Phase 3D classroom workspace
+
+The Playwright workspace tests use the explicit synthetic provider. Set WORKSPACE_SCREENSHOTS to an output directory to capture the actual browser surfaces.

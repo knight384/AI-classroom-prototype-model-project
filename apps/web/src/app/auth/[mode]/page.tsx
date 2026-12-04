@@ -30,7 +30,7 @@ export default async function AuthPage({ params, searchParams }: PageProps<"/aut
       ) : mode === "register" && !signupsOpen ? (
         <p role="status">Registration is closed.</p>
       ) : <AuthForm key={mode} mode={mode} />}
-      <nav aria-label="Account options" className="flex flex-wrap gap-4 text-sm font-semibold text-red-800">
+      <nav aria-label="Account options" className="flex flex-wrap gap-4 text-sm font-semibold text-primary">
         {mode !== "login" && <Link className="underline" href="/auth/login">Sign in</Link>}
         {mode === "login" && <Link className="underline" href="/auth/forgot">Forgot password?</Link>}
         {mode === "login" && signupsOpen && <Link className="underline" href="/auth/register">Create test account</Link>}

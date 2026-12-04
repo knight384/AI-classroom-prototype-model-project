@@ -130,3 +130,8 @@ Phase 3B adds a dedicated database-backed classroom worker. See the [worker oper
 ## Phase 3C classroom API
 
 Phase 3C serves the authenticated classroom contract and a same-origin frontend gateway. See the [Classroom API guide](docs/CLASSROOM_API_GUIDE.md) and [verification report](docs/PHASE_3C_REPORT.md).
+
+
+## Phase 3D classroom workspace
+
+The protected workspace is available at /dashboard and /classroom. See the [design system](docs/DESIGN_SYSTEM.md) and [Phase 3D report](docs/PHASE_3D_REPORT.md).
