@@ -1,0 +1,169 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+import { LoadingPanel } from "@/components/workspace/states";
+import { studyApi, StudyRequestError, type StudyDocument } from "@/lib/study-api";
+import { studyMedia, studyUploadLimit } from "@/lib/study-files";
+
+function Problem({ error }: { error: unknown }) {
+  if (error instanceof StudyRequestError && error.status === 401) {
+    return <p role="alert">Your session has expired. <Link className="underline" href="/auth/login">Sign in</Link></p>;
+  }
+  return <p role="alert">{error instanceof StudyRequestError ? error.message : "The request did not finish. Try again."}</p>;
+}
+
+function Preview({ document }: { document: StudyDocument }) {
+  const [page, setPage] = useState(1);
+  const [attempt, retry] = useState(0);
+  const [result, setResult] = useState<{ page: number; attempt: number; text?: string; error?: unknown }>();
+  useEffect(() => {
+    const controller = new AbortController();
+    void studyApi.page(document.id, page, controller.signal).then(
+      ({ text }) => { if (!controller.signal.aborted) setResult({ page, attempt, text }); },
+      (error: unknown) => { if (!controller.signal.aborted) setResult({ page, attempt, error }); },
+    );
+    return () => controller.abort();
+  }, [document.id, page, attempt]);
+  const current = result?.page === page && result.attempt === attempt ? result : undefined;
+  return <section className="surface grid min-w-0 gap-4 p-5 sm:p-7" aria-labelledby="preview-title">
+    <h2 id="preview-title" className="break-words text-xl font-bold">Extracted text · {document.name}</h2>
+    <nav className="flex flex-wrap items-center gap-2" aria-label="Document pages">
+      <button className="control" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous page</button>
+      <p role="status">Page {page} of {document.page_count}</p>
+      <button className="control" disabled={page === document.page_count} onClick={() => setPage(page + 1)}>Next page</button>
+    </nav>
+    {!current ? <LoadingPanel label="Loading extracted text…" /> : current.error ?
+      <><Problem error={current.error} /><button className="control justify-self-start" onClick={() => retry(attempt + 1)}>Retry preview</button></> :
+      <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{current.text || "This page has no extracted text."}</p>}
+  </section>;
+}
+
+export function StudyLibrary() {
+  const [documents, setDocuments] = useState<StudyDocument[]>();
+  const [attempt, retry] = useState(0);
+  const [loadError, setLoadError] = useState<unknown>();
+  const [actionError, setActionError] = useState<unknown>();
+  const [selected, setSelected] = useState<StudyDocument>();
+  const [removing, setRemoving] = useState<StudyDocument>();
+  const [activity, setActivity] = useState<"upload" | "delete">();
+  const [notice, setNotice] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const operation = useRef<AbortController | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void studyApi.list(controller.signal).then(
+      (value) => { if (!controller.signal.aborted) setDocuments(value); },
+      (error: unknown) => { if (!controller.signal.aborted) setLoadError(error); },
+    );
+    return () => controller.abort();
+  }, [attempt]);
+  useEffect(() => () => operation.current?.abort(), []);
+
+  async function mutate(action: "upload" | "delete", execute: (signal: AbortSignal) => Promise<void>) {
+    if (operation.current) return;
+    const controller = new AbortController();
+    operation.current = controller;
+    setActionError(undefined);
+    setNotice("");
+    setActivity(action);
+    try {
+      await execute(controller.signal);
+    } catch (error) {
+      if (!controller.signal.aborted) setActionError(error);
+    } finally {
+      operation.current = null;
+      if (!controller.signal.aborted) setActivity(undefined);
+    }
+  }
+
+  function upload(event: FormEvent) {
+    event.preventDefault();
+    const file = input.current?.files?.[0];
+    const media = file && studyMedia(file.name);
+    if (!file || !media || file.size === 0 || file.size > studyUploadLimit) {
+      setActionError(new StudyRequestError(422, "Choose a nonempty .txt or .pdf up to 2 MiB. Use a simple filename with letters, numbers or spaces."));
+      input.current?.focus();
+      return;
+    }
+    void mutate("upload", async (signal) => {
+      const document = await studyApi.upload(file, media, signal);
+      if (signal.aborted) return;
+      const duplicate = documents?.some(({ id }) => id === document.id);
+      setDocuments((current) => current?.some(({ id }) => id === document.id) ? current : [document, ...(current ?? [])]);
+      setSelected(document);
+      setNotice(duplicate ? "This document is already in your library." : "Document ready to preview.");
+      if (input.current) input.current.value = "";
+    });
+  }
+
+  function remove() {
+    const document = removing;
+    if (!document) return;
+    dialog.current?.close();
+    void mutate("delete", async (signal) => {
+      await studyApi.remove(document.id, signal);
+      if (signal.aborted) return;
+      setDocuments((current) => current?.filter(({ id }) => id !== document.id));
+      setSelected((current) => current?.id === document.id ? undefined : current);
+      setNotice("Document deleted.");
+      input.current?.focus();
+    });
+  }
+
+  return <>
+    <header><h1 className="text-4xl font-bold tracking-tight">Study materials</h1>
+      <p className="mt-2 text-muted-foreground">Upload a document to read its extracted text in your private library.</p>
+    </header>
+    <form className="surface grid justify-items-start gap-4 p-5 sm:p-7" onSubmit={upload}>
+      <label htmlFor="study-file" className="font-semibold">Study document</label>
+      <input ref={input} id="study-file" className="field w-full max-w-md" type="file" accept=".txt,.pdf,text/plain,application/pdf"
+        required aria-describedby="study-limits" disabled={Boolean(activity)} />
+      <p id="study-limits" className="text-sm text-muted-foreground">UTF-8 plain text or a text-based PDF up to 2 MiB.</p>
+      <button className="action" disabled={Boolean(activity) || !documents}>Upload document</button>
+      <p role="status">{activity === "upload" ? "Uploading and extracting text…" : activity === "delete" ? "Deleting document…" : notice}</p>
+      {actionError ? <Problem error={actionError} /> : null}
+    </form>
+    {!documents && !loadError && <LoadingPanel label="Loading study materials…" />}
+    {loadError ? <section className="surface grid justify-items-start gap-3 p-5"><Problem error={loadError} />
+      <button className="control" onClick={() => { setLoadError(undefined); retry(attempt + 1); }}>Retry library</button>
+    </section> : null}
+    {documents && <section className="surface grid gap-3 p-5 sm:p-7" aria-labelledby="library-title">
+      <h2 id="library-title" className="text-xl font-bold">Your documents</h2>
+      {documents.length === 0 ? <p>No study documents yet.</p> : <ul className="divide-y divide-border">
+        {documents.map((document) => <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+          <article className="min-w-0">
+            <h3 className="break-words font-semibold">{document.name}</h3>
+            <p className="text-sm text-muted-foreground">{document.media_type === "application/pdf" ? "PDF" : "Plain text"}
+              {" · "}{document.page_count} {document.page_count === 1 ? "page" : "pages"}{" · "}{Math.ceil(document.size_bytes / 1024)} KiB · Ready
+            </p>
+            <time className="text-sm text-muted-foreground" dateTime={document.created_at}>{document.created_at.slice(0, 10)}</time>
+          </article>
+          <div className="flex flex-wrap gap-2">
+            <button className="control" aria-label={"Preview " + document.name} onClick={() => setSelected(document)}>Preview</button>
+            <button className="control" aria-label={"Delete " + document.name} disabled={Boolean(activity)} onClick={(event) => {
+              trigger.current = event.currentTarget;
+              setRemoving(document);
+              dialog.current?.showModal();
+            }}>Delete</button>
+          </div>
+        </li>)}
+      </ul>}
+    </section>}
+    {selected && <Preview key={selected.id} document={selected} />}
+    <dialog ref={dialog} aria-labelledby="delete-study-title"
+      className="assessment-dialog surface m-auto w-[calc(100%-2rem)] max-w-md p-6 text-foreground"
+      onClose={() => trigger.current?.focus()}>
+      <h2 id="delete-study-title" className="text-xl font-bold">Delete study document?</h2>
+      <p className="my-4 break-words">Remove {removing?.name} and its extracted text from your library.</p>
+      <div className="flex flex-wrap gap-2">
+        <button className="control" onClick={() => dialog.current?.close()}>Keep document</button>
+        <button className="action" onClick={remove}>Delete document</button>
+      </div>
+    </dialog>
+  </>;
+}
