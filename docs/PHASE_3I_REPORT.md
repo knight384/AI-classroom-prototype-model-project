@@ -8,6 +8,14 @@ The first PDF test exposed that pypdf 7 removed legacy module-level limit setter
 
 ## Next implementation task
 
-Put the document library behind the existing same-origin gateway with explicit binary and filename limits, add browser upload, preview and delete controls, and test ownership and cancellation. Then introduce deterministic segments and bounded retrieval before wiring citations, conversational tutoring and notes. Use the Phase 3I acceptance criteria from the recovered self-contained brief. The current backend commits only ready rows. Durable processing status and recovery, configurable retention, further file formats and original-file storage adapters still need implementation and verification.
+Use the verified library and retrieval baseline to implement owner-scoped tutor conversations and generated answers. Persist references to actual returned passages and revalidate them at publish and read time. Then add editable study notes and supported exports. Use the Phase 3I acceptance criteria from the recovered self-contained brief. The current backend commits only ready rows. Durable processing status and recovery, configurable retention, further file formats and original-file storage adapters still need implementation and verification.
 
-Screenshots are pending the learner UI. Docker runtime and all live-service, educational review, formal acceptance, accessibility, privacy, enrollment and distributed checkpoint fencing gates remain open.
+Docker runtime and all live-service, educational review, formal acceptance, accessibility, privacy, enrollment and distributed checkpoint fencing gates remain open.
+## Verified library and retrieval
+
+The browser library supports bounded upload through the authenticated same-origin gateway, duplicate acknowledgment, plain-text page preview and confirmed deletion. The integrated Chromium test passed through Next.js, FastAPI and migrated SQLite using synthetic identity. It verified rejection of signed-out reads, cross-origin and oversized uploads, inert markup, 390-pixel reflow, dark mode, keyboard cancellation, deletion and a subsequent 404 preview. The original integrated classroom scenario and all 23 browser regression cases also passed. ESLint, TypeScript and the Next.js production build passed.
+
+- [Mobile study library](phase-3i-screenshots/study-mobile.png)
+- [Desktop study library in dark mode](phase-3i-screenshots/study-desktop-dark.png)
+
+Deterministic lexical retrieval now returns bounded passages with stable IDs, document names, page references, offsets and an extraction version. Owner filtering applies before extracting page contents into the service. Both SQLite and PostgreSQL intake tests passed after adding assertions for stable references, foreign-owner exclusion and post-delete retrieval. Pending task invalidation still needs a persistence design when asynchronous generation is introduced.

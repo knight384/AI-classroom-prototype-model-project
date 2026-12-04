@@ -1,6 +1,6 @@
 import asyncio
 from io import BytesIO
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 from pypdf import PdfWriter
@@ -13,7 +13,9 @@ from test_persistence import run_case
 from classroom.auth import SupabaseVerifier
 from classroom.config import Settings
 from classroom.http.main import create_app
+from classroom.storage.study import StudyRepository
 from classroom.study_extract import MAX_BYTES
+from classroom.study_retrieval import retrieve
 
 
 def synthetic_pdf() -> bytes:
@@ -110,7 +112,16 @@ def test_private_study_intake(business_db, signer):
                 assert (await client.delete(pdf_path, headers=foreign)).status_code == 404
                 assert (await client.get(route, headers=foreign)).json() == []
                 assert len((await client.get(route, headers=headers)).json()) == 2
+                repo = StudyRepository(app.state.classroom_sessions)
+                source_ids = (UUID(pdf.json()["id"]),)
+                evidence = await retrieve(repo, owner, source_ids, "potential difference")
+                assert len(evidence) == 1
+                assert evidence[0].page == 2
+                assert evidence[0].text == "Voltage measures potential difference."
+                assert evidence == await retrieve(repo, owner, source_ids, "POTENTIAL DIFFERENCE")
+                assert await retrieve(repo, other, source_ids, "potential difference") == ()
                 assert (await client.delete(pdf_path, headers=headers)).status_code == 204
+                assert await retrieve(repo, owner, source_ids, "potential difference") == ()
                 assert (await client.get(preview, headers=headers)).status_code == 404
 
     run_case(business_db, run)

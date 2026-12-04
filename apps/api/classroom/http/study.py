@@ -126,7 +126,7 @@ async def upload(request: Request, owner: Owner, name: Name) -> StudyDocumentVie
 
 @router.get("")
 async def documents(request: Request, owner: Owner) -> tuple[StudyDocumentView, ...]:
-    return await repository(request).list(owner.learner_id)
+    return await repository(request).list_documents(owner.learner_id)
 
 
 @router.get("/{document}/pages/{number}")

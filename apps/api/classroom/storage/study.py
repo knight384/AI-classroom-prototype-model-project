@@ -94,7 +94,7 @@ class StudyRepository(Repository):
             session.add(document)
             return view(document)
 
-    async def list(self, owner: UUID) -> tuple[StudyDocumentView, ...]:
+    async def list_documents(self, owner: UUID) -> tuple[StudyDocumentView, ...]:
         async with self._read() as session:
             rows = await session.scalars(
                 select(StudyDocument)
@@ -114,6 +114,17 @@ class StudyRepository(Repository):
             if pages is None or not 0 < number <= len(pages):
                 raise StorageError(StorageCode.NOT_FOUND)
             return StudyPage(number=number, text=pages[number - 1])
+
+    async def source_pages(
+        self, owner: UUID, documents: tuple[UUID, ...]
+    ) -> tuple[tuple[UUID, str, list[str]], ...]:
+        async with self._read() as session:
+            rows = await session.execute(
+                select(StudyDocument.id, StudyDocument.name, StudyDocument.pages).where(
+                    StudyDocument.owner_id == owner, StudyDocument.id.in_(documents)
+                )
+            )
+            return tuple((identifier, name, pages) for identifier, name, pages in rows)
 
     async def delete(self, owner: UUID, document: UUID) -> None:
         async with self._owned_write(owner) as (session, learner):
