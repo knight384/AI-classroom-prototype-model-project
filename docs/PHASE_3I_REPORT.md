@@ -90,3 +90,9 @@ The focused rerun of the three assessment cases exited 1 with all three hitting 
 ### Complete backend rerun
 
 The complete pytest suite finished with 213 passed on SQLite and real local PostgreSQL in 1105.08 seconds (18 minutes 25 seconds), exit code 0. The command was `uv run --locked pytest -q --tb=short` with the disposable PostgreSQL database configured. This run began before the optional document-only CLI changes. Those changes have separate SQLite recovery and standalone CLI smoke evidence. The standalone Windows Chromium gate remains open. A check for local Linux via WSL returned Wsl/E_ACCESSDENIED, so no Linux results were obtained in this session.
+
+## Durable tutor-turn checkpoint
+
+The authenticated workspace now submits and polls durable turn jobs. Migration 0011 persists owner and conversation scoped commands. Publication and completion are atomic under the queue lease. Deletion invalidates both command payload and lease before the late result can publish. The pre-existing synchronous endpoint remains available for compatibility.
+
+Ruff, ESLint, TypeScript, build and contract regeneration passed. Targeted migration, schema, study and tutor verification passed on SQLite and real PostgreSQL with exit code 0 (14 passed in 56.58 seconds). The expanded source- and conversation-deletion and expired-worker tests passed with exit code 0 (2 passed in 13.63 seconds). The traced integrated tutor browser scenario passed with exit code 0 (1 passed in 23.4 seconds). [Mobile durable tutor answer](phase-3i-screenshots/tutor-durable-answer-mobile.png)

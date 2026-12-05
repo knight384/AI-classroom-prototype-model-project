@@ -51,3 +51,9 @@ PDF parsing runs in a subprocess with the existing 15-second deadline, a bounded
 ### Development without a model service
 
 With the database migrated, run `uv run --locked python -m classroom.worker --documents-only` from the API working directory. This mode processes accepted uploads without opening a model provider or a graph checkpointer. It uses the same database admission lock as the normal worker. Stop it before starting the normal classroom worker, which also processes document jobs and requires the existing model configuration. Queued classroom jobs stay queued in document-only mode.
+
+## Durable tutor turns
+
+The Ask Anything workspace now records an owner-scoped tutor command and its queue job in one transaction. It follows persisted queued and running states, and reopening a conversation resumes monitoring its active turn. A replacement worker can resume a command after its lease expires. Publication saves the turn and marks the job succeeded in one transaction. The worker uses the existing provider deadline and citation validation, and tutor turns remain outside the assessment evidence pipeline.
+
+Conversation or source deletion invalidates pending jobs and clears their payloads. A bounded receipt is retained to prevent a deleted request from being accepted again. Existing published source answers still follow source-withdrawal rules. One active turn per conversation is allowed.

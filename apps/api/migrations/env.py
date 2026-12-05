@@ -6,7 +6,7 @@ from sqlalchemy.engine import Connection, make_url
 
 from classroom.config import Settings
 from classroom.db_runtime import run_database_task
-from classroom.storage import notes, study, tutor  # noqa: F401 (register mapped tables)
+from classroom.storage import notes, study, tutor, tutor_jobs  # noqa: F401 (register mapped tables)
 from classroom.storage.database import create_business_engine
 from classroom.storage.models import Base
 

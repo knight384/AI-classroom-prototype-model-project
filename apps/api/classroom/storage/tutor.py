@@ -84,6 +84,9 @@ class TutorRepository(Repository):
             row, _ = await owned_turns(session, owner, identifier)
             if learner.account_status != "active":
                 raise StorageError(StorageCode.NOT_FOUND)
+            from classroom.storage.tutor_jobs import invalidate_commands
+
+            await invalidate_commands(session, owner, conversation=identifier)
             await session.delete(row)
 
 

@@ -4,6 +4,7 @@ import type { components } from "@/types/api.generated";
 type Schema = components["schemas"];
 export type Conversation = Schema["ConversationSummary"];
 export type Transcript = Schema["ConversationDetail"];
+export type TutorJob = Schema["TutorJobView"];
 export type TutorQuestion = Schema["TutorQuestion"];
 
 const base = "/api/classroom/study/conversations";
@@ -21,7 +22,11 @@ export const tutorApi = {
   rename: (id: string, title: string, signal: AbortSignal) =>
     post<Conversation>(conversation(id) + "/title", { title }, signal),
   ask: (id: string, question: TutorQuestion, key: string, signal: AbortSignal) =>
-    post<Transcript>(conversation(id) + "/turns", question, signal, key),
+    post<TutorJob>(conversation(id) + "/turn-jobs", question, signal, key),
+  pending: (id: string, signal: AbortSignal) =>
+    studyRequest<TutorJob[]>(conversation(id) + "/turn-jobs", { signal }),
+  status: (id: string, job: string, signal: AbortSignal) =>
+    studyRequest<TutorJob>(conversation(id) + "/turn-jobs/" + encodeURIComponent(job), { signal }),
   remove: (id: string, signal: AbortSignal) =>
     studyRequest<void>(conversation(id), { method: "DELETE", signal }),
 };

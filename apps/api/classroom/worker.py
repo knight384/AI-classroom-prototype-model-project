@@ -30,6 +30,8 @@ from classroom.storage.fencing import active_lease, admission_probe
 from classroom.storage.jobs import JobRepository
 from classroom.storage.repository import now
 from classroom.storage.study import StudyRepository
+from classroom.storage.tutor_jobs import TutorJobRepository
+from classroom.tutor import ProviderFactory, TutorEvidenceError, TutorService
 from classroom.workflow.checkpoints import (
     initialize_postgres_checkpoints,
     open_postgres_checkpoints,
@@ -48,6 +50,7 @@ TRANSIENT = {
     "cleanup_pending",
     "extraction_timeout",
     "extraction_unavailable",
+    "tutor_timeout",
 }
 RECOVERY = {"recovery_required", "invalid_checkpoint", "inconsistent_storage"}
 PERMANENT = {item.value for item in Outcome} | {
@@ -61,6 +64,7 @@ PERMANENT = {item.value for item in Outcome} | {
     "workflow_failure",
     "provider_failure",
     "unsupported_document",
+    "invalid_tutor_evidence",
 }
 type AdmissionProbe = Callable[[], Awaitable[None]]
 
@@ -72,10 +76,14 @@ class Worker:
         app: ClassroomApplication | None,
         config: Settings,
         probe: AdmissionProbe,
+        tutor_provider: ProviderFactory | None = None,
     ) -> None:
         self.jobs = jobs
         self.app = app
         self.study = StudyRepository(jobs.sessions)
+        self.tutor_provider = tutor_provider or (
+            lambda: open_provider(config.model_copy(update={"llm_max_retries": 0}))
+        )
         self.config = config
         self.probe = probe
         self.identity = config.worker_id or uuid4().hex
@@ -100,6 +108,24 @@ class Worker:
                 document, media, data = await self.study.begin_processing(lease)
                 pages = await extract_document(media, data)
                 await self.study.publish(lease, document, pages)
+                return
+            if lease.kind == JobKind.TUTOR:
+                identifier, command, question = await TutorJobRepository(self.jobs.sessions).work(
+                    lease
+                )
+                try:
+                    await TutorService(self.jobs.sessions).ask(
+                        lease.owner_id,
+                        identifier,
+                        command,
+                        question,
+                        self.tutor_provider,
+                        lease=lease,
+                    )
+                except TutorEvidenceError:
+                    raise JobError("invalid_tutor_evidence") from None
+                except TimeoutError:
+                    raise JobError("tutor_timeout") from None
                 return
             assert self.app is not None
             topic = await self.jobs.authorize(lease)
@@ -148,17 +174,27 @@ class Worker:
             max(0, (now() - lease.created_at).total_seconds() * 1000),
         )
         await self.probe()
-        await self.jobs.renew(lease, self.config.worker_lease_seconds)
+        try:
+            await self.jobs.renew(lease, self.config.worker_lease_seconds)
+        except JobError as exc:
+            if exc.code != "lease_lost":
+                raise
+            return
         action = asyncio.create_task(self._perform(lease))
         heartbeat = asyncio.create_task(self._heartbeat(lease))
         state, failure, delay = JobState.SUCCEEDED, None, 0.0
         try:
             done, _ = await asyncio.wait((action, heartbeat), return_when=asyncio.FIRST_COMPLETED)
             if heartbeat in done and action not in done:
-                heartbeat.result()
+                try:
+                    heartbeat.result()
+                except JobError as exc:
+                    if exc.code != "lease_lost":
+                        raise
+                    return
             try:
                 action.result()
-                if lease.kind == JobKind.DOCUMENT:
+                if lease.kind in (JobKind.DOCUMENT, JobKind.TUTOR):
                     return
             except (ApplicationError, StorageError, JobError, ProviderError) as exc:
                 code = str(exc.outcome if isinstance(exc, ProviderError) else exc.code)

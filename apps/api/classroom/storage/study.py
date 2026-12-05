@@ -256,6 +256,9 @@ class StudyRepository(Repository):
             )
             if row is None or learner.account_status != "active":
                 raise StorageError(StorageCode.NOT_FOUND)
+            from classroom.storage.tutor_jobs import invalidate_commands
+
+            await invalidate_commands(session, owner, document=document)
             await withdraw_document(session, owner, document)
             await withdraw_notes(session, owner, document)
             await session.execute(
