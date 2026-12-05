@@ -440,6 +440,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/visuals/{topic_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reviewed Scene */
+        get: operations["reviewed_scene_v1_study_visuals__topic_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/topics": {
         parameters: {
             query?: never;
@@ -469,6 +486,26 @@ export interface components {
              * Format: uuid
              */
             question_id: string;
+        };
+        /** Circuit */
+        Circuit: {
+            /** Components */
+            components: components["schemas"]["CircuitComponent"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "circuit";
+        };
+        /** CircuitComponent */
+        CircuitComponent: {
+            /** Label */
+            label: string;
+            /**
+             * Symbol
+             * @enum {string}
+             */
+            symbol: "battery" | "resistor" | "lamp" | "switch-open" | "switch-closed";
         };
         /** CleanupView */
         CleanupView: {
@@ -563,6 +600,18 @@ export interface components {
             /** Reply */
             reply: string | null;
         };
+        /** Equation */
+        Equation: {
+            /** Explanation */
+            explanation: string;
+            /** Expression */
+            expression: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "equation";
+        };
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -571,6 +620,16 @@ export interface components {
             message: string;
             /** Request Id */
             request_id: string;
+        };
+        /** Flowchart */
+        Flowchart: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "flowchart";
+            /** Steps */
+            steps: string[];
         };
         /** GeneratedNote */
         GeneratedNote: {
@@ -593,6 +652,36 @@ export interface components {
             summary: string;
             /** Title */
             title: string;
+        };
+        /** Geometry */
+        Geometry: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "geometry";
+            /** Vertices */
+            vertices: [
+                number,
+                number
+            ][];
+        };
+        /** Graph */
+        Graph: {
+            /** Horizontal */
+            horizontal: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "graph";
+            /** Points */
+            points: [
+                number,
+                number
+            ][];
+            /** Vertical */
+            vertical: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -815,6 +904,16 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** PhysicsDiagram */
+        PhysicsDiagram: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "physics";
+            /** Vectors */
+            vectors: components["schemas"]["Vector"][];
+        };
         /** QuestionResult */
         QuestionResult: {
             correct_choice: components["schemas"]["OptionId"];
@@ -842,6 +941,17 @@ export interface components {
              * Format: uuid
              */
             question_id: string;
+        };
+        /** ReviewedVisual */
+        ReviewedVisual: {
+            /** Curriculum Version */
+            curriculum_version: string;
+            /** Steps */
+            steps: components["schemas"]["VisualStep"][];
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id: string;
         };
         /** ScoreView */
         ScoreView: {
@@ -925,6 +1035,33 @@ export interface components {
             answers: components["schemas"]["Choice"][];
             /** Gate Token */
             gate_token: string;
+        };
+        /** Text */
+        Text: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "text";
+            /** Text */
+            text: string;
+        };
+        /** Timeline */
+        Timeline: {
+            /** Entries */
+            entries: components["schemas"]["TimelineEntry"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "timeline";
+        };
+        /** TimelineEntry */
+        TimelineEntry: {
+            /** Event */
+            event: string;
+            /** When */
+            when: string;
         };
         /** TopicNoteSource */
         TopicNoteSource: {
@@ -1018,6 +1155,30 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** Vector */
+        Vector: {
+            /** End */
+            end: [
+                number,
+                number
+            ];
+            /** Label */
+            label: string;
+            /** Start */
+            start: [
+                number,
+                number
+            ];
+        };
+        /** VisualStep */
+        VisualStep: {
+            /** Blocks */
+            blocks: (components["schemas"]["Text"] | components["schemas"]["Equation"] | components["schemas"]["Graph"] | components["schemas"]["Flowchart"] | components["schemas"]["Timeline"] | components["schemas"]["PhysicsDiagram"] | components["schemas"]["Circuit"] | components["schemas"]["Geometry"])[];
+            /** Description */
+            description: string;
+            /** Title */
+            title: string;
         };
     };
     responses: never;
@@ -2967,6 +3128,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NoteExport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reviewed_scene_v1_study_visuals__topic_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedVisual"];
                 };
             };
             /** @description Validation Error */

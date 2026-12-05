@@ -20,6 +20,59 @@
         "title": "Choice",
         "type": "object"
       },
+      "Circuit": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/CircuitComponent"
+            },
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Components",
+            "type": "array"
+          },
+          "kind": {
+            "const": "circuit",
+            "default": "circuit",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "components"
+        ],
+        "title": "Circuit",
+        "type": "object"
+      },
+      "CircuitComponent": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "symbol": {
+            "enum": [
+              "battery",
+              "resistor",
+              "lamp",
+              "switch-open",
+              "switch-closed"
+            ],
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "symbol"
+        ],
+        "title": "CircuitComponent",
+        "type": "object"
+      },
       "CleanupView": {
         "additionalProperties": false,
         "properties": {
@@ -222,6 +275,35 @@
         "title": "DoubtView",
         "type": "object"
       },
+      "Equation": {
+        "additionalProperties": false,
+        "properties": {
+          "explanation": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "expression": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Expression",
+            "type": "string"
+          },
+          "kind": {
+            "const": "equation",
+            "default": "equation",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expression",
+          "explanation"
+        ],
+        "title": "Equation",
+        "type": "object"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -243,6 +325,33 @@
           "request_id"
         ],
         "title": "ErrorBody",
+        "type": "object"
+      },
+      "Flowchart": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "flowchart",
+            "default": "flowchart",
+            "title": "Kind",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "title": "Flowchart",
         "type": "object"
       },
       "GeneratedNote": {
@@ -330,6 +439,98 @@
           "revision_questions"
         ],
         "title": "GeneratedNote",
+        "type": "object"
+      },
+      "Geometry": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "geometry",
+            "default": "geometry",
+            "title": "Kind",
+            "type": "string"
+          },
+          "vertices": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 10000.0,
+                  "minimum": -10000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 10000.0,
+                  "minimum": -10000.0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 12,
+            "minItems": 3,
+            "title": "Vertices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "vertices"
+        ],
+        "title": "Geometry",
+        "type": "object"
+      },
+      "Graph": {
+        "additionalProperties": false,
+        "properties": {
+          "horizontal": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Horizontal",
+            "type": "string"
+          },
+          "kind": {
+            "const": "graph",
+            "default": "graph",
+            "title": "Kind",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 10000.0,
+                  "minimum": -10000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 10000.0,
+                  "minimum": -10000.0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 32,
+            "minItems": 2,
+            "title": "Points",
+            "type": "array"
+          },
+          "vertical": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Vertical",
+            "type": "string"
+          }
+        },
+        "required": [
+          "horizontal",
+          "vertical",
+          "points"
+        ],
+        "title": "Graph",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -929,6 +1130,31 @@
         "title": "Page[MemoryItem]",
         "type": "object"
       },
+      "PhysicsDiagram": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "physics",
+            "default": "physics",
+            "title": "Kind",
+            "type": "string"
+          },
+          "vectors": {
+            "items": {
+              "$ref": "#/components/schemas/Vector"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Vectors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "vectors"
+        ],
+        "title": "PhysicsDiagram",
+        "type": "object"
+      },
       "QuestionResult": {
         "additionalProperties": false,
         "properties": {
@@ -1005,6 +1231,46 @@
           "options"
         ],
         "title": "QuestionView",
+        "type": "object"
+      },
+      "ReviewedVisual": {
+        "additionalProperties": false,
+        "properties": {
+          "curriculum_version": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Curriculum Version",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/VisualStep"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "topic_id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Topic Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_id",
+          "title",
+          "curriculum_version",
+          "steps"
+        ],
+        "title": "ReviewedVisual",
         "type": "object"
       },
       "ScoreView": {
@@ -1196,6 +1462,76 @@
           "answers"
         ],
         "title": "SubmissionBody",
+        "type": "object"
+      },
+      "Text": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "text",
+            "default": "text",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "Text",
+        "type": "object"
+      },
+      "Timeline": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEntry"
+            },
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Entries",
+            "type": "array"
+          },
+          "kind": {
+            "const": "timeline",
+            "default": "timeline",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "Timeline",
+        "type": "object"
+      },
+      "TimelineEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "event": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Event",
+            "type": "string"
+          },
+          "when": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "When",
+            "type": "string"
+          }
+        },
+        "required": [
+          "when",
+          "event"
+        ],
+        "title": "TimelineEntry",
         "type": "object"
       },
       "TopicNoteSource": {
@@ -1422,6 +1758,131 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "Vector": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maximum": 10000.0,
+                "minimum": -10000.0,
+                "type": "number"
+              },
+              {
+                "maximum": 10000.0,
+                "minimum": -10000.0,
+                "type": "number"
+              }
+            ],
+            "title": "End",
+            "type": "array"
+          },
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "start": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maximum": 10000.0,
+                "minimum": -10000.0,
+                "type": "number"
+              },
+              {
+                "maximum": 10000.0,
+                "minimum": -10000.0,
+                "type": "number"
+              }
+            ],
+            "title": "Start",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "start",
+          "end"
+        ],
+        "title": "Vector",
+        "type": "object"
+      },
+      "VisualStep": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "circuit": "#/components/schemas/Circuit",
+                  "equation": "#/components/schemas/Equation",
+                  "flowchart": "#/components/schemas/Flowchart",
+                  "geometry": "#/components/schemas/Geometry",
+                  "graph": "#/components/schemas/Graph",
+                  "physics": "#/components/schemas/PhysicsDiagram",
+                  "text": "#/components/schemas/Text",
+                  "timeline": "#/components/schemas/Timeline"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Text"
+                },
+                {
+                  "$ref": "#/components/schemas/Equation"
+                },
+                {
+                  "$ref": "#/components/schemas/Graph"
+                },
+                {
+                  "$ref": "#/components/schemas/Flowchart"
+                },
+                {
+                  "$ref": "#/components/schemas/Timeline"
+                },
+                {
+                  "$ref": "#/components/schemas/PhysicsDiagram"
+                },
+                {
+                  "$ref": "#/components/schemas/Circuit"
+                },
+                {
+                  "$ref": "#/components/schemas/Geometry"
+                }
+              ]
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "blocks"
+        ],
+        "title": "VisualStep",
         "type": "object"
       }
     },
@@ -4089,6 +4550,50 @@
           }
         ],
         "summary": "Export"
+      }
+    },
+    "/v1/study/visuals/{topic_id}": {
+      "get": {
+        "operationId": "reviewed_scene_v1_study_visuals__topic_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_id",
+            "required": true,
+            "schema": {
+              "title": "Topic Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewedVisual"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reviewed Scene"
       }
     },
     "/v1/topics": {

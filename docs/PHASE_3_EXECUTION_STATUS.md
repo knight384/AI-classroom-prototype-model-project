@@ -10,8 +10,8 @@ The current authorization covers milestones 3I through 3M. The [authoritative co
 | 3F | Merged | [Phase 3F report](PHASE_3F_REPORT.md). Commit subject is feat: add learning history and durable memory controls. |
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
-| 3I | In progress | [Document intelligence and private notes checkpoints](PHASE_3I_REPORT.md). Durable extraction is integrated with the job queue. See the latest checkpoint below for verification and remaining Phase 3I work. |
-| 3J | Pending | Educational videos, structured visuals and interactive whiteboards. |
+| 3I | Stable local implementation boundary | [Phase 3I report](PHASE_3I_REPORT.md). JPEG and PNG OCR and the release-acceptance gates remain open. |
+| 3J | In progress | [Phase 3J report](PHASE_3J_REPORT.md). Reviewed-topic visuals are implemented and verified. Next add owner-bound saved visuals from lessons and study materials, then whiteboard controls and durable video rendering. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
 | 3M | Pending | Advanced integration, security, performance and final verification. |

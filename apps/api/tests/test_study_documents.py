@@ -127,6 +127,11 @@ def test_private_study_intake(business_db, signer):
             ):
                 headers = {"Authorization": "Bearer " + sign(sub=str(owner))}
                 foreign = {"Authorization": "Bearer " + sign(sub=str(other))}
+                visual = "/v1/study/visuals/ohms-law"
+                assert (await client.get(visual)).status_code == 401
+                reviewed = await client.get(visual, headers=headers)
+                assert reviewed.status_code == 200
+                assert reviewed.json()["steps"][1]["blocks"][0]["kind"] == "graph"
 
                 async def upload(
                     data, name="circuits.txt", media="text/plain", auth=headers, key=None
