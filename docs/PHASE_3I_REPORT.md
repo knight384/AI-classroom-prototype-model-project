@@ -46,3 +46,7 @@ ESLint, TypeScript, Ruff and the production Next.js build passed. Playwright rep
 - [Desktop study note](phase-3i-screenshots/study-note-desktop.png)
 
 The next implementation task is durable document processing with persisted states, leased claims, restart recovery and stale-job invalidation. Additional safe formats, retention acceptance and final Phase 3I regression remain open. Live Gemini verification and the other release gates remain open.
+
+The targeted backend rerun passed all eight document, note, migration and signed classroom API cases in 79.58 seconds. It used SQLite and a real loopback PostgreSQL server. Contract generation, staged whitespace validation, restricted-file checks and credential-pattern scanning passed.
+
+Static staging topology verification passed. In the 23-case Chromium regression run, the memory confirmation scenario timed out at the synthetic sign-in redirect while the form still showed "Please wait…". The failure occurred before memory actions and the host-side cause is unconfirmed. All other cases reported passing. Windows Playwright service teardown did not return a final process summary during this checkpoint, including after the four integration cases reported success.
