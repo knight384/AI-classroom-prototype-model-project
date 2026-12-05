@@ -50,3 +50,5 @@ The next implementation task is durable document processing with persisted state
 The targeted backend rerun passed all eight document, note, migration and signed classroom API cases in 79.58 seconds. It used SQLite and a real loopback PostgreSQL server. Contract generation, staged whitespace validation, restricted-file checks and credential-pattern scanning passed.
 
 Static staging topology verification passed. In the 23-case Chromium regression run, the memory confirmation scenario timed out at the synthetic sign-in redirect while the form still showed "Please wait…". The failure occurred before memory actions and the host-side cause is unconfirmed. All other cases reported passing. Windows Playwright service teardown did not return a final process summary during this checkpoint, including after the four integration cases reported success.
+
+The failing memory scenario passed on a focused single-worker rerun in 16.7 seconds. This confirms it can pass under the original assertion deadline. The cause of the earlier timeout remains unconfirmed.
