@@ -82,12 +82,14 @@ async def accept_turn(
     owner: Owner,
     key: Key,
 ) -> TutorJobView:
+    settings = request.app.state.study_settings
     return await TutorJobRepository(request.app.state.classroom_sessions).accept(
         owner.learner_id,
         identifier,
         key,
         body,
-        request.app.state.study_max_attempts,
+        settings.worker_max_attempts,
+        max_receipts=settings.study_owner_max_generation_receipts,
     )
 
 

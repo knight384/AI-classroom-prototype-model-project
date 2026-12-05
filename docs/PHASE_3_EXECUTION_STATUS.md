@@ -71,3 +71,7 @@ The tutor and notes workspaces use persisted generation commands. Tutor commit e
 ## Phase 3I Office extraction checkpoint
 
 The private document pipeline now accepts DOCX and PPTX with bounded archive extraction and stable text or slide references. JPEG and PNG remain unsupported pending a verified OCR or vision adapter. Continue next with a private storage adapter boundary, configurable per-learner quotas and retention, and cleanup that preserves deletion fencing and auditability. The Phase 3I report tracks full-suite results and open acceptance gates. Phases 3J through 3M remain pending.
+
+## Phase 3I private originals and resource limits
+
+The database-backed private originals adapter, configurable owner quotas and opt-in document expiry are in place. The standalone Windows suite and integrated browser suite now have successful process exits. The prior Windows timing causes remain unconfirmed. The next unfinished task is retention for conversations, generated notes and pending generation commands while preserving minimal replay-prevention receipts. JPEG and PNG remain pending a verified OCR or vision adapter. Continue to Phase 3J after the remaining Phase 3I acceptance boundary.

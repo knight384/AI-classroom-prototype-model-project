@@ -80,6 +80,7 @@ async def upload(
         if not data or pdf != (media == "application/pdf") or office != (media in (DOCX, PPTX)):
             raise invalid_document()
         digest = hashlib.sha256(data).hexdigest()
+        settings = request.app.state.study_settings
         return await repository(request).accept(
             owner.learner_id,
             name,
@@ -87,7 +88,10 @@ async def upload(
             digest,
             bytes(data),
             command,
-            request.app.state.study_max_attempts,
+            settings.worker_max_attempts,
+            max_documents=settings.study_owner_max_documents,
+            max_bytes=settings.study_owner_max_bytes,
+            max_receipts=settings.study_owner_max_upload_receipts,
         )
 
 

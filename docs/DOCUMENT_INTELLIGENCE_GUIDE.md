@@ -67,3 +67,11 @@ The Notes workspace now submits owner-scoped commands to the existing leased wor
 Study Materials accepts text-based DOCX and PPTX along with plain text and PDF. Office packages use the existing private upload and worker pipeline. Word body text is one logical preview page. That reference does not represent print pagination. PowerPoint pages follow the internal presentation slide order.
 
 The isolated extractor reads only the required XML members. It rejects encrypted entries, traversal paths, macros, XML DTDs and entities, external slide targets, oversized ZIP members, high compression ratios, and packages with more than 32 presentation slides. It does not unpack to disk, follow external relationships, run active content, or extract images. JPEG and PNG remain pending because there is no verified OCR or vision adapter in this workspace.
+
+## Private originals, quotas and retention
+
+Original file bytes live behind a transactional storage interface. Both local SQLite and PostgreSQL use the database adapter, which stores bytes in a separate private table. A composite foreign key ties the binary to its document and owner. Metadata, the original and the extraction command commit together. A deletion removes the blob and invalidates dependent generation jobs in the same transaction. The original never appears in a public download endpoint or filesystem path.
+
+Use STUDY_OWNER_MAX_DOCUMENTS, STUDY_OWNER_MAX_BYTES and STUDY_OWNER_MAX_UPLOAD_RECEIPTS to lower each learner's document, aggregate original-byte and upload receipt allowances. STUDY_OWNER_MAX_GENERATION_RECEIPTS caps tutor and note receipts separately. Configuration cannot raise these limits above the existing hard caps.
+
+STUDY_DOCUMENT_RETENTION_DAYS defaults to zero. When explicitly enabled, the admitted worker removes aged documents in batches of up to 20 during idle checks, including their original bytes, extracted text and pending jobs. The worker follows the same source withdrawal rules as manual deletion and retains minimal command receipts. Broader conversation, note, receipt and backup retention still requires its own policy and verification.

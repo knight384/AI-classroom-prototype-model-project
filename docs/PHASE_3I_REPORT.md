@@ -116,3 +116,11 @@ After rebuilding and then starting the server separately, the four integrated Ch
 Migration 0013 allows the supported DOCX and PPTX media types. The existing extraction subprocess now handles Office ZIP packages within strict archive, member, expansion and output limits. It reads Word body paragraphs and PowerPoint slide text in the declared slide order. Macro packages, traversal, external slide targets, XML declarations that enable entities, malformed inputs and decompression bombs are rejected. Actual PDF and text behavior is unchanged.
 
 The Office parser and signed upload tests passed on SQLite (6 passed, one PostgreSQL test skipped, exit code 0). The tests invoked the real subprocess for Word and PowerPoint, validated page ordering and checked rejection of unsafe archives. Ruff, ESLint, TypeScript, OpenAPI regeneration and the Next.js production build passed. JPEG and PNG have no verified OCR path and are excluded.
+
+## Private storage and document retention checkpoint
+
+Originals use a transaction-aware storage interface backed by SQLite and PostgreSQL. Migration 0014 separates original bytes from catalog metadata and binds them to the matching owner and document with a composite foreign key. The populated SQLite migration test verified that existing bytes survive the move. Document deletion removes the original and invalidates pending work in the same transaction.
+
+The API supports configurable per-learner document counts, aggregate original bytes, upload receipts and generation receipts. Document age-based expiry is disabled by default. When enabled it uses the normal withdrawal and fencing path. Conversation and note retention schedules, pending-generation expiry and tombstone retention require additional implementation and policy verification.
+
+The standalone Chromium rerun passed all 23 cases in 2.6 minutes with exit code 0. The four integrated cases passed in 1.1 minutes with exit code 0 on the current private storage and quota paths. Static staging and documentation link checks passed. The earlier backend run that overlapped the storage migration edit is invalid as final regression evidence. It exited 1 with 218 passes and four failures when older imports encountered the updated schema.

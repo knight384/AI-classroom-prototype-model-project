@@ -66,7 +66,7 @@ async def invalidate_note_commands(
 
 class NoteJobRepository(NoteRepository):
     async def accept(
-        self, owner: UUID, key: str, source: NoteSource, attempts: int
+        self, owner: UUID, key: str, source: NoteSource, attempts: int, *, max_receipts: int = 200
     ) -> TutorJobView:
         from classroom.storage.study import StudyDocument
 
@@ -95,7 +95,7 @@ class NoteJobRepository(NoteRepository):
                     NoteCommand.owner_id == owner,
                 )
             )
-            if limit is not None and limit >= 200:
+            if limit is not None and limit >= max_receipts:
                 raise StorageError(StorageCode.CONFLICT)
             if (
                 await session.scalar(

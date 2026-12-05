@@ -1,6 +1,7 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
+from datetime import timedelta
 from io import BytesIO
 from uuid import UUID, uuid4
 
@@ -8,7 +9,7 @@ import httpx
 import pytest
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
-from sqlalchemy import update
+from sqlalchemy import select, update
 from test_auth import ORIGIN
 from test_auth import signer as signer
 from test_persistence import business_db as business_db
@@ -26,7 +27,8 @@ from classroom.storage.fencing import active_lease
 from classroom.storage.jobs import JobRepository
 from classroom.storage.models import Job
 from classroom.storage.repository import now
-from classroom.storage.study import StudyRepository
+from classroom.storage.study import StudyDocument, StudyRepository
+from classroom.storage.study_originals import StudyOriginal
 from classroom.study_extract import MAX_BYTES
 from classroom.study_office import DOCX, WORD_NS
 from classroom.study_retrieval import retrieve
@@ -67,6 +69,7 @@ def test_private_study_intake(business_db, signer):
         owner, other = uuid4(), uuid4()
         settings = Settings(
             supabase_url=ORIGIN,
+            study_owner_max_bytes=40000,
             database_url=business_db[1].render_as_string(hide_password=False),
         )
         started, release = asyncio.Event(), asyncio.Event()
@@ -225,6 +228,8 @@ def test_private_study_intake(business_db, signer):
                     "status",
                 }
                 assert one.headers["cache-control"] == "private, no-store"
+                assert (await upload(b"x" * 20000, "over-quota.txt")).status_code == 409
+
                 pdf_key = uuid4()
                 pdf_data = synthetic_pdf()
                 pdf = await upload(pdf_data, "circuits.pdf", "application/pdf", key=pdf_key)
@@ -370,5 +375,28 @@ def test_private_study_intake(business_db, signer):
                 assert (
                     await upload(pdf_data, "circuits.pdf", "application/pdf", key=pdf_key)
                 ).status_code == 404
+
+                original_id = UUID(doc["id"])
+                cutoff = now() - timedelta(days=2)
+                assert await repo.expire(cutoff) == 0
+                async with app.state.classroom_sessions.begin() as session:
+                    assert (
+                        await session.scalar(
+                            select(StudyOriginal.document_id).where(
+                                StudyOriginal.document_id == original_id,
+                                StudyOriginal.owner_id == other,
+                            )
+                        )
+                        is None
+                    )
+                    await session.execute(
+                        update(StudyDocument)
+                        .where(StudyDocument.id == original_id)
+                        .values(created_at=cutoff - timedelta(days=1))
+                    )
+                assert await repo.expire(cutoff) == 1
+                async with app.state.classroom_sessions() as session:
+                    assert (await session.get(StudyOriginal, original_id)) is None
+                assert await repo.expire(cutoff) == 0
 
     run_case(business_db, run)

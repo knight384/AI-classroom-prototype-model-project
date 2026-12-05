@@ -47,11 +47,13 @@ async def notes(request: Request, owner: Owner) -> tuple[NoteSummary, ...]:
 
 @router.post("/generation-jobs", status_code=202)
 async def schedule(body: NoteSource, request: Request, owner: Owner, key: Key) -> TutorJobView:
+    settings = request.app.state.study_settings
     return await NoteJobRepository(request.app.state.classroom_sessions).accept(
         owner.learner_id,
         key,
         body,
-        request.app.state.study_max_attempts,
+        settings.worker_max_attempts,
+        max_receipts=settings.study_owner_max_generation_receipts,
     )
 
 

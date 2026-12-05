@@ -74,6 +74,9 @@ def test_note_command_replay_cancellation_and_revisions(business_db):
                 owner, receipt.id, NoteEdit(revision=1, title="My note", learner_text="Own text")
             )
             assert edited.revision == 2
+            with pytest.raises(StorageError):
+                await commands.accept(owner, "capped", source, 2, max_receipts=1)
+
             assert (await commands.accept(owner, "generate", source, 2)).id == receipt.id
             assert (await notes.read(owner, receipt.id)).learner_text == "Own text"
             await notes.delete(owner, receipt.id)

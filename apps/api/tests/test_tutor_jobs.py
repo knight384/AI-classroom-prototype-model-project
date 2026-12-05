@@ -1,5 +1,7 @@
 import asyncio
 import json
+import subprocess
+import sys
 from contextlib import asynccontextmanager
 from hashlib import sha256
 from uuid import uuid4
@@ -89,6 +91,17 @@ def test_tutor_commands_recover_and_invalidate(business_db):
             ).state == JobState.SUCCEEDED
             transcript, _ = await tutor.snapshot(owner, conversation.id)
             assert len(transcript.turns) == 1
+            replay_limited = await commands.accept(
+                owner,
+                conversation.id,
+                "same-command",
+                question,
+                3,
+                max_receipts=1,
+            )
+            assert replay_limited.id == first.id
+            with pytest.raises(StorageError):
+                await commands.accept(owner, conversation.id, "capped", question, 3, max_receipts=1)
 
             launched.clear()
             release.clear()
@@ -142,5 +155,81 @@ def test_tutor_commands_recover_and_invalidate(business_db):
             with pytest.raises(StorageError):
                 await commands.accept(owner, second.id, "source", source_question, 3)
             assert (await tutor.snapshot(owner, second.id))[0].turns == ()
+
+    run_case(business_db, scenario)
+
+
+_TUTOR_CLAIM_AND_EXIT = """
+import os
+from classroom.db_runtime import run_database_task
+from classroom.storage.database import open_business_database
+from classroom.storage.fencing import active_lease
+from classroom.storage.jobs import JobRepository
+from classroom.storage.tutor_jobs import TutorJobRepository
+from classroom.job_contracts import JobKind
+
+async def run():
+    async with open_business_database(os.environ["DATABASE_URL"]) as sessions:
+        lease = await JobRepository(sessions).claim("interrupted-tutor", 60, kind=JobKind.TUTOR)
+        assert lease is not None
+        active_lease.set(lease)
+        await TutorJobRepository(sessions).work(lease)
+        os._exit(75)
+
+run_database_task(run(), postgres=os.environ["DATABASE_URL"].startswith("postgresql"))
+"""
+
+
+def test_tutor_turn_recovers_after_process_exit(business_db):
+    async def scenario():
+        owner = uuid4()
+
+        class Provider(WorkflowProvider):
+            async def generate_structured(self, request, response_model):
+                return self.response(GeneratedAnswer(answer="Recovered tutor answer."))
+
+        @asynccontextmanager
+        async def provider():
+            yield Provider()
+
+        async with (
+            open_business_database(business_db[1]) as sessions,
+            open_admitted_classroom(business_db[1], InMemorySaver(), Provider()) as (app, probe),
+        ):
+            await app.bootstrap_synthetic(owner)
+            tutor = TutorService(sessions)
+            conversation = await tutor.create(owner, "Restart")
+            commands = TutorJobRepository(sessions)
+            receipt = await commands.accept(
+                owner,
+                conversation.id,
+                "interrupted",
+                TutorQuestion(question="What is voltage?"),
+                3,
+            )
+            exited = await asyncio.to_thread(
+                subprocess.run,
+                [sys.executable, "-c", _TUTOR_CLAIM_AND_EXIT],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            assert exited.returncode == 75, exited.stderr
+            assert (
+                await commands.status(owner, conversation.id, receipt.id)
+            ).state == JobState.RUNNING
+            async with sessions.begin() as session:
+                await session.execute(
+                    update(Job).where(Job.id == receipt.id).values(lease_until=now())
+                )
+            jobs = JobRepository(sessions)
+            worker = Worker(jobs, app, Settings(), probe, provider)
+            lease = await jobs.claim(worker.identity, 60, kind=JobKind.TUTOR)
+            assert lease is not None and lease.generation == 2
+            await worker.execute(lease)
+            assert (
+                await commands.status(owner, conversation.id, receipt.id)
+            ).state == JobState.SUCCEEDED
+            assert len((await tutor.snapshot(owner, conversation.id))[0].turns) == 1
 
     run_case(business_db, scenario)

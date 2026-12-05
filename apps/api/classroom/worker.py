@@ -7,6 +7,7 @@ import random
 import signal
 from collections.abc import Awaitable, Callable
 from contextlib import asynccontextmanager, suppress
+from datetime import timedelta
 from pathlib import Path
 from time import perf_counter
 from uuid import UUID, uuid4
@@ -256,6 +257,7 @@ class Worker:
 
     async def run(self, stop: asyncio.Event) -> None:
         tasks: set[asyncio.Task[None]] = set()
+        retention_check = 0.0
 
         async def wait_for_stop() -> None:
             with suppress(TimeoutError):
@@ -270,6 +272,17 @@ class Worker:
                     task.result()
                 async with asyncio.timeout(self.config.worker_heartbeat_seconds):
                     await self.probe()
+                if (
+                    self.config.study_document_retention_days
+                    and not tasks
+                    and perf_counter() >= retention_check
+                ):
+                    retention_check = perf_counter() + 60
+                    cutoff = now() - timedelta(days=self.config.study_document_retention_days)
+                    try:
+                        await self.study.expire(cutoff)
+                    except StorageError as exc:
+                        log.warning("study.retention outcome=%s", exc.code)
                 if len(tasks) < self.config.worker_concurrency:
                     lease = await self.jobs.claim(
                         self.identity,

@@ -62,7 +62,14 @@ async def invalidate_commands(
 
 class TutorJobRepository(Repository):
     async def accept(
-        self, owner: UUID, conversation: UUID, key: str, question: TutorQuestion, attempts: int
+        self,
+        owner: UUID,
+        conversation: UUID,
+        key: str,
+        question: TutorQuestion,
+        attempts: int,
+        *,
+        max_receipts: int = MAX_COMMANDS,
     ) -> TutorJobView:
         from classroom.storage.study import StudyDocument
 
@@ -92,7 +99,7 @@ class TutorJobRepository(Repository):
                     .select_from(TutorCommand)
                     .where(TutorCommand.owner_id == owner)
                 )
-                >= MAX_COMMANDS
+                >= max_receipts
             ):
                 raise StorageError(StorageCode.CONFLICT)
             if (
