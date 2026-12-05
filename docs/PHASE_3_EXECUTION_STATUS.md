@@ -31,3 +31,6 @@ Continue on feature/phase-3-completion. Verify the merge at 5952fb0 and the sepa
 ## Phase 3I tutor resume checkpoint
 
 The backend slice implements owner-scoped conversations, title changes, deletion and sourced turns. The next work is the authenticated Ask Anything UI, including selection of study documents and links to authorized page previews. Add full-stack browser and screenshot coverage before proceeding to notes. Continue the remaining authorized milestones after Phase 3I. All original acceptance gates remain open, including the Windows host-side cause of the earlier stalls, which remains unconfirmed.
+## Phase 3I Ask Anything checkpoint
+
+The browser workspace connects the private tutor, conversation history and authorized page citations. Next build private editable study notes, including structured generation, source revalidation, deletion and safe plain-text export. Then complete the Phase 3I format, durability, retention and regression requirements before starting Phase 3J. Earlier Windows host stalls remain unexplained. Docker runtime, live-service and all other acceptance gates remain open.

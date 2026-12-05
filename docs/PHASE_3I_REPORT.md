@@ -25,4 +25,11 @@ The API persists learner-owned conversations and bounded question-and-answer tur
 
 Repeated turn commands replay the persisted result. Source deletion immediately withdraws existing derived answers and citations in the database transaction. Publication after generation rechecks ownership and document presence under the same learner lock. No worker or durable generation job was added in this checkpoint. Live-provider performance and educational review remain open. Eight targeted intake, migration and signed API tests passed on SQLite and real PostgreSQL in 36.75 seconds. The tests used an injected provider to verify invalid citations, provider failure, duplicate requests, cross-owner isolation, source withdrawal and deletion during generation. Ruff lint and formatting passed, and OpenAPI and TypeScript contracts were regenerated.
 
-The next deliverable is the same-origin tutor gateway and Ask Anything interface with authorized page links, followed by notes and the remaining Phase 3I work. Browser screenshots for tutoring are pending that interface.
+The protected Ask Anything workspace connects the tutor backend to the same-origin gateway. It supports private history, renaming, document selection, bounded turns and confirmation before conversation deletion. Citation links open the authorized extracted page, and a reopened conversation shows withdrawn answers after source deletion.
+## Ask Anything browser checkpoint
+
+Ruff, ESLint, TypeScript and the Next.js production build passed. All 23 Chromium regression cases reported passing. Three full-stack Chromium scenarios passed for classroom, study library and tutor using the real gateway, FastAPI and migrated SQLite with an explicit synthetic provider. The tutor scenario verified anonymous and foreign-origin rejection, persistent history, a page citation, source withdrawal and conversation deletion. This verifies application behavior with a synthetic tutor and does not close the live Gemini or educational review gates.
+
+- [Mobile tutor with a cited answer](phase-3i-screenshots/tutor-cited-answer-mobile.png)
+
+Next implement private study notes. Start with structured generation and owner-scoped editable persistence, then apply deletion revalidation and safe export before moving beyond Phase 3I.

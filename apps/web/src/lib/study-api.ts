@@ -11,24 +11,24 @@ export class StudyRequestError extends Error {
   }
 }
 
-async function request<T>(url: string, init?: RequestInit): Promise<T> {
+export async function studyRequest<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { ...init, cache: "no-store", credentials: "same-origin" });
   if (response.status === 204) return undefined as T;
   const value = await response.json().catch(() => null);
   if (!response.ok || value === null) {
-    throw new StudyRequestError(response.status, value?.message ?? "The study library is unavailable.");
+    throw new StudyRequestError(response.status, value?.message ?? "The study service is unavailable.");
   }
   return value as T;
 }
 
 export const studyApi = {
-  list: (signal: AbortSignal) => request<StudyDocument[]>(path, { signal }),
-  upload: (file: File, type: string, signal: AbortSignal) => request<StudyDocument>(path, {
+  list: (signal: AbortSignal) => studyRequest<StudyDocument[]>(path, { signal }),
+  upload: (file: File, type: string, signal: AbortSignal) => studyRequest<StudyDocument>(path, {
     method: "POST", body: file, signal,
     headers: { "Content-Type": type, "X-Document-Name": file.name },
   }),
   page: (id: string, number: number, signal: AbortSignal) =>
-    request<StudyPage>(path + "/" + encodeURIComponent(id) + "/pages/" + number, { signal }),
+    studyRequest<StudyPage>(path + "/" + encodeURIComponent(id) + "/pages/" + number, { signal }),
   remove: (id: string, signal: AbortSignal) =>
-    request<void>(path + "/" + encodeURIComponent(id), { method: "DELETE", signal }),
+    studyRequest<void>(path + "/" + encodeURIComponent(id), { method: "DELETE", signal }),
 };

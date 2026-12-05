@@ -11,6 +11,10 @@ const cleanupStatus = new RegExp("^me/memory/operations/" + ID + "$");
 const studyCollection = "study/documents";
 const studyDocument = new RegExp("^" + studyCollection + "/" + ID + "$");
 const studyPage = new RegExp("^" + studyCollection + "/" + ID + "/pages/(?:[1-9]|[12][0-9]|3[012])$");
+const tutorCollection = "study/conversations";
+const tutorConversation = new RegExp("^" + tutorCollection + "/" + ID + "$");
+const tutorTitle = new RegExp("^" + tutorCollection + "/" + ID + "/title$");
+const tutorTurn = new RegExp("^" + tutorCollection + "/" + ID + "/turns$");
 const cache = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 
 function resultError(status: number, code: string, message: string) {
@@ -63,12 +67,12 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
   const path = segments.join("/");
   const method = request.method;
   const upload = method === "POST" && path === studyCollection;
-  const documentDelete = method === "DELETE" && studyDocument.test(path);
+  const resourceDelete = method === "DELETE" && (studyDocument.test(path) || tutorConversation.test(path));
   const allowed = method === "GET"
-    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path)
+    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path)
     : method === "POST"
-      ? path === "lessons" || lessonCommand.test(path) || upload
-      : documentDelete || (method === "DELETE" && path === "me/memory");
+      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path)
+      : resourceDelete || (method === "DELETE" && path === "me/memory");
   if (!allowed) return resultError(404, "not_found", "Resource not found.");
 
   const origin = apiOrigin();
@@ -86,7 +90,7 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
     url.searchParams.set(key, value);
   }
 
-  const deadline = AbortSignal.any([request.signal, AbortSignal.timeout(upload ? 30_000 : 8000)]);
+  const deadline = AbortSignal.any([request.signal, AbortSignal.timeout(upload || tutorTurn.test(path) ? 30_000 : 8000)]);
   try {
     const { data: identity } = await auth.client.auth.getClaims();
     if (!identity?.claims.sub) return resultError(401, "unauthenticated", "Sign in to continue.");
@@ -108,7 +112,7 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
       }
       headers.set("Content-Type", media);
       headers.set("X-Document-Name", name);
-    } else if (method !== "GET" && !documentDelete) {
+    } else if (method !== "GET" && !resourceDelete) {
       const key = request.headers.get("idempotency-key");
       if (!key || !/^[A-Za-z0-9_.:-]{1,128}$/.test(key)) {
         return resultError(422, "invalid_request", "A valid idempotency key is required.");
@@ -128,11 +132,11 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
       }
     }
     const upstream = await fetch(url, { method, headers, body, cache: "no-store", redirect: "error", signal: deadline });
-    if (documentDelete && upstream.status === 204) return new Response(null, { status: 204, headers: cache });
+    if (resourceDelete && upstream.status === 204) return new Response(null, { status: 204, headers: cache });
     if (!/^application\/json(?:;|$)/i.test(upstream.headers.get("content-type") ?? "")) {
       return resultError(503, "gateway_unavailable", "The classroom API response is unavailable.");
     }
-    const content = await bounded(upstream.body, 524288, deadline);
+    const content = await bounded(upstream.body, tutorConversation.test(path) || tutorTurn.test(path) ? 1_048_576 : 524288, deadline);
     const reply = new Headers({ ...cache, "Content-Type": "application/json" });
     const retryAfter = upstream.headers.get("retry-after");
     if (retryAfter && /^\d{1,4}$/.test(retryAfter)) reply.set("Retry-After", retryAfter);

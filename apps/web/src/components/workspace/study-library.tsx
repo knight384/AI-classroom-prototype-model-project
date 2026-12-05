@@ -14,8 +14,8 @@ function Problem({ error }: { error: unknown }) {
   return <p role="alert">{error instanceof StudyRequestError ? error.message : "The request did not finish. Try again."}</p>;
 }
 
-function Preview({ document }: { document: StudyDocument }) {
-  const [page, setPage] = useState(1);
+function Preview({ document, initialPage }: { document: StudyDocument; initialPage: number }) {
+  const [page, setPage] = useState(initialPage);
   const [attempt, retry] = useState(0);
   const [result, setResult] = useState<{ page: number; attempt: number; text?: string; error?: unknown }>();
   useEffect(() => {
@@ -40,12 +40,13 @@ function Preview({ document }: { document: StudyDocument }) {
   </section>;
 }
 
-export function StudyLibrary() {
+export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocument?: string; initialPage?: number }) {
   const [documents, setDocuments] = useState<StudyDocument[]>();
   const [attempt, retry] = useState(0);
   const [loadError, setLoadError] = useState<unknown>();
   const [actionError, setActionError] = useState<unknown>();
   const [selected, setSelected] = useState<StudyDocument>();
+  const [sourcePage, setSourcePage] = useState(initialPage);
   const [removing, setRemoving] = useState<StudyDocument>();
   const [activity, setActivity] = useState<"upload" | "delete">();
   const [notice, setNotice] = useState("");
@@ -57,11 +58,14 @@ export function StudyLibrary() {
   useEffect(() => {
     const controller = new AbortController();
     void studyApi.list(controller.signal).then(
-      (value) => { if (!controller.signal.aborted) setDocuments(value); },
+      (value) => { if (!controller.signal.aborted) {
+        setDocuments(value);
+        setSelected(value.find(({ id }) => id === initialDocument));
+      } },
       (error: unknown) => { if (!controller.signal.aborted) setLoadError(error); },
     );
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, initialDocument]);
   useEffect(() => () => operation.current?.abort(), []);
 
   async function mutate(action: "upload" | "delete", execute: (signal: AbortSignal) => Promise<void>) {
@@ -95,6 +99,7 @@ export function StudyLibrary() {
       if (signal.aborted) return;
       const duplicate = documents?.some(({ id }) => id === document.id);
       setDocuments((current) => current?.some(({ id }) => id === document.id) ? current : [document, ...(current ?? [])]);
+      setSourcePage(1);
       setSelected(document);
       setNotice(duplicate ? "This document is already in your library." : "Document ready to preview.");
       if (input.current) input.current.value = "";
@@ -144,7 +149,7 @@ export function StudyLibrary() {
             <time className="text-sm text-muted-foreground" dateTime={document.created_at}>{document.created_at.slice(0, 10)}</time>
           </article>
           <div className="flex flex-wrap gap-2">
-            <button className="control" aria-label={"Preview " + document.name} onClick={() => setSelected(document)}>Preview</button>
+            <button className="control" aria-label={"Preview " + document.name} onClick={() => { setSourcePage(1); setSelected(document); }}>Preview</button>
             <button className="control" aria-label={"Delete " + document.name} disabled={Boolean(activity)} onClick={(event) => {
               trigger.current = event.currentTarget;
               setRemoving(document);
@@ -154,7 +159,8 @@ export function StudyLibrary() {
         </li>)}
       </ul>}
     </section>}
-    {selected && <Preview key={selected.id} document={selected} />}
+    {documents && initialDocument && !selected && <p role="status">The cited document is unavailable.</p>}
+    {selected && <Preview key={selected.id + ":" + sourcePage} document={selected} initialPage={Math.min(sourcePage, selected.page_count)} />}
     <dialog ref={dialog} aria-labelledby="delete-study-title"
       className="assessment-dialog surface m-auto w-[calc(100%-2rem)] max-w-md p-6 text-foreground"
       onClose={() => trigger.current?.focus()}>

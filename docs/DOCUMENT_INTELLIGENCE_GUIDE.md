@@ -18,7 +18,7 @@ The authenticated Study materials workspace uses an explicit allowlist in the sa
 
 The internal lexical retriever accepts up to five selected document IDs, a query of up to 500 characters and returns at most six 800-character passages. It queries the selected rows using the verified owner before reading page text. Source identifiers derive from the document, extraction version, one-based page and offset. Results are stable across repeated reads of the immutable document. Committed deletion makes the source unavailable to new queries. The tutor and any future pending generation still need source revalidation before publishing, so an in-flight retrieval should never be treated as a deletion-proof snapshot.
 
-The tutor API uses this baseline. The browser conversation and source-citation UI, notes, durable processing jobs, retention controls and a replaceable storage adapter remain in Phase 3I.
+The tutor API uses this baseline. The authenticated Ask Anything workspace uses this baseline. Notes, durable processing jobs, retention controls and a replaceable storage adapter remain in Phase 3I.
 ## Tutor API checkpoint
 
 The private tutor API is available under /v1/study/conversations. GET lists owned conversations, POST creates a titled conversation, and GET or DELETE with its ID reads or removes it. POST to /title renames it. POST to /turns accepts a question, up to five document IDs and an Idempotency-Key. A repeated key and identical payload returns the saved conversation. A reused key with a different payload conflicts.
@@ -26,3 +26,8 @@ The private tutor API is available under /v1/study/conversations. GET lists owne
 The tutor sends the existing provider a bounded JSON payload of the question, recent learner questions and numbered excerpts. It sends no learner identifier. The system instruction treats excerpts as untrusted. The server rejects unknown citation numbers and maps accepted ones to the actual stable passage, page and offset. This validates provenance. Educational accuracy remains an independent review gate.
 
 Generation runs outside the database transaction. Publication uses the owner write lock and rechecks the conversation snapshot and all requested document IDs. Source deletion under that same lock removes existing derived answers and citations. In-flight work cannot recreate a deleted conversation or publish a response based on a document that disappeared. Durable background generation and configurable retention remain future work within Phase 3I.
+## Ask Anything workspace
+
+Learners can open Ask Anything from the protected workspace, create or reopen a conversation, choose up to five study documents, ask a question, rename a conversation and confirm deletion. The gateway forwards only allowlisted operations to the trusted backend, validates Origins on mutations and sends the verified bearer server-side. An uncertain turn can be retried with the same key while the question and source selection stay the same. Answers and excerpts render as text.
+
+A citation opens the study library at the document and page recorded by the API. The library resolves the identifier from the authenticated owner list before reading the page, and the page endpoint checks ownership again. After source deletion, reopening the conversation shows the withdrawn answer state and no links to that source.
