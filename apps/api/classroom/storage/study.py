@@ -16,6 +16,7 @@ from sqlalchemy.orm import Mapped, deferred, mapped_column
 
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.models import Base
+from classroom.storage.notes import withdraw_notes
 from classroom.storage.repository import Repository, as_utc, now
 from classroom.storage.tutor import withdraw_document
 from classroom.study_contracts import StudyDocumentView, StudyPage
@@ -137,4 +138,5 @@ class StudyRepository(Repository):
             if row is None or learner.account_status != "active":
                 raise StorageError(StorageCode.NOT_FOUND)
             await withdraw_document(session, owner, document)
+            await withdraw_notes(session, owner, document)
             await session.delete(row)

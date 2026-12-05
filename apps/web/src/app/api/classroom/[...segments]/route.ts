@@ -15,6 +15,9 @@ const tutorCollection = "study/conversations";
 const tutorConversation = new RegExp("^" + tutorCollection + "/" + ID + "$");
 const tutorTitle = new RegExp("^" + tutorCollection + "/" + ID + "/title$");
 const tutorTurn = new RegExp("^" + tutorCollection + "/" + ID + "/turns$");
+const notesCollection = "study/notes";
+const noteResource = new RegExp("^" + notesCollection + "/" + ID + "$");
+const noteExport = new RegExp("^" + notesCollection + "/" + ID + "/export$");
 const cache = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 
 function resultError(status: number, code: string, message: string) {
@@ -67,11 +70,11 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
   const path = segments.join("/");
   const method = request.method;
   const upload = method === "POST" && path === studyCollection;
-  const resourceDelete = method === "DELETE" && (studyDocument.test(path) || tutorConversation.test(path));
+  const resourceDelete = method === "DELETE" && (studyDocument.test(path) || tutorConversation.test(path) || noteResource.test(path));
   const allowed = method === "GET"
-    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path)
+    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path)
     : method === "POST"
-      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path)
+      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || path === notesCollection || noteResource.test(path)
       : resourceDelete || (method === "DELETE" && path === "me/memory");
   if (!allowed) return resultError(404, "not_found", "Resource not found.");
 
@@ -90,7 +93,7 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
     url.searchParams.set(key, value);
   }
 
-  const deadline = AbortSignal.any([request.signal, AbortSignal.timeout(upload || tutorTurn.test(path) ? 30_000 : 8000)]);
+  const deadline = AbortSignal.any([request.signal, AbortSignal.timeout(upload || tutorTurn.test(path) || path === notesCollection && method === "POST" ? 30_000 : 8000)]);
   try {
     const { data: identity } = await auth.client.auth.getClaims();
     if (!identity?.claims.sub) return resultError(401, "unauthenticated", "Sign in to continue.");

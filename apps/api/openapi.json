@@ -163,6 +163,39 @@
         "title": "CreateLesson",
         "type": "object"
       },
+      "DocumentNoteSource": {
+        "additionalProperties": false,
+        "properties": {
+          "documents": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Documents",
+            "type": "array"
+          },
+          "focus": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Focus",
+            "type": "string"
+          },
+          "kind": {
+            "const": "documents",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "documents",
+          "focus"
+        ],
+        "title": "DocumentNoteSource",
+        "type": "object"
+      },
       "DoubtView": {
         "additionalProperties": false,
         "properties": {
@@ -210,6 +243,93 @@
           "request_id"
         ],
         "title": "ErrorBody",
+        "type": "object"
+      },
+      "GeneratedNote": {
+        "additionalProperties": false,
+        "properties": {
+          "citations": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 6,
+            "title": "Citations",
+            "type": "array"
+          },
+          "definitions": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Definitions",
+            "type": "array"
+          },
+          "examples": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Examples",
+            "type": "array"
+          },
+          "formulas": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Formulas",
+            "type": "array"
+          },
+          "mistakes": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Mistakes",
+            "type": "array"
+          },
+          "revision_questions": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Revision Questions",
+            "type": "array"
+          },
+          "summary": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "summary",
+          "definitions",
+          "formulas",
+          "examples",
+          "mistakes",
+          "revision_questions"
+        ],
+        "title": "GeneratedNote",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -477,6 +597,27 @@
         "title": "LessonDetail",
         "type": "object"
       },
+      "LessonNoteSource": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "lesson",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lesson": {
+            "format": "uuid",
+            "title": "Lesson",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "lesson"
+        ],
+        "title": "LessonNoteSource",
+        "type": "object"
+      },
       "LessonState": {
         "enum": [
           "queued",
@@ -568,6 +709,127 @@
           "resolved_at"
         ],
         "title": "MemoryItem",
+        "type": "object"
+      },
+      "NoteEdit": {
+        "additionalProperties": false,
+        "properties": {
+          "learner_text": {
+            "maxLength": 6000,
+            "title": "Learner Text",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "title",
+          "learner_text"
+        ],
+        "title": "NoteEdit",
+        "type": "object"
+      },
+      "NoteExport": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "NoteExport",
+        "type": "object"
+      },
+      "NoteSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "withdrawn": {
+            "title": "Withdrawn",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "withdrawn"
+        ],
+        "title": "NoteSummary",
+        "type": "object"
+      },
+      "NoteView": {
+        "additionalProperties": false,
+        "properties": {
+          "generated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeneratedNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "learner_text": {
+            "title": "Learner Text",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/TutorCitation"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "withdrawn": {
+            "title": "Withdrawn",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "revision",
+          "learner_text",
+          "generated",
+          "sources",
+          "withdrawn"
+        ],
+        "title": "NoteView",
         "type": "object"
       },
       "OptionId": {
@@ -916,6 +1178,28 @@
           "answers"
         ],
         "title": "SubmissionBody",
+        "type": "object"
+      },
+      "TopicNoteSource": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "topic",
+            "title": "Kind",
+            "type": "string"
+          },
+          "topic": {
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "topic"
+        ],
+        "title": "TopicNoteSource",
         "type": "object"
       },
       "TopicView": {
@@ -3121,6 +3405,284 @@
           }
         ],
         "summary": "Page"
+      }
+    },
+    "/v1/study/notes": {
+      "get": {
+        "operationId": "notes_v1_study_notes_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NoteSummary"
+                  },
+                  "title": "Response Notes V1 Study Notes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Notes"
+      },
+      "post": {
+        "operationId": "generate_v1_study_notes_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "documents": "#/components/schemas/DocumentNoteSource",
+                    "lesson": "#/components/schemas/LessonNoteSource",
+                    "topic": "#/components/schemas/TopicNoteSource"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DocumentNoteSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LessonNoteSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TopicNoteSource"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Generate"
+      }
+    },
+    "/v1/study/notes/{identifier}": {
+      "delete": {
+        "operationId": "delete_v1_study_notes__identifier__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete"
+      },
+      "get": {
+        "operationId": "note_v1_study_notes__identifier__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Note"
+      },
+      "post": {
+        "operationId": "edit_v1_study_notes__identifier__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit"
+      }
+    },
+    "/v1/study/notes/{identifier}/export": {
+      "get": {
+        "operationId": "export_v1_study_notes__identifier__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteExport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export"
       }
     },
     "/v1/topics": {

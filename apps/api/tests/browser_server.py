@@ -39,6 +39,20 @@ class BrowserProvider(WorkflowProvider):
                 if topic == "Electric power"
                 else quiz_payload.__wrapped__()
             )
+        if response_model.__name__ == "GeneratedNote":
+            excerpts = json.loads(request.prompt).get("excerpts", [])
+            return self.response(
+                response_model(
+                    title="Circuit fundamentals",
+                    summary="Voltage measures potential difference. <script>inert fixture</script>",
+                    definitions=("Potential difference",),
+                    formulas=("V = IR",),
+                    examples=("A circuit with two resistors",),
+                    mistakes=("Confusing units",),
+                    revision_questions=("What does voltage measure?",),
+                    citations=(1,) if excerpts else (),
+                )
+            )
         if response_model.__name__ == "GeneratedAnswer":
             excerpts = json.loads(request.prompt)["excerpts"]
             return self.response(

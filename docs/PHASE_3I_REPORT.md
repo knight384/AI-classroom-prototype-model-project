@@ -33,3 +33,16 @@ Ruff, ESLint, TypeScript and the Next.js production build passed. All 23 Chromiu
 - [Mobile tutor with a cited answer](phase-3i-screenshots/tutor-cited-answer-mobile.png)
 
 Next implement private study notes. Start with structured generation and owner-scoped editable persistence, then apply deletion revalidation and safe export before moving beyond Phase 3I.
+
+## Private AI study notes checkpoint
+
+The Notes workspace supports generation from private documents, completed owned lessons and reviewed topics. Structured content includes summaries, definitions, formulas, examples, common mistakes and revision questions. Learners can edit the title and their own text, delete notes and export plain text. Generated sections stay read-only so their provenance remains distinct from learner edits.
+
+Owner-scoped persistence validates citation references and checks sources again before publication. Source deletion withdraws generated note text and citations in the same transaction, preserving learner-authored text. Revision checks prevent stale edits. Note deletion discards content and preserves a bounded command tombstone to prevent retry-driven recreation.
+
+ESLint, TypeScript, Ruff and the production Next.js build passed. Playwright reported all four integrated Chromium scenarios passing, including note generation with the explicit synthetic provider, editing, mobile reflow, export and source withdrawal.
+
+- [Mobile study note](phase-3i-screenshots/study-note-mobile.png)
+- [Desktop study note](phase-3i-screenshots/study-note-desktop.png)
+
+The next implementation task is durable document processing with persisted states, leased claims, restart recovery and stale-job invalidation. Additional safe formats, retention acceptance and final Phase 3I regression remain open. Live Gemini verification and the other release gates remain open.

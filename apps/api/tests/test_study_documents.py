@@ -60,12 +60,31 @@ def test_private_study_intake(business_db, signer):
             database_url=business_db[1].render_as_string(hide_password=False),
         )
         started, release = asyncio.Event(), asyncio.Event()
+        note_started, note_release = asyncio.Event(), asyncio.Event()
 
         class TutorProvider(WorkflowProvider):
             async def generate_structured(self, request, response_model):
                 data = json.loads(request.prompt)
                 assert "untrusted" in request.system_instruction
                 assert str(owner) not in request.prompt
+                if response_model.__name__ == "GeneratedNote":
+                    if data.get("focus") == "voltage again":
+                        note_started.set()
+                        await note_release.wait()
+                    if data.get("focus") == "voltage invalid":
+                        raise ProviderError(Outcome.SCHEMA_VALIDATION)
+                    return self.response(
+                        response_model(
+                            title="Voltage",
+                            summary="Voltage measures potential difference.",
+                            definitions=("Potential difference",),
+                            formulas=("V = IR",),
+                            examples=("A circuit",),
+                            mistakes=("Confusing voltage and current",),
+                            revision_questions=("What does voltage measure?",),
+                            citations=(1,) if data.get("excerpts") else (),
+                        )
+                    )
                 if data["question"] == "potential difference unavailable":
                     raise ProviderError(Outcome.UNAVAILABLE)
                 if data["question"] == "potential difference fake":
@@ -148,6 +167,45 @@ def test_private_study_intake(business_db, signer):
                 assert evidence[0].text == "Voltage measures potential difference."
                 assert evidence == await retrieve(repo, owner, source_ids, "POTENTIAL DIFFERENCE")
                 assert await retrieve(repo, other, source_ids, "potential difference") == ()
+                notes = "/v1/study/notes"
+                note_body = {
+                    "kind": "documents",
+                    "documents": [pdf.json()["id"]],
+                    "focus": "voltage",
+                }
+                note_headers = {**headers, "Idempotency-Key": "note-one"}
+                note = await client.post(notes, headers=note_headers, json=note_body)
+                assert note.status_code == 200, note.text
+                assert note.json()["sources"][0]["page"] == 2
+                assert (
+                    await client.post(notes, headers=note_headers, json=note_body)
+                ).json() == note.json()
+                invalid_note = await client.post(
+                    notes,
+                    headers={**headers, "Idempotency-Key": "note-invalid"},
+                    json={**note_body, "focus": "voltage invalid"},
+                )
+                assert invalid_note.status_code == 503
+                note_path = notes + "/" + note.json()["id"]
+                assert (await client.get(note_path, headers=foreign)).status_code == 404
+                assert (await client.get(notes, headers=foreign)).json() == []
+                edit = {"revision": 1, "title": "My circuits", "learner_text": "My own example"}
+                assert (await client.post(note_path, headers=headers, json=edit)).status_code == 200
+                assert (await client.post(note_path, headers=headers, json=edit)).status_code == 409
+                topic_note = await client.post(
+                    notes,
+                    headers={**headers, "Idempotency-Key": "topic-note"},
+                    json={"kind": "topic", "topic": "ohms-law"},
+                )
+                assert topic_note.status_code == 200
+                note_pending = asyncio.create_task(
+                    client.post(
+                        notes,
+                        headers={**headers, "Idempotency-Key": "note-pending"},
+                        json={**note_body, "focus": "voltage again"},
+                    )
+                )
+                await asyncio.wait_for(note_started.wait(), 5)
                 tutor = "/v1/study/conversations"
                 created = await client.post(
                     tutor, json={"title": "Circuit review"}, headers=headers
@@ -186,7 +244,18 @@ def test_private_study_intake(business_db, signer):
                     assert (await client.delete(pdf_path, headers=headers)).status_code == 204
                 finally:
                     release.set()
+                    note_release.set()
                 assert (await pending).status_code in (404, 409)
+                assert (await note_pending).status_code == 404
+                exported = await client.get(note_path + "/export", headers=headers)
+                assert exported.status_code == 200
+                assert "My own example" in exported.json()["text"]
+                assert "Voltage measures potential difference." not in exported.json()["text"]
+                assert (await client.delete(note_path, headers=headers)).status_code == 204
+                assert (await client.get(note_path, headers=headers)).status_code == 404
+                assert (
+                    await client.post(notes, headers=note_headers, json=note_body)
+                ).status_code == 409
                 after = await client.get(conversation, headers=headers)
                 assert after.json()["turns"] == [
                     {

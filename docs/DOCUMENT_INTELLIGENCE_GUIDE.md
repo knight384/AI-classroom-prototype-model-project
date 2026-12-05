@@ -31,3 +31,11 @@ Generation runs outside the database transaction. Publication uses the owner wri
 Learners can open Ask Anything from the protected workspace, create or reopen a conversation, choose up to five study documents, ask a question, rename a conversation and confirm deletion. The gateway forwards only allowlisted operations to the trusted backend, validates Origins on mutations and sends the verified bearer server-side. An uncertain turn can be retried with the same key while the question and source selection stay the same. Answers and excerpts render as text.
 
 A citation opens the study library at the document and page recorded by the API. The library resolves the identifier from the authenticated owner list before reading the page, and the page endpoint checks ownership again. After source deletion, reopening the conversation shows the withdrawn answer state and no links to that source.
+
+## Private study notes
+
+Notes can be generated from selected private documents, a completed lesson owned by the learner, or a reviewed topic. The provider returns structured sections for summaries, definitions, formulas, examples, common mistakes and revision questions. Document citations resolve to bounded page excerpts. Lesson and topic notes have no document citations.
+
+The learner can rename a note, save their own text, delete a note and download a plain-text copy. Learner-written text is stored separately from generated sections. The server rechecks source availability before publication, reads and export. Source deletion withdraws generated content and citations in the same transaction while preserving the learner's title and text. Concurrent edits use revision checks. Retries reuse the original command result, and deleting a note removes its content while retaining a bounded command tombstone to reject late retries.
+
+Generation uses a bounded synchronous request. Durable document processing and generation, additional safe formats and retention policy remain part of Phase 3I.

@@ -315,6 +315,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notes */
+        get: operations["notes_v1_study_notes_get"];
+        put?: never;
+        /** Generate */
+        post: operations["generate_v1_study_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/notes/{identifier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Note */
+        get: operations["note_v1_study_notes__identifier__get"];
+        put?: never;
+        /** Edit */
+        post: operations["edit_v1_study_notes__identifier__post"];
+        /** Delete */
+        delete: operations["delete_v1_study_notes__identifier__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/notes/{identifier}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export */
+        get: operations["export_v1_study_notes__identifier__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/topics": {
         parameters: {
             query?: never;
@@ -419,6 +473,18 @@ export interface components {
             /** Topic Id */
             topic_id: string;
         };
+        /** DocumentNoteSource */
+        DocumentNoteSource: {
+            /** Documents */
+            documents: string[];
+            /** Focus */
+            focus: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "documents";
+        };
         /** DoubtView */
         DoubtView: {
             /** Question */
@@ -434,6 +500,28 @@ export interface components {
             message: string;
             /** Request Id */
             request_id: string;
+        };
+        /** GeneratedNote */
+        GeneratedNote: {
+            /**
+             * Citations
+             * @default []
+             */
+            citations: number[];
+            /** Definitions */
+            definitions: string[];
+            /** Examples */
+            examples: string[];
+            /** Formulas */
+            formulas: string[];
+            /** Mistakes */
+            mistakes: string[];
+            /** Revision Questions */
+            revision_questions: string[];
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -531,6 +619,19 @@ export interface components {
             /** Topic Id */
             topic_id: string;
         };
+        /** LessonNoteSource */
+        LessonNoteSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "lesson";
+            /**
+             * Lesson
+             * Format: uuid
+             */
+            lesson: string;
+        };
         /** @enum {string} */
         LessonState: "queued" | "generating" | "awaiting_answers" | "scoring" | "completed" | "failed" | "expired";
         /** LessonSummary */
@@ -567,6 +668,51 @@ export interface components {
             status: "unresolved" | "resolved";
             /** Tentative Note */
             tentative_note: string;
+        };
+        /** NoteEdit */
+        NoteEdit: {
+            /** Learner Text */
+            learner_text: string;
+            /** Revision */
+            revision: number;
+            /** Title */
+            title: string;
+        };
+        /** NoteExport */
+        NoteExport: {
+            /** Text */
+            text: string;
+        };
+        /** NoteSummary */
+        NoteSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Withdrawn */
+            withdrawn: boolean;
+        };
+        /** NoteView */
+        NoteView: {
+            generated: components["schemas"]["GeneratedNote"] | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Learner Text */
+            learner_text: string;
+            /** Revision */
+            revision: number;
+            /** Sources */
+            sources: components["schemas"]["TutorCitation"][];
+            /** Title */
+            title: string;
+            /** Withdrawn */
+            withdrawn: boolean;
         };
         /**
          * OptionId
@@ -704,6 +850,16 @@ export interface components {
             answers: components["schemas"]["Choice"][];
             /** Gate Token */
             gate_token: string;
+        };
+        /** TopicNoteSource */
+        TopicNoteSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "topic";
+            /** Topic */
+            topic: string;
         };
         /** TopicView */
         TopicView: {
@@ -2337,6 +2493,187 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    notes_v1_study_notes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteSummary"][];
+                };
+            };
+        };
+    };
+    generate_v1_study_notes_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentNoteSource"] | components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    note_v1_study_notes__identifier__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_v1_study_notes__identifier__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_v1_study_notes__identifier__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_v1_study_notes__identifier__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteExport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

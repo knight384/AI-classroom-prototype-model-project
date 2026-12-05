@@ -13,6 +13,7 @@ const destinations = [
   { href: "/classroom", label: "Classroom", icon: "◫" },
   { href: "/history", label: "History", icon: "◷" },
   { href: "/tutor", label: "Ask Anything", icon: "?" },
+  { href: "/notes", label: "Study notes", icon: "≡" },
   { href: "/study", label: "Study materials", icon: "▤" },
   { href: "/memory", label: "Memory", icon: "◈" },
   { href: "/account", label: "Account", icon: "◎" },

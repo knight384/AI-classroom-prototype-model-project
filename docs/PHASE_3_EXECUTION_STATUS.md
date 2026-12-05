@@ -10,7 +10,7 @@ The current authorization covers the remaining milestones 3I through 3M. The sel
 | 3F | Merged | [Phase 3F report](PHASE_3F_REPORT.md). Commit subject is feat: add learning history and durable memory controls. |
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
-| 3I | In progress | [Library and retrieval checkpoints](PHASE_3I_REPORT.md). Private tutor API and citation-race checks are implemented. Next, expose the existing tutor endpoints through the same-origin gateway and build Ask Anything with private history and page-linked citations. |
+| 3I | In progress | [Document intelligence and private notes checkpoints](PHASE_3I_REPORT.md). Next implement durable document processing with restart recovery and stale-job invalidation. |
 | 3J | Pending | Educational videos, structured visuals and interactive whiteboards. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
@@ -34,3 +34,9 @@ The backend slice implements owner-scoped conversations, title changes, deletion
 ## Phase 3I Ask Anything checkpoint
 
 The browser workspace connects the private tutor, conversation history and authorized page citations. Next build private editable study notes, including structured generation, source revalidation, deletion and safe plain-text export. Then complete the Phase 3I format, durability, retention and regression requirements before starting Phase 3J. Earlier Windows host stalls remain unexplained. Docker runtime, live-service and all other acceptance gates remain open.
+
+## Phase 3I private notes checkpoint
+
+The authenticated Notes workspace supports source-aware generation, editing learner-written text, deletion and plain-text export. Document deletion withdraws generated note content and citations while retaining independent learner text. Review the [Phase 3I report](PHASE_3I_REPORT.md) and the [available Phase 3 master brief](PHASE_3_MASTER_BRIEF.md) before continuing.
+
+Next implement persisted document-processing states and leased worker claims, followed by restart and deletion-race tests. Continue with safe additional formats and the rest of Phase 3I before Phase 3J. The Windows host-side cause of the earlier stalls remains unconfirmed. Docker builds and runtime, staging restore, live providers, formal Phase 2 acceptance, independent educational review, full accessibility review, distributed checkpoint fencing, production privacy approval and real enrollment remain open. Keep one graph worker per database.
