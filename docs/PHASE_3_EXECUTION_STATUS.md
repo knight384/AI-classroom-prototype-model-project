@@ -63,3 +63,7 @@ Latest extraction commit sequence: 738b646 implements atomic scheduling and publ
 ## Phase 3I durable tutor checkpoint
 
 The authenticated tutor uses an atomic owner-scoped command, job and result flow. The browser follows persisted states and reopens pending work. Tests cover concurrent replay, stale lease rejection and source or conversation deletion while the provider is pending. Next implement durable study-note commands on the same worker, including cancellation, source withdrawal, edit revision preservation and authenticated polling. See the [Phase 3I report](PHASE_3I_REPORT.md) for verification and the [continuation brief](PHASE_3_REMAINING_REQUIREMENTS.md) for remaining requirements and gates.
+
+## Phase 3I durable notes checkpoint
+
+The tutor and notes workspaces use persisted generation commands. Tutor commit e496d33 and notes commit cbfb77c recheck ownership and use the leased publication boundary. The traced assessment rerun passed all three original cases. Hosted Foundation passed on the earlier published baseline, and local integrated scenarios passed on the new generation paths. The cause of the earlier Windows timeouts remains open.

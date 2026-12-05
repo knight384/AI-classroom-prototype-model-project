@@ -102,3 +102,11 @@ Ruff, ESLint, TypeScript, build and contract regeneration passed. Targeted migra
 Migration 0012 persists bounded owner-scoped study-note commands. The browser submits a durable command and polls the worker's actual state. Cancellation, source deletion and note deletion release the queued work and suppress late publication. Retrying an already accepted command cannot overwrite learner-authored edits.
 
 The final targeted database run passed all 16 cases on SQLite and real PostgreSQL in 66.52 seconds, with exit code 0. The first run had two fixture failures because the synthetic provider omitted required structured note fields. The corrected tests cover command replay, cancellation and note revisions. The first combined browser invocation recorded chunk 404s due to starting against a build directory being rewritten. Later tests in that run found artifacts left by earlier failures. See the isolated rerun for browser evidence.
+
+### Browser verification and hosted comparison
+
+Hosted Foundation [run 47542387592](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47542387592) passed on published commit 78582bd. It reported 213 backend cases in 56.62 seconds, all 23 Chromium cases in 40.0 seconds, and all four integrated cases in 24.1 seconds. The earlier post-merge run 47288927267 also passed.
+
+The three previously timing-out assessment cases passed in an isolated traced Windows rerun (3 passed in 57.0 seconds, exit code 0). Each was executed with its original deadlines. The trace recorded successful sign-in actions with HTTP response times of 362 to 576 ms. Test durations were 16.9, 16.2 and 15.6 seconds. The fixtures create separate lessons and gate the first case's final result until the processing assertion. The earlier errors occurred across sign-in, whole-test budgets and second-tab navigation. These observations do not identify a single earlier cause or establish a recurrence of the PR #16 race.
+
+After rebuilding and then starting the server separately, the four integrated Chromium scenarios passed with exit code 0 in 1.1 minutes. The observed note and tutor acceptance responses were 202 with queued receipts. The note scenario also verified source withdrawal, preserved learner edits, and plain-text export. [Mobile durable study note](phase-3i-screenshots/study-note-durable-mobile.png)
