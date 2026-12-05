@@ -75,3 +75,9 @@ The private document pipeline now accepts DOCX and PPTX with bounded archive ext
 ## Phase 3I private originals and resource limits
 
 The database-backed private originals adapter, configurable owner quotas and opt-in document expiry are in place. The standalone Windows suite and integrated browser suite now have successful process exits. The prior Windows timing causes remain unconfirmed. The next unfinished task is retention for conversations, generated notes and pending generation commands while preserving minimal replay-prevention receipts. JPEG and PNG remain pending a verified OCR or vision adapter. Continue to Phase 3J after the remaining Phase 3I acceptance boundary.
+
+## Phase 3I verified implementation boundary
+
+The final full backend rerun passed 225 cases across SQLite and PostgreSQL. The opt-in conversation, note and pending-generation expiry follow-up passed 13 affected cases. Standalone Chromium passed 23 cases and integrated Chromium passed four, each with exit code 0. Retain the open OCR and release-acceptance gates.
+
+Phase 3J starts with an authenticated, validated visual-scene contract and deterministic reviewed-topic examples. Teacher and document generation, saved resources, the whiteboard and the durable video pipeline follow that checkpoint. The requirements for Phases 3K through 3M remain in the authoritative continuation brief.

@@ -34,6 +34,7 @@ from classroom.storage.jobs import JobRepository
 from classroom.storage.note_jobs import NoteJobRepository
 from classroom.storage.repository import now
 from classroom.storage.study import StudyRepository
+from classroom.storage.study_retention import StudyRetention
 from classroom.storage.tutor_jobs import TutorJobRepository
 from classroom.tutor import ProviderFactory, TutorEvidenceError, TutorService
 from classroom.workflow.checkpoints import (
@@ -85,6 +86,7 @@ class Worker:
         self.jobs = jobs
         self.app = app
         self.study = StudyRepository(jobs.sessions)
+        self.retention = StudyRetention(jobs.sessions)
         self.tutor_provider = tutor_provider or (
             lambda: open_provider(config.model_copy(update={"llm_max_retries": 0}))
         )
@@ -258,6 +260,14 @@ class Worker:
     async def run(self, stop: asyncio.Event) -> None:
         tasks: set[asyncio.Task[None]] = set()
         retention_check = 0.0
+        retention_enabled = any(
+            (
+                self.config.study_document_retention_days,
+                self.config.study_conversation_retention_days,
+                self.config.study_note_retention_days,
+                self.config.study_pending_generation_retention_hours,
+            )
+        )
 
         async def wait_for_stop() -> None:
             with suppress(TimeoutError):
@@ -272,15 +282,14 @@ class Worker:
                     task.result()
                 async with asyncio.timeout(self.config.worker_heartbeat_seconds):
                     await self.probe()
-                if (
-                    self.config.study_document_retention_days
-                    and not tasks
-                    and perf_counter() >= retention_check
-                ):
+                if retention_enabled and not tasks and perf_counter() >= retention_check:
                     retention_check = perf_counter() + 60
                     cutoff = now() - timedelta(days=self.config.study_document_retention_days)
                     try:
-                        await self.study.expire(cutoff)
+                        if self.config.study_document_retention_days:
+                            await self.study.expire(cutoff)
+                        if self.app is not None:
+                            await self.retention.expire(self.config)
                     except StorageError as exc:
                         log.warning("study.retention outcome=%s", exc.code)
                 if len(tasks) < self.config.worker_concurrency:

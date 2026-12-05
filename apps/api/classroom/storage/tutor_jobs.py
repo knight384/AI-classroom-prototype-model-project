@@ -38,10 +38,13 @@ async def invalidate_commands(
     session: AsyncSession,
     owner: UUID,
     *,
+    identifier: UUID | None = None,
     conversation: UUID | None = None,
     document: UUID | None = None,
 ) -> None:
     query = select(TutorCommand).where(TutorCommand.owner_id == owner)
+    if identifier is not None:
+        query = query.where(TutorCommand.id == identifier)
     if conversation is not None:
         query = query.where(TutorCommand.conversation_id == conversation)
     candidates = await session.scalars(query)

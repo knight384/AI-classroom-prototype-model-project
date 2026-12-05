@@ -124,3 +124,9 @@ Originals use a transaction-aware storage interface backed by SQLite and Postgre
 The API supports configurable per-learner document counts, aggregate original bytes, upload receipts and generation receipts. Document age-based expiry is disabled by default. When enabled it uses the normal withdrawal and fencing path. Conversation and note retention schedules, pending-generation expiry and tombstone retention require additional implementation and policy verification.
 
 The standalone Chromium rerun passed all 23 cases in 2.6 minutes with exit code 0. The four integrated cases passed in 1.1 minutes with exit code 0 on the current private storage and quota paths. Static staging and documentation link checks passed. The earlier backend run that overlapped the storage migration edit is invalid as final regression evidence. It exited 1 with 218 passes and four failures when older imports encountered the updated schema.
+
+## Phase 3I verification boundary
+
+The complete SQLite and real PostgreSQL regression run passed all 225 tests in 355.75 seconds with exit code 0. It included the original-bytes migration, data and job expiry checks at the document boundary, and recovery after a tutor process exited before publication. The follow-up retention run passed all 13 affected tests on both databases in 52.49 seconds with exit code 0. Conversation, note and pending-generation expiry default to disabled. The clean Windows Chromium rerun passed 23 cases and the latest integrated run passed four.
+
+The Phase 3I implementation boundary is stable for existing formats and the local synthetic verification scope. JPEG and PNG recognition remain open without a verified OCR or vision provider. Bounded, redacted receipts remain required for replay prevention. Production retention and backup policies, live providers, Docker runtime, staging restore, distributed fencing, educational and accessibility reviews, privacy and enrollment all remain open.
