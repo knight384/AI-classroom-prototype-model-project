@@ -4,6 +4,7 @@ import asyncio
 import json
 import os
 import secrets
+from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import UUID
 
@@ -38,6 +39,28 @@ class BrowserProvider(WorkflowProvider):
                 if topic == "Electric power"
                 else quiz_payload.__wrapped__()
             )
+        if response_model.__name__ == "GeneratedNote":
+            excerpts = json.loads(request.prompt).get("excerpts", [])
+            return self.response(
+                response_model(
+                    title="Circuit fundamentals",
+                    summary="Voltage measures potential difference. <script>inert fixture</script>",
+                    definitions=("Potential difference",),
+                    formulas=("V = IR",),
+                    examples=("A circuit with two resistors",),
+                    mistakes=("Confusing units",),
+                    revision_questions=("What does voltage measure?",),
+                    citations=(1,) if excerpts else (),
+                )
+            )
+        if response_model.__name__ == "GeneratedAnswer":
+            excerpts = json.loads(request.prompt)["excerpts"]
+            return self.response(
+                response_model(
+                    answer="Voltage is the potential difference between two points.",
+                    citations=(1,) if excerpts else (),
+                )
+            )
         return await super().generate_structured(request, response_model)
 
 
@@ -54,7 +77,14 @@ async def serve(root: Path, port: int, settings: Settings) -> None:
         await engine.bootstrap_synthetic(UUID("96c289d7-76ef-4e17-aa2a-81260ec864eb"))
         stop = asyncio.Event()
         worker = Worker(JobRepository(sessions), engine, settings, probe)
-        service = create_app(settings, verifier=SupabaseVerifier(settings, auth))
+
+        @asynccontextmanager
+        async def tutor_provider():
+            yield BrowserProvider()
+
+        service = create_app(
+            settings, verifier=SupabaseVerifier(settings, auth), tutor_provider=tutor_provider
+        )
         server = uvicorn.Server(
             uvicorn.Config(service, host="127.0.0.1", port=port, access_log=False)
         )

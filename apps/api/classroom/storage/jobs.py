@@ -7,11 +7,16 @@ from classroom.job_contracts import JobError, JobKind, JobState, JobStatus, Leas
 from classroom.storage.fencing import active_lease, lease_conditions
 from classroom.storage.models import Job, Lesson
 from classroom.storage.repository import Repository, as_utc, now, owned_lesson
+from classroom.storage.study import StudyDocument
 
 ACTIVE_STATES = (JobState.QUEUED, JobState.RUNNING)
 
 
 class JobRepository(Repository):
+    @property
+    def sessions(self):
+        return self._sessions
+
     async def status(self, owner: UUID, job_id: UUID) -> JobStatus:
         async with self._read() as session:
             job = await session.scalar(select(Job).where(Job.id == job_id, Job.owner_id == owner))
@@ -27,7 +32,9 @@ class JobRepository(Repository):
                 failure=job.failure,
             )
 
-    async def claim(self, worker: str, lease_seconds: float) -> Lease | None:
+    async def claim(
+        self, worker: str, lease_seconds: float, *, kind: JobKind | None = None
+    ) -> Lease | None:
         async with self._transaction() as session:
             timestamp = now()
             postgres = session.get_bind().dialect.name == "postgresql"
@@ -40,6 +47,8 @@ class JobRepository(Repository):
                 )
                 .limit(64)
             )
+            if kind is not None:
+                exhausted = exhausted.where(Job.kind == kind)
             if postgres:
                 exhausted = exhausted.with_for_update(skip_locked=True)
             published = (
@@ -73,9 +82,23 @@ class JobRepository(Repository):
                 and_(Job.kind == JobKind.RESUME, scored),
                 and_(Job.kind == JobKind.CLEANUP, ~pending),
             )
+            expired_ids = tuple(await session.scalars(exhausted))
+            expired_documents = select(Job.operation_id).where(
+                Job.id.in_(expired_ids),
+                Job.kind == JobKind.DOCUMENT,
+                Job.owner_id == StudyDocument.owner_id,
+            )
+            await session.execute(
+                update(StudyDocument)
+                .where(
+                    StudyDocument.id.in_(expired_documents),
+                    StudyDocument.status != "ready",
+                )
+                .values(status="failed")
+            )
             await session.execute(
                 update(Job)
-                .where(Job.id.in_(exhausted))
+                .where(Job.id.in_(expired_ids))
                 .values(
                     state=case((effects_committed, JobState.SUCCEEDED), else_=JobState.FAILED),
                     failure=case((effects_committed, None), else_="attempts_exhausted"),
@@ -91,6 +114,8 @@ class JobRepository(Repository):
                     and_(Job.state == JobState.RUNNING, Job.lease_until <= timestamp),
                 ),
             )
+            if kind is not None:
+                eligible = and_(eligible, Job.kind == kind)
             candidate = (
                 select(Job.id)
                 .where(eligible)
@@ -181,3 +206,18 @@ class JobRepository(Repository):
             )
             if updated.rowcount != 1:
                 raise JobError("lease_lost")
+            if lease.kind == JobKind.DOCUMENT:
+                operation = (
+                    select(Job.operation_id)
+                    .where(Job.id == lease.job_id, Job.owner_id == lease.owner_id)
+                    .scalar_subquery()
+                )
+                await session.execute(
+                    update(StudyDocument)
+                    .where(
+                        StudyDocument.id == operation,
+                        StudyDocument.owner_id == lease.owner_id,
+                        StudyDocument.status != "ready",
+                    )
+                    .values(status="queued" if state == JobState.QUEUED else "failed")
+                )

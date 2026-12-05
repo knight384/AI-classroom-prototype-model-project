@@ -1,4 +1,6 @@
 import asyncio
+import json
+from contextlib import asynccontextmanager
 from datetime import timedelta
 from uuid import UUID, uuid4
 
@@ -32,6 +34,20 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
         fail_feedback = False
 
         async def generate_structured(self, request, response_model):
+            if response_model.__name__ == "GeneratedNote":
+                inputs = json.loads(request.prompt)
+                assert "explanation" in inputs and "score" not in inputs
+                return self.response(
+                    response_model(
+                        title="Lesson review",
+                        summary=inputs["explanation"][:500],
+                        definitions=(),
+                        formulas=(),
+                        examples=(),
+                        mistakes=(),
+                        revision_questions=(),
+                    )
+                )
             if self.fail_feedback and response_model.__name__ == "ObservationBatch":
                 raise ProviderError(Outcome.TIMEOUT)
             return await super().generate_structured(request, response_model)
@@ -46,6 +62,11 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
         from classroom.auth import SupabaseVerifier
 
         provider = SyntheticProvider(quiz_payload)
+
+        @asynccontextmanager
+        async def note_provider():
+            yield provider
+
         saver = InMemorySaver()
         async with (
             httpx.AsyncClient(
@@ -55,7 +76,9 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
             open_admitted_classroom(business_db[1], saver, provider) as (engine, probe),
         ):
             await engine.bootstrap_synthetic(owner)
-            app = create_app(options, verifier=SupabaseVerifier(options, jwks))
+            app = create_app(
+                options, verifier=SupabaseVerifier(options, jwks), tutor_provider=note_provider
+            )
             async with (
                 app.router.lifespan_context(app),
                 httpx.AsyncClient(
@@ -181,6 +204,14 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert outcome["status"] == "completed"
                 assert len(outcome["score"]["questions"]) == 3
                 assert "correct_choice" in outcome["score"]["questions"][0]
+                generated_note = await send(
+                    "POST",
+                    "/v1/study/notes",
+                    command="finished-lesson-note",
+                    body={"kind": "lesson", "lesson": first_id},
+                )
+                assert generated_note.status_code == 200, generated_note.text
+                assert generated_note.json()["title"] == "Lesson review"
 
                 provider.quiz = power_quiz
                 related = await send(

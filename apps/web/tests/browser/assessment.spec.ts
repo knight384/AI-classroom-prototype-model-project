@@ -50,7 +50,10 @@ test("mobile assessment validates, preserves changes and submits once for detail
   await answer(page, ["A", "B", "C"]);
   await page.getByRole("button", { name: "Question 1, answered" }).click();
   await expect(page.getByRole("radio", { name: "A. Ampere" })).toBeChecked();
-  await page.getByRole("radio", { name: "A. Ampere" }).focus();
+  await expect(page.locator("legend")).toBeFocused();
+  const ampere = page.getByRole("radio", { name: "A. Ampere" });
+  await ampere.focus();
+  await expect(ampere).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("radio", { name: "B. Volt" })).toBeChecked();
   await expect(page.getByRole("progressbar", { name: "Answered 3 of 3" })).toBeVisible();

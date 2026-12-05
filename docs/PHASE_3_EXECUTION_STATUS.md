@@ -2,7 +2,7 @@
 
 Development branch `feature/phase-3-completion` starts at `2360e309bf6a3b4b56b4994591984e7cd8cc79cd`, the verified merge of Phase 3E through PR #14. Its tree matches Phase 3E commit `b55dd74abd47953428fc3ecb6139da9f3609c86d`. Foundation CI succeeded on the Phase 3E PR and merge. Phase 3F was merged through PR #15 at d8ea5cf. The completion branch was fast-forwarded to that merge. This branch can target `main`.
 
-The current authorization covers 3G through 3M. The prior PDF Review Summary discussion contains the combined master brief. The chat connector supplied the full 3G and 3H sections and the start of 3I. Its 20,000-character response cut off the remaining sections. Browser retrieval stopped because Windows Computer Use could not verify the current browser URL. Use the explicit scope and record any requirements that need the rest of the brief.
+The current authorization covers milestones 3I through 3M. The [authoritative continuation brief](PHASE_3_REMAINING_REQUIREMENTS.md) supplies the complete remaining requirements. Follow the sequence and acceptance gates in that file.
 
 | Milestone | State | Evidence or next task |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ The current authorization covers 3G through 3M. The prior PDF Review Summary dis
 | 3F | Merged | [Phase 3F report](PHASE_3F_REPORT.md). Commit subject is feat: add learning history and durable memory controls. |
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
-| 3I | Paused for PR #16 CI | Implement owner-scoped ingestion and private storage, first for bounded plain text and PDF. Verify MIME/signature agreement, safe names, deduplication, cross-owner visibility and deletion before adding source-grounded tutoring and notes. Recover the remainder of the combined brief for exact format, retrieval and acceptance requirements. |
+| 3I | In progress | [Document intelligence and private notes checkpoints](PHASE_3I_REPORT.md). Durable extraction is integrated with the job queue. See the latest checkpoint below for verification and remaining Phase 3I work. |
 | 3J | Pending | Educational videos, structured visuals and interactive whiteboards. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
@@ -24,4 +24,38 @@ Continue on feature/phase-3-completion. The Phase 3G checkpoint is 6b1950ebef5b7
 
 ## PR #16 CI gate
 
-The published Phase 3H commit 4b3d909 failed both Foundation runs in the mobile assessment browser test after 209 backend passes. The correction isolates each test lesson and explicitly gates final results on the processing assertion. See the [Phase 3G CI correction](PHASE_3G_REPORT.md#pr-16-browser-ci-correction). Keep Phase 3I paused until the correction has passed hosted Linux CI on existing PR #16. Docker runtime verification and the other acceptance gates remain open.
+The published Phase 3H commit 4b3d909 failed both Foundation runs in the mobile assessment browser test after 209 backend passes. The correction isolates each test lesson and explicitly gates final results on the processing assertion. See the [Phase 3G CI correction](PHASE_3G_REPORT.md#pr-16-browser-ci-correction). PR #16 merged at 5952fb0, and the branch was fast-forwarded to that main commit. The post-merge Foundation retry passed 209 backend tests, 23 Chromium cases and one full-stack scenario. A separate focus-order correction was committed after the first attempt exposed a keyboard race. Phase 3I local development has resumed. Docker runtime verification and the other acceptance gates remain open.
+## Phase 3I resume checkpoint
+
+Continue on feature/phase-3-completion. Verify the merge at 5952fb0 and the separate assessment focus commit 20a9b4a. The following Phase 3I commit records the private intake slice. The authenticated study library and lexical retrieval checkpoints follow the intake commit. Start the tutor from the [document intelligence guide](DOCUMENT_INTELLIGENCE_GUIDE.md). Add owned conversations and message persistence. Revalidate selected documents and citations before durable publication, then add notes. The Windows backend reruns established that all five affected cases pass under the original deadlines. The earlier host-side stalls remain unexplained. Continue through later milestones after verified Phase 3I completion. Preserve all release and Docker runtime gates.
+## Phase 3I tutor resume checkpoint
+
+The backend slice implements owner-scoped conversations, title changes, deletion and sourced turns. The next work is the authenticated Ask Anything UI, including selection of study documents and links to authorized page previews. Add full-stack browser and screenshot coverage before proceeding to notes. Continue the remaining authorized milestones after Phase 3I. All original acceptance gates remain open, including the Windows host-side cause of the earlier stalls, which remains unconfirmed.
+## Phase 3I Ask Anything checkpoint
+
+The browser workspace connects the private tutor, conversation history and authorized page citations. Next build private editable study notes, including structured generation, source revalidation, deletion and safe plain-text export. Then complete the Phase 3I format, durability, retention and regression requirements before starting Phase 3J. Earlier Windows host stalls remain unexplained. Docker runtime, live-service and all other acceptance gates remain open.
+
+## Phase 3I private notes checkpoint
+
+The authenticated Notes workspace supports source-aware generation, editing learner-written text, deletion and plain-text export. Document deletion withdraws generated note content and citations while retaining independent learner text. Review the [Phase 3I report](PHASE_3I_REPORT.md) and the [available Phase 3 master brief](PHASE_3_MASTER_BRIEF.md) before continuing.
+
+Next implement persisted document-processing states and leased worker claims, followed by restart and deletion-race tests. Continue with safe additional formats and the rest of Phase 3I before Phase 3J. The Windows host-side cause of the earlier stalls remains unconfirmed. Docker builds and runtime, staging restore, live providers, formal Phase 2 acceptance, independent educational review, full accessibility review, distributed checkpoint fencing, production privacy approval and real enrollment remain open. Keep one graph worker per database.
+
+## Phase 3I lifecycle schema checkpoint
+
+The [authoritative continuation brief](PHASE_3_REMAINING_REQUIREMENTS.md) is now available. Migration 0009 adds constrained persisted document statuses with ready as the default for existing records. Page previews and passage retrieval filter for ready documents. The upload handler still creates ready records after synchronous extraction.
+
+Next extend the existing owner-bound job queue with a document job kind and an atomic acceptance transaction. Bind processing to the accepted document ID and job generation, and complete extraction and document publication under the leased worker protocol before adding processing-state polling. Test lease expiry, restart and concurrent deletion using separate database sessions. Preserve all previously recorded gates, including Windows teardown and sign-in investigation.
+
+
+## Historical connector truncation
+
+The current authorization covers the remaining milestones 3I through 3M. The self-contained Phase 3I–3M brief was located in the prior discussion. The connector supplied all of Phase 3I and most of 3J. Obtain the later sections before claiming their detailed requirements. The prior PDF Review Summary discussion contains the combined master brief. The chat connector supplied the full 3G and 3H sections and the start of 3I. Its 20,000-character response cut off the remaining sections. Browser retrieval stopped because Windows Computer Use could not verify the current browser URL. Use the explicit scope and record any requirements that need the rest of the brief.
+
+## Phase 3I durable extraction checkpoint
+
+The existing database queue now accepts owner-bound document jobs. Migration 0010 extends the job constraint and adds bounded upload receipts. Upload acceptance, worker publication and deletion each use an atomic transaction. The study library polls persisted states. See [Phase 3I verification](PHASE_3I_REPORT.md).
+
+Resume at the durable extraction commit 738b646 and its verification follow-up. Next add persisted generation commands to the existing job queue. Start with tutor turns keyed by learner, conversation and idempotency key. Atomically persist the command and job, revalidate the conversation and selected ready documents before provider use and fenced publication, and invalidate pending commands on conversation or source deletion. Verify lease expiry and post-deletion rejection with independent sessions. Apply the same boundary to note generation, then continue with private storage, safe additional formats, retention and complete Phase 3I regression. Keep Docker image builds and runtime, staging restore, live services, formal Phase 2 acceptance, educational review, accessibility review, distributed checkpoint fencing, privacy approval and real enrollment open. The earlier Windows host stalls, sign-in timeout and Playwright teardown behavior remain unresolved.
+
+Latest extraction commit sequence: 738b646 implements atomic scheduling and publication, dff6e94 corrects lifecycle presentation and schema metadata, 24866eb verifies process-exit recovery, and 22bb4f1 adds credential-free document-only worker mode. The complete backend rerun passed 213 cases. The integrated Chromium suite exited successfully with four passes. The standalone Windows Chromium run and focused assessment rerun did not pass. See the report for exact results. Durable tutor-turn commands remain the next unfinished implementation task.
