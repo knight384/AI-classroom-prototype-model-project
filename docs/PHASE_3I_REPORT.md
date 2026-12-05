@@ -86,3 +86,7 @@ The 23-case standalone Chromium suite returned exit code 1 with 20 passed and 3 
 A credential-free document-only worker smoke test exited 0. It migrated a fresh SQLite database, accepted an owned plain-text upload, started the real CLI in an isolated directory with no provider credentials, and read the published text from page 1. The filtered recovery test also exited 0 with one SQLite pass, one PostgreSQL case skipped and 17 deselected in 77.95 seconds. It verified that a queued classroom job stayed queued while the document worker published.
 
 The focused rerun of the three assessment cases exited 1 with all three hitting the unchanged 30-second test budget. In the mobile case, browser teardown disposed an intercepted response while it was reading the body, after the test budget expired. This run does not establish why the local workflow exceeded its budget. Keep the standalone browser gate open and use the isolated full-stack pass as separate evidence.
+
+### Complete backend rerun
+
+The complete pytest suite finished with 213 passed on SQLite and real local PostgreSQL in 1105.08 seconds (18 minutes 25 seconds), exit code 0. The command was `uv run --locked pytest -q --tb=short` with the disposable PostgreSQL database configured. This run began before the optional document-only CLI changes. Those changes have separate SQLite recovery and standalone CLI smoke evidence. The standalone Windows Chromium gate remains open. A check for local Linux via WSL returned Wsl/E_ACCESSDENIED, so no Linux results were obtained in this session.
