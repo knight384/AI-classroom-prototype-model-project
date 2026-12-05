@@ -109,7 +109,7 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
       const name = request.headers.get("x-document-name") ?? "";
       const media = studyMedia(name);
       if (!media || request.headers.get("content-type") !== media) {
-        return resultError(415, "unsupported_media", "Choose a .txt or .pdf with a supported filename.");
+        return resultError(415, "unsupported_media", "Choose a .txt, .pdf, .docx or .pptx with a supported filename.");
       }
       try {
         body = await bounded(request.body, studyUploadLimit, deadline);

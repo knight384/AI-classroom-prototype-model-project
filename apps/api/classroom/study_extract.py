@@ -1,4 +1,4 @@
-"""Bounded text-only PDF extraction child. Reads private bytes from stdin."""
+"""Bounded text-only document extraction child. Reads private bytes from stdin."""
 
 import json
 import logging
@@ -6,6 +6,8 @@ import sys
 from io import BytesIO
 
 from pypdf import PdfReader, overwrite_configuration
+
+from classroom.study_office import DOCX, PPTX, office_pages
 
 MAX_BYTES = 2 * 1024 * 1024
 MAX_CHARS = 60_000
@@ -52,9 +54,16 @@ def main() -> None:
         resource.setrlimit(resource.RLIMIT_AS, (memory, memory))
     try:
         data = sys.stdin.buffer.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES or not data.startswith(b"%PDF-"):
-            raise ValueError("Invalid PDF")
-        sys.stdout.buffer.write(json.dumps(pdf_pages(data), ensure_ascii=False).encode("utf-8"))
+        if len(data) > MAX_BYTES:
+            raise ValueError("Invalid document size")
+        media = sys.argv[1] if len(sys.argv) == 2 else "application/pdf"
+        if media in (DOCX, PPTX) and data.startswith(b"PK\x03\x04"):
+            pages = office_pages(data, media, MAX_PAGES, MAX_CHARS)
+        elif media == "application/pdf" and data.startswith(b"%PDF-"):
+            pages = pdf_pages(data)
+        else:
+            raise ValueError("Invalid signature")
+        sys.stdout.buffer.write(json.dumps(pages, ensure_ascii=False).encode("utf-8"))
     except Exception:
         raise SystemExit(2) from None
 

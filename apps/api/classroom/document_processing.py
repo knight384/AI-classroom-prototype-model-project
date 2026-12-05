@@ -9,6 +9,7 @@ from contextlib import suppress
 
 from classroom.job_contracts import JobError
 from classroom.study_extract import MAX_BYTES, MAX_CHARS
+from classroom.study_office import DOCX, PPTX
 
 
 async def extract_document(media: str, data: bytes) -> list[str]:
@@ -26,9 +27,9 @@ async def extract_document(media: str, data: bytes) -> list[str]:
         ):
             raise JobError("unsupported_document")
         return [text]
-    if media != "application/pdf":
+    if media not in ("application/pdf", DOCX, PPTX):
         raise JobError("unsupported_document")
-    task = asyncio.create_task(asyncio.to_thread(extract_pdf_subprocess, data))
+    task = asyncio.create_task(asyncio.to_thread(extract_binary_subprocess, media, data))
     try:
         return await asyncio.shield(task)
     except asyncio.CancelledError:
@@ -37,10 +38,10 @@ async def extract_document(media: str, data: bytes) -> list[str]:
         raise
 
 
-def extract_pdf_subprocess(data: bytes) -> list[str]:
+def extract_binary_subprocess(media: str, data: bytes) -> list[str]:
     try:
         result = subprocess.run(
-            [sys.executable, "-m", "classroom.study_extract"],
+            [sys.executable, "-m", "classroom.study_extract", media],
             input=data,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,

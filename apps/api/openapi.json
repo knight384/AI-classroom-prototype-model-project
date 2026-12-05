@@ -1079,7 +1079,9 @@
           "media_type": {
             "enum": [
               "text/plain",
-              "application/pdf"
+              "application/pdf",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "application/vnd.openxmlformats-officedocument.presentationml.presentation"
             ],
             "title": "Media Type",
             "type": "string"
@@ -3194,7 +3196,7 @@
             "schema": {
               "maxLength": 120,
               "minLength": 5,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()-]*\\.(txt|pdf)$",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()-]*\\.(txt|pdf|docx|pptx)$",
               "title": "X-Document-Name",
               "type": "string"
             }
@@ -3213,6 +3215,18 @@
         "requestBody": {
           "content": {
             "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
               "schema": {
                 "format": "binary",
                 "type": "string"

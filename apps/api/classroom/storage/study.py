@@ -39,7 +39,7 @@ class StudyDocument(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True)
     owner_id: Mapped[UUID] = mapped_column(ForeignKey("learners.id"))
     name: Mapped[str] = mapped_column(String(120))
-    media_type: Mapped[str] = mapped_column(String(24))
+    media_type: Mapped[str] = mapped_column(String(96))
     digest: Mapped[str] = mapped_column(String(64))
     size_bytes: Mapped[int]
     status: Mapped[Literal["queued", "processing", "ready", "failed"]] = mapped_column(

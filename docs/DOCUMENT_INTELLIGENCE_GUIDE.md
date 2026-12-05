@@ -61,3 +61,9 @@ Conversation or source deletion invalidates pending jobs and clears their payloa
 ## Durable study-note generation
 
 The Notes workspace now submits owner-scoped commands to the existing leased worker. The receipt identifies the new note, and the note becomes readable only when the validated output and successful job state commit together. Replaying the command returns the same receipt. Reopening the workspace exposes pending work for checking or cancellation. Cancelling a pending job or deleting its source fences the worker and clears its stored request. Deleting a completed note also invalidates its receipt. Existing generated sections, learner edits, revision checks and export semantics remain in place.
+
+## Office document support
+
+Study Materials accepts text-based DOCX and PPTX along with plain text and PDF. Office packages use the existing private upload and worker pipeline. Word body text is one logical preview page. That reference does not represent print pagination. PowerPoint pages follow the internal presentation slide order.
+
+The isolated extractor reads only the required XML members. It rejects encrypted entries, traversal paths, macros, XML DTDs and entities, external slide targets, oversized ZIP members, high compression ratios, and packages with more than 32 presentation slides. It does not unpack to disk, follow external relationships, run active content, or extract images. JPEG and PNG remain pending because there is no verified OCR or vision adapter in this workspace.

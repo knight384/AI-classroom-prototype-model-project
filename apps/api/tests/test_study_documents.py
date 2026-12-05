@@ -13,6 +13,7 @@ from test_auth import ORIGIN
 from test_auth import signer as signer
 from test_persistence import business_db as business_db
 from test_persistence import run_case
+from test_study_office import manifest, ns, package
 from workflow_support import WorkflowProvider
 
 from classroom.auth import SupabaseVerifier
@@ -27,6 +28,7 @@ from classroom.storage.models import Job
 from classroom.storage.repository import now
 from classroom.storage.study import StudyRepository
 from classroom.study_extract import MAX_BYTES
+from classroom.study_office import DOCX, WORD_NS
 from classroom.study_retrieval import retrieve
 
 
@@ -186,6 +188,26 @@ def test_private_study_intake(business_db, signer):
                 finally:
                     active_lease.reset(marker)
                 assert (await upload(b"discarded material", key=cancelled_key)).status_code == 404
+                word = package(
+                    {
+                        "[Content_Types].xml": manifest("word/document.xml", DOCX),
+                        "word/document.xml": (
+                            f'<document xmlns="{ns(WORD_NS)}"><body>'
+                            "<p><r><t>Private Word study text</t></r></p></body></document>"
+                        ),
+                    }
+                )
+                assert (await upload(b"not a package", "study.docx", DOCX)).status_code == 422
+                office = await upload(word, "study.docx", DOCX)
+                assert office.status_code == 202
+                assert office.json()["media_type"] == DOCX
+                await process()
+                office_path = route + "/" + office.json()["id"]
+                assert (await client.get(office_path + "/pages/1", headers=headers)).json() == {
+                    "number": 1,
+                    "text": "Private Word study text",
+                }
+                assert (await client.delete(office_path, headers=headers)).status_code == 204
                 one, two = await asyncio.gather(
                     upload(b"current " * 3000), upload(b"current " * 3000)
                 )

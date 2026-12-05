@@ -67,3 +67,7 @@ The authenticated tutor uses an atomic owner-scoped command, job and result flow
 ## Phase 3I durable notes checkpoint
 
 The tutor and notes workspaces use persisted generation commands. Tutor commit e496d33 and notes commit cbfb77c recheck ownership and use the leased publication boundary. The traced assessment rerun passed all three original cases. Hosted Foundation passed on the earlier published baseline, and local integrated scenarios passed on the new generation paths. The cause of the earlier Windows timeouts remains open.
+
+## Phase 3I Office extraction checkpoint
+
+The private document pipeline now accepts DOCX and PPTX with bounded archive extraction and stable text or slide references. JPEG and PNG remain unsupported pending a verified OCR or vision adapter. Continue next with a private storage adapter boundary, configurable per-learner quotas and retention, and cleanup that preserves deletion fencing and auditability. The Phase 3I report tracks full-suite results and open acceptance gates. Phases 3J through 3M remain pending.

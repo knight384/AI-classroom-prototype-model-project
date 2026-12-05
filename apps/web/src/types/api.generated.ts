@@ -875,7 +875,7 @@ export interface components {
              * Media Type
              * @enum {string}
              */
-            media_type: "text/plain" | "application/pdf";
+            media_type: "text/plain" | "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "application/vnd.openxmlformats-officedocument.presentationml.presentation";
             /** Name */
             name: string;
             /** Page Count */
@@ -2354,6 +2354,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/pdf": string;
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation": string;
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
                 "text/plain": string;
             };
         };
