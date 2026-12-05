@@ -295,6 +295,83 @@ def test_competing_processes_and_restart_after_claim(business_db, quiz_payload):
     run_case(business_db, run)
 
 
+_EXTRACT_AND_EXIT = """
+import os
+from classroom.db_runtime import run_database_task
+from classroom.document_processing import extract_document
+from classroom.storage.database import open_business_database
+from classroom.storage.fencing import active_lease
+from classroom.storage.jobs import JobRepository
+from classroom.storage.study import StudyRepository
+
+async def main():
+    async with open_business_database(os.environ["DATABASE_URL"]) as sessions:
+        lease = await JobRepository(sessions).claim("interrupted-document-worker", 90)
+        assert lease is not None
+        active_lease.set(lease)
+        _, media, original = await StudyRepository(sessions).begin_processing(lease)
+        assert len(await extract_document(media, original)) == 2
+        os._exit(73)
+
+run_database_task(main(), postgres=os.environ["DATABASE_URL"].startswith("postgresql"))
+"""
+
+
+def test_document_worker_process_exit_after_extraction(business_db, quiz_payload):
+    from hashlib import sha256
+
+    from test_study_documents import synthetic_pdf
+
+    from classroom.storage.study import StudyRepository
+
+    async def run():
+        owner = uuid4()
+        data = synthetic_pdf()
+        async with (
+            open_business_database(business_db[1]) as sessions,
+            open_admitted_classroom(
+                business_db[1], InMemorySaver(), WorkflowProvider(quiz_payload)
+            ) as (app, probe),
+        ):
+            await app.bootstrap_synthetic(owner)
+            repo = StudyRepository(sessions)
+            accepted = await repo.accept(
+                owner,
+                "circuits.pdf",
+                "application/pdf",
+                sha256(data).hexdigest(),
+                data,
+                uuid4(),
+                3,
+            )
+            assert accepted.status == "queued"
+            ended = await asyncio.to_thread(
+                subprocess.run,
+                [sys.executable, "-c", _EXTRACT_AND_EXIT],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            assert ended.returncode == 73, ended.stderr
+            assert (await repo.list_documents(owner))[0].status == "processing"
+            async with sessions.begin() as transaction:
+                await transaction.execute(
+                    update(Job).where(Job.operation_id == accepted.id).values(lease_until=now())
+                )
+            jobs = JobRepository(sessions)
+            worker = Worker(jobs, app, Settings(), probe)
+            lease = await jobs.claim(worker.identity, 60)
+            assert lease is not None and lease.generation == 2
+            await worker.execute(lease)
+            assert (await jobs.status(owner, lease.job_id)).state == JobState.SUCCEEDED
+            assert (await repo.page(owner, accepted.id, 2)).text == (
+                "Voltage measures potential difference."
+            )
+            assert await jobs.claim(worker.identity, 60) is None
+
+    run_case(business_db, run)
+
+
 @pytest.mark.postgres
 @pytest.mark.parametrize("business_db", ["postgres"], indirect=True)
 def test_admission_detects_postgres_connection_loss(business_db):
