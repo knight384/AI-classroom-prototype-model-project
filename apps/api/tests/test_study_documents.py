@@ -5,8 +5,10 @@ from io import BytesIO
 from uuid import UUID, uuid4
 
 import httpx
+import pytest
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+from sqlalchemy import update
 from test_auth import ORIGIN
 from test_auth import signer as signer
 from test_persistence import business_db as business_db
@@ -15,8 +17,14 @@ from workflow_support import WorkflowProvider
 
 from classroom.auth import SupabaseVerifier
 from classroom.config import Settings
+from classroom.document_processing import extract_document
 from classroom.http.main import create_app
+from classroom.job_contracts import JobError, JobState
 from classroom.providers.contracts import Outcome, ProviderError
+from classroom.storage.fencing import active_lease
+from classroom.storage.jobs import JobRepository
+from classroom.storage.models import Job
+from classroom.storage.repository import now
 from classroom.storage.study import StudyRepository
 from classroom.study_extract import MAX_BYTES
 from classroom.study_retrieval import retrieve
@@ -115,25 +123,74 @@ def test_private_study_intake(business_db, signer):
                 headers = {"Authorization": "Bearer " + sign(sub=str(owner))}
                 foreign = {"Authorization": "Bearer " + sign(sub=str(other))}
 
-                async def upload(data, name="circuits.txt", media="text/plain", auth=headers):
+                async def upload(
+                    data, name="circuits.txt", media="text/plain", auth=headers, key=None
+                ):
                     return await client.post(
                         route,
                         content=data,
-                        headers={**auth, "Content-Type": media, "X-Document-Name": name},
+                        headers={
+                            **auth,
+                            "Content-Type": media,
+                            "X-Document-Name": name,
+                            "Idempotency-Key": str(key or uuid4()),
+                        },
                     )
 
                 assert (await upload(b"current", auth={})).status_code == 401
                 assert (await upload(b"current", name="../circuits.txt")).status_code == 422
                 assert (await upload(b"current", name="circuits.pdf")).status_code == 415
                 assert (await upload(b"a" * (MAX_BYTES + 1))).status_code == 413
-                assert (await upload(b"current\x00")).status_code == 422
+                repo = StudyRepository(app.state.classroom_sessions)
+                jobs = JobRepository(app.state.classroom_sessions)
+
+                async def process():
+                    lease = await jobs.claim("document-test", 90)
+                    assert lease is not None
+                    marker = active_lease.set(lease)
+                    try:
+                        document, media, data = await repo.begin_processing(lease)
+                        try:
+                            pages = await extract_document(media, data)
+                        except JobError as exc:
+                            assert exc.code == "unsupported_document"
+                            await jobs.finish(lease, JobState.FAILED, exc.code)
+                        else:
+                            await repo.publish(lease, document, pages)
+                    finally:
+                        active_lease.reset(marker)
+
+                invalid = await upload(b"%PDF-1.7 broken", "broken.pdf", "application/pdf")
+                assert invalid.status_code == 202
+                await process()
+                assert (await client.get(route, headers=headers)).json()[0]["status"] == "failed"
                 assert (
-                    await upload(b"%PDF-1.7 broken", "broken.pdf", "application/pdf")
-                ).status_code == 422
+                    await client.delete(route + "/" + invalid.json()["id"], headers=headers)
+                ).status_code == 204
+                cancelled_key = uuid4()
+                cancelled = await upload(b"discarded material", key=cancelled_key)
+                cancelled_path = route + "/" + cancelled.json()["id"]
+                lease = await jobs.claim("deleting-worker", 90)
+                assert lease is not None
+                marker = active_lease.set(lease)
+                try:
+                    cancelled_id, media, original = await repo.begin_processing(lease)
+                    extracted = await extract_document(media, original)
+                finally:
+                    active_lease.reset(marker)
+                assert (await client.delete(cancelled_path, headers=headers)).status_code == 204
+                marker = active_lease.set(lease)
+                try:
+                    with pytest.raises(JobError, match="lease_lost"):
+                        await repo.publish(lease, cancelled_id, extracted)
+                finally:
+                    active_lease.reset(marker)
+                assert (await upload(b"discarded material", key=cancelled_key)).status_code == 404
                 one, two = await asyncio.gather(
                     upload(b"current " * 3000), upload(b"current " * 3000)
                 )
-                assert one.status_code == two.status_code == 200
+                assert one.status_code == two.status_code == 202
+                await process()
                 doc = one.json()
                 assert doc == two.json()
                 assert set(doc) == {
@@ -146,10 +203,28 @@ def test_private_study_intake(business_db, signer):
                     "status",
                 }
                 assert one.headers["cache-control"] == "private, no-store"
-                pdf = await upload(synthetic_pdf(), "circuits.pdf", "application/pdf")
-                assert pdf.status_code == 200, pdf.text
+                pdf_key = uuid4()
+                pdf_data = synthetic_pdf()
+                pdf = await upload(pdf_data, "circuits.pdf", "application/pdf", key=pdf_key)
+                assert pdf.status_code == 202, pdf.text
                 pdf_path = route + "/" + pdf.json()["id"]
-                assert pdf.json()["page_count"] == 2
+                assert pdf.json()["status"] == "queued"
+                assert (await client.get(pdf_path + "/pages/2", headers=headers)).status_code == 404
+                first = await jobs.claim("interrupted-worker", 90)
+                assert first is not None
+                marker = active_lease.set(first)
+                try:
+                    pending_id, media, original = await repo.begin_processing(first)
+                    previous_pages = await extract_document(media, original)
+                    async with app.state.classroom_sessions.begin() as session:
+                        await session.execute(
+                            update(Job).where(Job.id == first.job_id).values(lease_until=now())
+                        )
+                    await process()
+                    with pytest.raises(JobError, match="lease_lost"):
+                        await repo.publish(first, pending_id, previous_pages)
+                finally:
+                    active_lease.reset(marker)
                 preview = pdf_path + "/pages/2"
                 assert (await client.get(preview, headers=headers)).json() == {
                     "number": 2,
@@ -270,5 +345,8 @@ def test_private_study_intake(business_db, signer):
                 assert (await client.get(conversation, headers=headers)).status_code == 404
                 assert await retrieve(repo, owner, source_ids, "potential difference") == ()
                 assert (await client.get(preview, headers=headers)).status_code == 404
+                assert (
+                    await upload(pdf_data, "circuits.pdf", "application/pdf", key=pdf_key)
+                ).status_code == 404
 
     run_case(business_db, run)

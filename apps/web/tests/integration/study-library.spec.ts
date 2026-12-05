@@ -25,8 +25,23 @@ test("private study materials travel through the real gateway and database", asy
 
   const upload = page.getByRole("button", { name: "Upload document" });
   await page.getByLabel("Study document", { exact: true }).setInputFiles(file);
-  await upload.click();
-  await expect(page.getByText("Document ready to preview.")).toBeVisible();
+  let releasePolling!: () => void;
+  const pollingGate = new Promise<void>((resolve) => { releasePolling = resolve; });
+  await page.route("**" + gateway, async (route) => {
+    if (route.request().method() === "GET") await pollingGate;
+    await route.continue();
+  });
+  try {
+    await upload.click();
+    await expect(page.getByText("Document accepted.")).toBeVisible();
+    await expect(page.getByText(/KiB · Queued/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Preview Circuits.txt" })).toHaveCount(0);
+    if (process.env.STUDY_SCREENSHOTS) {
+      await page.screenshot({ path: process.env.STUDY_SCREENSHOTS + "/study-upload-queued.png", fullPage: true });
+    }
+  } finally {
+    releasePolling();
+  }
   await expect(page.getByText("<script>unsafe fixture</script>", { exact: false })).toBeVisible();
   await expect(page.locator("script").filter({ hasText: /^unsafe fixture$/ })).toHaveCount(0);
   await page.getByLabel("Study document", { exact: true }).setInputFiles(file);

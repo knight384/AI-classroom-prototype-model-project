@@ -101,6 +101,7 @@ def create_app(
             app.state.jobs = JobRepository(sessions)
             app.state.classroom_sessions = sessions
             app.state.study_uploads = asyncio.Semaphore(2)
+            app.state.study_max_attempts = config.worker_max_attempts
             app.state.tutor_slots = asyncio.Semaphore(2)
             app.state.tutor_provider = tutor_provider or (lambda: open_provider(config))
             key = config.classroom_signing_key

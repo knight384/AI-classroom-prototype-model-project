@@ -23,9 +23,9 @@ export async function studyRequest<T>(url: string, init?: RequestInit): Promise<
 
 export const studyApi = {
   list: (signal: AbortSignal) => studyRequest<StudyDocument[]>(path, { signal }),
-  upload: (file: File, type: string, signal: AbortSignal) => studyRequest<StudyDocument>(path, {
+  upload: (file: File, type: string, command: string, signal: AbortSignal) => studyRequest<StudyDocument>(path, {
     method: "POST", body: file, signal,
-    headers: { "Content-Type": type, "X-Document-Name": file.name },
+    headers: { "Content-Type": type, "X-Document-Name": file.name, "Idempotency-Key": command },
   }),
   page: (id: string, number: number, signal: AbortSignal) =>
     studyRequest<StudyPage>(path + "/" + encodeURIComponent(id) + "/pages/" + number, { signal }),

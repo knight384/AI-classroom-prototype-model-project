@@ -1,10 +1,5 @@
 import asyncio
 import hashlib
-import json
-import os
-import subprocess
-import sys
-from contextlib import suppress
 from typing import Annotated
 from uuid import UUID
 
@@ -14,7 +9,7 @@ from classroom.http.account import AccountError
 from classroom.http.classroom import Owner
 from classroom.storage.study import StudyRepository
 from classroom.study_contracts import StudyDocumentView, StudyPage
-from classroom.study_extract import MAX_BYTES, MAX_CHARS
+from classroom.study_extract import MAX_BYTES
 
 router = APIRouter(prefix="/v1/study/documents")
 Name = Annotated[
@@ -38,27 +33,9 @@ def invalid_document() -> AccountError:
     )
 
 
-def extract_pdf(data: bytes) -> list[str]:
-    environment = {key: os.environ[key] for key in ("SYSTEMROOT",) if key in os.environ}
-    try:
-        result = subprocess.run(
-            [sys.executable, "-m", "classroom.study_extract"],
-            input=data,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            timeout=15,
-            check=True,
-            env=environment,
-        )
-    except subprocess.TimeoutExpired:
-        raise AccountError(422, "document_timeout", "Document extraction timed out.") from None
-    except subprocess.CalledProcessError:
-        raise invalid_document() from None
-    return json.loads(result.stdout)
-
-
 @router.post(
     "",
+    status_code=202,
     openapi_extra={
         "requestBody": {
             "required": True,
@@ -69,7 +46,12 @@ def extract_pdf(data: bytes) -> list[str]:
         }
     },
 )
-async def upload(request: Request, owner: Owner, name: Name) -> StudyDocumentView:
+async def upload(
+    request: Request,
+    owner: Owner,
+    name: Name,
+    command: Annotated[UUID, Header(alias="Idempotency-Key")],
+) -> StudyDocumentView:
     media = request.headers.get("content-type", "").partition(";")[0].lower().strip()
     allowed = {"text/plain": ".txt", "application/pdf": ".pdf"}
     if media not in allowed or not name.endswith(allowed[media]):
@@ -91,37 +73,18 @@ async def upload(request: Request, owner: Owner, name: Name) -> StudyDocumentVie
                     data.extend(chunk)
         except TimeoutError:
             raise AccountError(408, "upload_timeout", "The upload timed out.") from None
-        if bool(data.startswith(b"%PDF-")) != (media == "application/pdf"):
+        if not data or bool(data.startswith(b"%PDF-")) != (media == "application/pdf"):
             raise invalid_document()
         digest = hashlib.sha256(data).hexdigest()
-        repo = repository(request)
-        previous = await repo.find(owner.learner_id, digest)
-        if previous is not None:
-            return previous
-        if media == "application/pdf":
-            task = asyncio.create_task(asyncio.to_thread(extract_pdf, bytes(data)))
-            try:
-                pages = await asyncio.shield(task)
-            except asyncio.CancelledError:
-                with suppress(AccountError):
-                    await task
-                raise
-        else:
-            try:
-                plain = data.decode("utf-8-sig").strip()
-            except UnicodeDecodeError:
-                raise invalid_document() from None
-            if (
-                not plain
-                or len(plain) > MAX_CHARS
-                or any(not char.isprintable() and char not in "\n\r\t" for char in plain)
-            ):
-                raise invalid_document()
-            pages = [plain]
-        document = await repo.save(owner.learner_id, name, media, digest, bytes(data), pages)
-        if document is None:
-            raise AccountError(409, "study_quota", "Remove a document before adding another.")
-        return document
+        return await repository(request).accept(
+            owner.learner_id,
+            name,
+            media,
+            digest,
+            bytes(data),
+            command,
+            request.app.state.study_max_attempts,
+        )
 
 
 @router.get("")

@@ -45,5 +45,5 @@ def require_job_access(job: Job, learner: Learner) -> None:
     if job.kind != JobKind.CLEANUP:
         if learner.account_status != "active":
             raise JobError("inactive_account")
-        if job.memory_epoch != learner.memory_epoch:
+        if job.kind != JobKind.DOCUMENT and job.memory_epoch != learner.memory_epoch:
             raise JobError("stale_epoch")

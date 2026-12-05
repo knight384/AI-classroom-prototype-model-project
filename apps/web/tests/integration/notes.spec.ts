@@ -15,11 +15,15 @@ test("private notes generate from a source, preserve edits and withdraw deleted 
     data: { kind: "topic", topic: "ohms-law" },
   })).status()).toBe(403);
   const uploaded = await page.request.post("/api/classroom/study/documents", {
-    headers: { Origin: origin, "Content-Type": "text/plain", "X-Document-Name": "Ohms.txt" },
+    headers: { "Idempotency-Key": crypto.randomUUID(), Origin: origin, "Content-Type": "text/plain", "X-Document-Name": "Ohms.txt" },
     data: Buffer.from("Voltage equals current multiplied by resistance."),
   });
   expect(uploaded.ok()).toBe(true);
   const document = await uploaded.json();
+  await expect.poll(async () => {
+    const response = await page.request.get("/api/classroom/study/documents/" + document.id + "/pages/1");
+    return response.status();
+  }).toBe(200);
   await page.goto("/notes");
   await expect(page.getByText("No notes yet.")).toBeVisible();
   await page.getByLabel("Source type").selectOption("documents");

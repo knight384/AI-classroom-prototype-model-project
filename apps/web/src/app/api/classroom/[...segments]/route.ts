@@ -115,6 +115,11 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
       }
       headers.set("Content-Type", media);
       headers.set("X-Document-Name", name);
+      const key = request.headers.get("idempotency-key");
+      if (!key || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(key)) {
+        return resultError(422, "invalid_request", "An upload idempotency key is required.");
+      }
+      headers.set("Idempotency-Key", key);
     } else if (method !== "GET" && !resourceDelete) {
       const key = request.headers.get("idempotency-key");
       if (!key || !/^[A-Za-z0-9_.:-]{1,128}$/.test(key)) {

@@ -10,6 +10,7 @@ class JobKind(StrEnum):
     PREPARE = "prepare"
     RESUME = "resume"
     CLEANUP = "cleanup"
+    DOCUMENT = "document"
 
 
 class JobState(StrEnum):

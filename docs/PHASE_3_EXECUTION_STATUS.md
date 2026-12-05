@@ -2,7 +2,7 @@
 
 Development branch `feature/phase-3-completion` starts at `2360e309bf6a3b4b56b4994591984e7cd8cc79cd`, the verified merge of Phase 3E through PR #14. Its tree matches Phase 3E commit `b55dd74abd47953428fc3ecb6139da9f3609c86d`. Foundation CI succeeded on the Phase 3E PR and merge. Phase 3F was merged through PR #15 at d8ea5cf. The completion branch was fast-forwarded to that merge. This branch can target `main`.
 
-The current authorization covers the remaining milestones 3I through 3M. The self-contained Phase 3I–3M brief was located in the prior discussion. The connector supplied all of Phase 3I and most of 3J. Obtain the later sections before claiming their detailed requirements. The prior PDF Review Summary discussion contains the combined master brief. The chat connector supplied the full 3G and 3H sections and the start of 3I. Its 20,000-character response cut off the remaining sections. Browser retrieval stopped because Windows Computer Use could not verify the current browser URL. Use the explicit scope and record any requirements that need the rest of the brief.
+The current authorization covers milestones 3I through 3M. The [authoritative continuation brief](PHASE_3_REMAINING_REQUIREMENTS.md) supplies the complete remaining requirements. Follow the sequence and acceptance gates in that file.
 
 | Milestone | State | Evidence or next task |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ The current authorization covers the remaining milestones 3I through 3M. The sel
 | 3F | Merged | [Phase 3F report](PHASE_3F_REPORT.md). Commit subject is feat: add learning history and durable memory controls. |
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
-| 3I | In progress | [Document intelligence and private notes checkpoints](PHASE_3I_REPORT.md). Next implement durable document processing with restart recovery and stale-job invalidation. |
+| 3I | In progress | [Document intelligence and private notes checkpoints](PHASE_3I_REPORT.md). Durable extraction is integrated with the job queue. See the latest checkpoint below for verification and remaining Phase 3I work. |
 | 3J | Pending | Educational videos, structured visuals and interactive whiteboards. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
@@ -46,3 +46,14 @@ Next implement persisted document-processing states and leased worker claims, fo
 The [authoritative continuation brief](PHASE_3_REMAINING_REQUIREMENTS.md) is now available. Migration 0009 adds constrained persisted document statuses with ready as the default for existing records. Page previews and passage retrieval filter for ready documents. The upload handler still creates ready records after synchronous extraction.
 
 Next extend the existing owner-bound job queue with a document job kind and an atomic acceptance transaction. Bind processing to the accepted document ID and job generation, and complete extraction and document publication under the leased worker protocol before adding processing-state polling. Test lease expiry, restart and concurrent deletion using separate database sessions. Preserve all previously recorded gates, including Windows teardown and sign-in investigation.
+
+
+## Historical connector truncation
+
+The current authorization covers the remaining milestones 3I through 3M. The self-contained Phase 3I–3M brief was located in the prior discussion. The connector supplied all of Phase 3I and most of 3J. Obtain the later sections before claiming their detailed requirements. The prior PDF Review Summary discussion contains the combined master brief. The chat connector supplied the full 3G and 3H sections and the start of 3I. Its 20,000-character response cut off the remaining sections. Browser retrieval stopped because Windows Computer Use could not verify the current browser URL. Use the explicit scope and record any requirements that need the rest of the brief.
+
+## Phase 3I durable extraction checkpoint
+
+The existing database queue now accepts owner-bound document jobs. Migration 0010 extends the job constraint and adds bounded upload receipts. Upload acceptance, worker publication and deletion each use an atomic transaction. The study library polls persisted states. See [Phase 3I verification](PHASE_3I_REPORT.md).
+
+Continue by closing the extraction verification gaps recorded in the report, then move to durable tutor and note generation, a private storage boundary, additional safe formats, retention and full Phase 3I regression. Keep Docker image builds and runtime, staging restore, live services, formal Phase 2 acceptance, educational review, accessibility review, distributed checkpoint fencing, privacy approval and real enrollment open. The earlier Windows host stalls, sign-in timeout and Playwright teardown behavior remain unresolved.

@@ -17,11 +17,15 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
     data: { title: "Foreign" },
   })).status()).toBe(403);
   const upload = await page.request.post("/api/classroom/study/documents", {
-    headers: { Origin: origin, "Content-Type": "text/plain", "X-Document-Name": "Voltage.txt" },
+    headers: { "Idempotency-Key": crypto.randomUUID(), Origin: origin, "Content-Type": "text/plain", "X-Document-Name": "Voltage.txt" },
     data: Buffer.from("Voltage measures potential difference."),
   });
   expect(upload.ok()).toBe(true);
   const document = await upload.json();
+  await expect.poll(async () => {
+    const response = await page.request.get("/api/classroom/study/documents/" + document.id + "/pages/1");
+    return response.status();
+  }).toBe(200);
   await page.reload();
   await page.getByLabel("Conversation title").fill("Circuit review");
   await page.getByRole("button", { name: "Create conversation" }).click();

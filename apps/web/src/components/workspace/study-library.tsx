@@ -50,6 +50,8 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
   const [removing, setRemoving] = useState<StudyDocument>();
   const [activity, setActivity] = useState<"upload" | "delete">();
   const [notice, setNotice] = useState("");
+  const uploadCommand = useRef<{ file: File; key: string } | undefined>(undefined);
+  const pending = Boolean(documents?.some(({ status }) => status === "queued" || status === "processing"));
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const operation = useRef<AbortController | null>(null);
@@ -67,6 +69,26 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
     return () => controller.abort();
   }, [attempt, initialDocument]);
   useEffect(() => () => operation.current?.abort(), []);
+
+  useEffect(() => {
+    if (!pending || activity || loadError) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    function schedule() {
+      timer = setTimeout(() => {
+        void studyApi.list(controller.signal).then((value) => {
+          if (controller.signal.aborted || operation.current) return;
+          setDocuments(value);
+          setSelected((current) => value.find(({ id }) => id === current?.id));
+          schedule();
+        }, (error: unknown) => {
+          if (!controller.signal.aborted && !operation.current) setLoadError(error);
+        });
+      }, 1000);
+    }
+    schedule();
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [pending, activity, loadError]);
 
   async function mutate(action: "upload" | "delete", execute: (signal: AbortSignal) => Promise<void>) {
     if (operation.current) return;
@@ -95,13 +117,16 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
       return;
     }
     void mutate("upload", async (signal) => {
-      const document = await studyApi.upload(file, media, signal);
+      if (uploadCommand.current?.file !== file) {
+        uploadCommand.current = { file, key: crypto.randomUUID() };
+      }
+      const document = await studyApi.upload(file, media, uploadCommand.current.key, signal);
       if (signal.aborted) return;
       const duplicate = documents?.some(({ id }) => id === document.id);
       setDocuments((current) => current?.some(({ id }) => id === document.id) ? current : [document, ...(current ?? [])]);
       setSourcePage(1);
       setSelected(document);
-      setNotice(duplicate ? "This document is already in your library." : "Document ready to preview.");
+      setNotice(duplicate ? "This document is already in your library." : "Document accepted.");
       if (input.current) input.current.value = "";
     });
   }
@@ -146,10 +171,11 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
             <p className="text-sm text-muted-foreground">{document.media_type === "application/pdf" ? "PDF" : "Plain text"}
               {" · "}{document.page_count} {document.page_count === 1 ? "page" : "pages"}{" · "}{Math.ceil(document.size_bytes / 1024)} KiB · Ready
             </p>
+            {document.status === "failed" && <p className="text-sm">Delete this file and upload a readable copy to try again.</p>}
             <time className="text-sm text-muted-foreground" dateTime={document.created_at}>{document.created_at.slice(0, 10)}</time>
           </article>
           <div className="flex flex-wrap gap-2">
-            <button className="control" aria-label={"Preview " + document.name} onClick={() => { setSourcePage(1); setSelected(document); }}>Preview</button>
+            {document.status === "ready" && <button className="control" aria-label={"Preview " + document.name} onClick={() => { setSourcePage(1); setSelected(document); }}>Preview</button>}
             <button className="control" aria-label={"Delete " + document.name} disabled={Boolean(activity)} onClick={(event) => {
               trigger.current = event.currentTarget;
               setRemoving(document);
@@ -160,7 +186,7 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
       </ul>}
     </section>}
     {documents && initialDocument && !selected && <p role="status">The cited document is unavailable.</p>}
-    {selected && <Preview key={selected.id + ":" + sourcePage} document={selected} initialPage={Math.min(sourcePage, selected.page_count)} />}
+    {selected?.status === "ready" && <Preview key={selected.id + ":" + sourcePage} document={selected} initialPage={Math.min(sourcePage, selected.page_count)} />}
     <dialog ref={dialog} aria-labelledby="delete-study-title"
       className="assessment-dialog surface m-auto w-[calc(100%-2rem)] max-w-md p-6 text-foreground"
       onClose={() => trigger.current?.focus()}>

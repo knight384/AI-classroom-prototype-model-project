@@ -58,3 +58,11 @@ The failing memory scenario passed on a focused single-worker rerun in 16.7 seco
 Migration 0009 adds persisted queued, processing, ready and failed states. Existing documents default to ready. Page preview and source retrieval select only ready rows. Uploads still use synchronous extraction until atomic scheduling and worker dispatch are connected. Restart recovery and stale-job invalidation remain pending.
 
 Ruff and contract generation passed. Targeted migration and study-document tests passed on SQLite and real local PostgreSQL with exit code 0 (4 passed in 24.00 seconds). This checkpoint did not rerun complete browser or backend suites.
+
+## Durable document acceptance and extraction
+
+Migration 0010 reuses the classroom queue for owner-bound extraction. Uploads return 202 after atomically persisting bytes, the extraction job and the upload receipt. The worker uses the existing finite retry and lease protocols. It publishes pages in the same transaction as job completion, eliminating a partial commit between those two changes. Deletion removes the processing job and invalidates prior uploads without removing independent learner writing.
+
+The SQLite-only targeted run exited 0 with 2 passed and 2 PostgreSQL cases skipped in 97.91 seconds. The run with SQLite and real PostgreSQL reported 8 passed in 168.68 seconds for migrations, document intake and signed classroom API tests. Cases exercise a real PDF subprocess, resumed processing with an expired prior generation, independent database sessions, deletion before publication and a late upload replay. That simulates worker interruption at the business transaction boundary. A process-kill recovery matrix remains open. Initial concurrent runs timed out in the Windows extraction subprocess. The parser child was separated from the worker adapter, and the subsequent targeted runs passed at the preserved 15-second extraction deadline. The host-side cause is unconfirmed.
+
+Ruff, generated OpenAPI and TypeScript contracts, ESLint and TypeScript validation passed. The first browser invocation started before the production build completed and reached no scenarios. See the next verification entry for any completed rerun. Full regressions and the pre-existing platform acceptance gates remain open.

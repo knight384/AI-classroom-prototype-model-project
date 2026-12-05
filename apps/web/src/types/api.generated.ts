@@ -2161,6 +2161,7 @@ export interface operations {
             query?: never;
             header: {
                 "X-Document-Name": string;
+                "Idempotency-Key": string;
             };
             path?: never;
             cookie?: never;
@@ -2173,7 +2174,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            200: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
