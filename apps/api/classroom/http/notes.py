@@ -7,7 +7,9 @@ from classroom.http.classroom import Key, Owner
 from classroom.note_contracts import NoteEdit, NoteExport, NoteSource, NoteSummary, NoteView
 from classroom.notes import NoteService, export_text
 from classroom.providers.contracts import ProviderError
+from classroom.storage.note_jobs import NoteJobRepository
 from classroom.tutor import TutorEvidenceError
+from classroom.tutor_contracts import TutorJobView
 
 router = APIRouter(prefix="/v1/study/notes")
 
@@ -41,6 +43,34 @@ async def generate(body: NoteSource, request: Request, owner: Owner, key: Key) -
 @router.get("")
 async def notes(request: Request, owner: Owner) -> tuple[NoteSummary, ...]:
     return await service(request).list_notes(owner.learner_id)
+
+
+@router.post("/generation-jobs", status_code=202)
+async def schedule(body: NoteSource, request: Request, owner: Owner, key: Key) -> TutorJobView:
+    return await NoteJobRepository(request.app.state.classroom_sessions).accept(
+        owner.learner_id,
+        key,
+        body,
+        request.app.state.study_max_attempts,
+    )
+
+
+@router.get("/generation-jobs")
+async def pending(request: Request, owner: Owner) -> tuple[TutorJobView, ...]:
+    return await NoteJobRepository(request.app.state.classroom_sessions).pending(owner.learner_id)
+
+
+@router.get("/generation-jobs/{job}")
+async def status(job: UUID, request: Request, owner: Owner) -> TutorJobView:
+    return await NoteJobRepository(request.app.state.classroom_sessions).status(
+        owner.learner_id, job
+    )
+
+
+@router.delete("/generation-jobs/{job}", status_code=204)
+async def cancel(job: UUID, request: Request, owner: Owner) -> Response:
+    await NoteJobRepository(request.app.state.classroom_sessions).cancel(owner.learner_id, job)
+    return Response(status_code=204)
 
 
 @router.get("/{identifier}")

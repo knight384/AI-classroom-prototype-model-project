@@ -20,14 +20,17 @@ from classroom.config import Settings
 from classroom.db_runtime import run_database_task
 from classroom.document_processing import extract_document
 from classroom.job_contracts import JobError, JobKind, JobState, Lease
+from classroom.notes import NoteService
 from classroom.providers.contracts import Outcome, ProviderError
 from classroom.providers.factory import open_provider
 from classroom.runtime import _admit_worker, open_admitted_classroom
+from classroom.storage.api_reads import ClassroomReads, ClassroomSigner
 from classroom.storage.catalog import CatalogRepository
 from classroom.storage.contracts import StorageError
 from classroom.storage.database import open_business_database
 from classroom.storage.fencing import active_lease, admission_probe
 from classroom.storage.jobs import JobRepository
+from classroom.storage.note_jobs import NoteJobRepository
 from classroom.storage.repository import now
 from classroom.storage.study import StudyRepository
 from classroom.storage.tutor_jobs import TutorJobRepository
@@ -108,6 +111,30 @@ class Worker:
                 document, media, data = await self.study.begin_processing(lease)
                 pages = await extract_document(media, data)
                 await self.study.publish(lease, document, pages)
+                return
+            if lease.kind == JobKind.NOTE:
+                source = await NoteJobRepository(self.jobs.sessions).work(lease)
+                key = self.config.classroom_signing_key
+                reads = (
+                    ClassroomReads(
+                        self.jobs.sessions, ClassroomSigner(bytes.fromhex(key.get_secret_value()))
+                    )
+                    if key is not None
+                    else None
+                )
+                try:
+                    await NoteService(self.jobs.sessions).generate(
+                        lease.owner_id,
+                        f"job:{lease.job_id}",
+                        source,
+                        self.tutor_provider,
+                        reads,
+                        lease=lease,
+                    )
+                except TutorEvidenceError:
+                    raise JobError("invalid_tutor_evidence") from None
+                except TimeoutError:
+                    raise JobError("tutor_timeout") from None
                 return
             if lease.kind == JobKind.TUTOR:
                 identifier, command, question = await TutorJobRepository(self.jobs.sessions).work(
@@ -194,7 +221,7 @@ class Worker:
                     return
             try:
                 action.result()
-                if lease.kind in (JobKind.DOCUMENT, JobKind.TUTOR):
+                if lease.kind in (JobKind.DOCUMENT, JobKind.TUTOR, JobKind.NOTE):
                     return
             except (ApplicationError, StorageError, JobError, ProviderError) as exc:
                 code = str(exc.outcome if isinstance(exc, ProviderError) else exc.code)

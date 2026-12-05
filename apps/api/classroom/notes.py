@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 
 from classroom.adaptive.catalog import MVP_CURRICULUM
+from classroom.job_contracts import JobError, Lease
 from classroom.note_contracts import (
     DocumentNoteSource,
     GeneratedNote,
@@ -16,6 +17,7 @@ from classroom.note_contracts import (
 from classroom.providers.contracts import GenerationRequest
 from classroom.storage.api_reads import ClassroomReads
 from classroom.storage.contracts import StorageCode, StorageError
+from classroom.storage.fencing import active_lease, complete_study_job
 from classroom.storage.notes import NoteRepository, StudyNote, view
 from classroom.storage.repository import now
 from classroom.storage.study import StudyRepository
@@ -38,7 +40,11 @@ class NoteService(NoteRepository):
         source: NoteSource,
         provider: ProviderFactory,
         reads: ClassroomReads | None,
+        *,
+        lease: Lease | None = None,
     ) -> NoteView:
+        if lease is not None and active_lease.get() != lease:
+            raise JobError("lease_lost")
         payload = source.model_dump(mode="json")
         digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
         async with self._owned_write(owner) as (session, learner):
@@ -50,6 +56,8 @@ class NoteService(NoteRepository):
             if prior is not None:
                 if prior.deleted or prior.source["fingerprint"] != digest:
                     raise StorageError(StorageCode.CONFLICT)
+                if lease is not None:
+                    await complete_study_job(session, lease, now())
                 return view(prior, await self.live(session, prior))
             await self.quota(session, owner)
 
@@ -124,10 +132,12 @@ class NoteService(NoteRepository):
             if prior is not None:
                 if prior.deleted or prior.source["fingerprint"] != digest:
                     raise StorageError(StorageCode.CONFLICT)
+                if lease is not None:
+                    await complete_study_job(session, lease, now())
                 return view(prior, await self.live(session, prior))
             await self.quota(session, owner)
             row = StudyNote(
-                id=uuid4(),
+                id=lease.job_id if lease is not None else uuid4(),
                 owner_id=owner,
                 command=command,
                 source=metadata,
@@ -142,6 +152,8 @@ class NoteService(NoteRepository):
             if not await self.live(session, row):
                 raise StorageError(StorageCode.NOT_FOUND)
             session.add(row)
+            if lease is not None:
+                await complete_study_job(session, lease, now())
             return view(row, True)
 
 

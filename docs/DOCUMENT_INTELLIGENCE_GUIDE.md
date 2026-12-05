@@ -57,3 +57,7 @@ With the database migrated, run `uv run --locked python -m classroom.worker --do
 The Ask Anything workspace now records an owner-scoped tutor command and its queue job in one transaction. It follows persisted queued and running states, and reopening a conversation resumes monitoring its active turn. A replacement worker can resume a command after its lease expires. Publication saves the turn and marks the job succeeded in one transaction. The worker uses the existing provider deadline and citation validation, and tutor turns remain outside the assessment evidence pipeline.
 
 Conversation or source deletion invalidates pending jobs and clears their payloads. A bounded receipt is retained to prevent a deleted request from being accepted again. Existing published source answers still follow source-withdrawal rules. One active turn per conversation is allowed.
+
+## Durable study-note generation
+
+The Notes workspace now submits owner-scoped commands to the existing leased worker. The receipt identifies the new note, and the note becomes readable only when the validated output and successful job state commit together. Replaying the command returns the same receipt. Reopening the workspace exposes pending work for checking or cancellation. Cancelling a pending job or deleting its source fences the worker and clears its stored request. Deleting a completed note also invalidates its receipt. Existing generated sections, learner edits, revision checks and export semantics remain in place.

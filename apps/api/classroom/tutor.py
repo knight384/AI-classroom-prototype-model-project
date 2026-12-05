@@ -5,14 +5,12 @@ from contextlib import AbstractAsyncContextManager
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select, update
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 
-from classroom.job_contracts import JobError, JobState, Lease
+from classroom.job_contracts import JobError, Lease
 from classroom.providers.contracts import GenerationRequest, LLMProvider
 from classroom.storage.contracts import StorageCode, StorageError
-from classroom.storage.fencing import active_lease, lease_conditions
-from classroom.storage.models import Job
+from classroom.storage.fencing import active_lease, complete_study_job
 from classroom.storage.repository import now
 from classroom.storage.study import StudyDocument, StudyRepository
 from classroom.storage.tutor import MAX_TURNS, TutorRepository, detail, owned_turns
@@ -56,7 +54,7 @@ class TutorService(TutorRepository):
                     row, current = await owned_turns(session, owner, identifier)
                     if not replay(current, command, payload):
                         raise JobError("lease_lost")
-                    await complete_tutor_job(session, lease)
+                    await complete_study_job(session, lease, now())
                     return detail(row, current)
             return snapshot
         if len(previous) >= MAX_TURNS:
@@ -121,7 +119,7 @@ class TutorService(TutorRepository):
                 raise StorageError(StorageCode.NOT_FOUND)
             if replay(current, command, payload):
                 if lease is not None:
-                    await complete_tutor_job(session, lease)
+                    await complete_study_job(session, lease, now())
                 return detail(row, current)
             if current != previous:
                 raise StorageError(StorageCode.CONFLICT)
@@ -142,23 +140,8 @@ class TutorService(TutorRepository):
             row.turns = current
             row.updated_at = now()
             if lease is not None:
-                await complete_tutor_job(session, lease)
+                await complete_study_job(session, lease, now())
             return detail(row, current)
-
-
-async def complete_tutor_job(session: AsyncSession, lease: Lease) -> None:
-    updated = await session.execute(
-        update(Job)
-        .where(*lease_conditions(lease, now()))
-        .values(
-            state=JobState.SUCCEEDED,
-            lease_owner=None,
-            lease_until=None,
-            updated_at=now(),
-        )
-    )
-    if updated.rowcount != 1:
-        raise JobError("lease_lost")
 
 
 def replay(turns: list[dict[str, Any]], command: str, payload: dict[str, Any]) -> bool:

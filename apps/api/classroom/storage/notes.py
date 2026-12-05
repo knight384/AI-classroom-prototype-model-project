@@ -145,6 +145,9 @@ class NoteRepository(Repository):
             row = await self.owned(session, owner, identifier)
             if learner.account_status != "active":
                 raise StorageError(StorageCode.NOT_FOUND)
+            from classroom.storage.note_jobs import invalidate_note_commands
+
+            await invalidate_note_commands(session, owner, identifier=identifier)
             row.deleted = True
             row.title = None
             row.learner_text = ""

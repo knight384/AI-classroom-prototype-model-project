@@ -29,7 +29,13 @@ test("private notes generate from a source, preserve edits and withdraw deleted 
   await page.getByLabel("Source type").selectOption("documents");
   await page.getByRole("checkbox", { name: "Ohms.txt" }).check();
   await page.getByLabel("What should the note cover?").fill("voltage");
+  const accepted = page.waitForResponse((response) =>
+    response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/generation-jobs"),
+  );
   await page.getByRole("button", { name: "Generate note" }).click();
+  const receipt = await accepted;
+  expect(receipt.status()).toBe(202);
+  expect(await receipt.json()).toMatchObject({ state: "queued" });
   await expect(page.getByRole("link", { name: "Ohms.txt · Page 1" })).toBeVisible();
   await expect(page.getByText(/<script>inert fixture<\/script>/)).toBeVisible();
   await expect(page.locator("script").filter({ hasText: /^inert fixture$/ })).toHaveCount(0);

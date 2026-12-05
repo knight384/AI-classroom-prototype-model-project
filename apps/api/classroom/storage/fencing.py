@@ -3,10 +3,10 @@
 from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from classroom.job_contracts import JobError, JobKind, Lease
+from classroom.job_contracts import JobError, JobKind, JobState, Lease
 from classroom.storage.models import Job, Learner
 
 active_lease: ContextVar[Lease | None] = ContextVar("active_lease", default=None)
@@ -46,7 +46,22 @@ def require_job_access(job: Job, learner: Learner) -> None:
         if learner.account_status != "active":
             raise JobError("inactive_account")
         if (
-            job.kind not in (JobKind.DOCUMENT, JobKind.TUTOR)
+            job.kind not in (JobKind.DOCUMENT, JobKind.TUTOR, JobKind.NOTE)
             and job.memory_epoch != learner.memory_epoch
         ):
             raise JobError("stale_epoch")
+
+
+async def complete_study_job(session: AsyncSession, lease: Lease, timestamp) -> None:
+    updated = await session.execute(
+        update(Job)
+        .where(*lease_conditions(lease, timestamp))
+        .values(
+            state=JobState.SUCCEEDED,
+            lease_owner=None,
+            lease_until=None,
+            updated_at=timestamp,
+        )
+    )
+    if updated.rowcount != 1:
+        raise JobError("lease_lost")

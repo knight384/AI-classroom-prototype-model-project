@@ -96,3 +96,9 @@ The complete pytest suite finished with 213 passed on SQLite and real local Post
 The authenticated workspace now submits and polls durable turn jobs. Migration 0011 persists owner and conversation scoped commands. Publication and completion are atomic under the queue lease. Deletion invalidates both command payload and lease before the late result can publish. The pre-existing synchronous endpoint remains available for compatibility.
 
 Ruff, ESLint, TypeScript, build and contract regeneration passed. Targeted migration, schema, study and tutor verification passed on SQLite and real PostgreSQL with exit code 0 (14 passed in 56.58 seconds). The expanded source- and conversation-deletion and expired-worker tests passed with exit code 0 (2 passed in 13.63 seconds). The traced integrated tutor browser scenario passed with exit code 0 (1 passed in 23.4 seconds). [Mobile durable tutor answer](phase-3i-screenshots/tutor-durable-answer-mobile.png)
+
+## Durable note checkpoint
+
+Migration 0012 persists bounded owner-scoped study-note commands. The browser submits a durable command and polls the worker's actual state. Cancellation, source deletion and note deletion release the queued work and suppress late publication. Retrying an already accepted command cannot overwrite learner-authored edits.
+
+The final targeted database run passed all 16 cases on SQLite and real PostgreSQL in 66.52 seconds, with exit code 0. The first run had two fixture failures because the synthetic provider omitted required structured note fields. The corrected tests cover command replay, cancellation and note revisions. The first combined browser invocation recorded chunk 404s due to starting against a build directory being rewritten. Later tests in that run found artifacts left by earlier failures. See the isolated rerun for browser evidence.
