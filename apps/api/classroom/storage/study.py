@@ -1,8 +1,10 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
     JSON,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
@@ -37,6 +39,14 @@ class StudyDocument(Base):
     media_type: Mapped[str] = mapped_column(String(24))
     digest: Mapped[str] = mapped_column(String(64))
     size_bytes: Mapped[int]
+    status: Mapped[Literal["queued", "processing", "ready", "failed"]] = mapped_column(
+        String(12),
+        CheckConstraint(
+            "status IN ('queued','processing','ready','failed')",
+            name="ck_study_document_status",
+        ),
+        server_default="ready",
+    )
     page_count: Mapped[int]
     original: Mapped[bytes] = deferred(mapped_column(LargeBinary))
     pages: Mapped[list[str]] = deferred(mapped_column(JSON))
@@ -50,6 +60,7 @@ def view(row: StudyDocument) -> StudyDocumentView:
         media_type=row.media_type,
         size_bytes=row.size_bytes,
         page_count=row.page_count,
+        status=row.status,
         created_at=as_utc(row.created_at),
     )
 
@@ -89,6 +100,7 @@ class StudyRepository(Repository):
                 digest=digest,
                 size_bytes=len(data),
                 page_count=len(pages),
+                status="ready",
                 original=data,
                 pages=pages,
                 created_at=now(),
@@ -110,7 +122,9 @@ class StudyRepository(Repository):
         async with self._read() as session:
             pages = await session.scalar(
                 select(StudyDocument.pages).where(
-                    StudyDocument.owner_id == owner, StudyDocument.id == document
+                    StudyDocument.owner_id == owner,
+                    StudyDocument.id == document,
+                    StudyDocument.status == "ready",
                 )
             )
             if pages is None or not 0 < number <= len(pages):
@@ -123,7 +137,9 @@ class StudyRepository(Repository):
         async with self._read() as session:
             rows = await session.execute(
                 select(StudyDocument.id, StudyDocument.name, StudyDocument.pages).where(
-                    StudyDocument.owner_id == owner, StudyDocument.id.in_(documents)
+                    StudyDocument.owner_id == owner,
+                    StudyDocument.id.in_(documents),
+                    StudyDocument.status == "ready",
                 )
             )
             return tuple((identifier, name, pages) for identifier, name, pages in rows)

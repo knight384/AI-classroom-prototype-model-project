@@ -40,3 +40,9 @@ The browser workspace connects the private tutor, conversation history and autho
 The authenticated Notes workspace supports source-aware generation, editing learner-written text, deletion and plain-text export. Document deletion withdraws generated note content and citations while retaining independent learner text. Review the [Phase 3I report](PHASE_3I_REPORT.md) and the [available Phase 3 master brief](PHASE_3_MASTER_BRIEF.md) before continuing.
 
 Next implement persisted document-processing states and leased worker claims, followed by restart and deletion-race tests. Continue with safe additional formats and the rest of Phase 3I before Phase 3J. The Windows host-side cause of the earlier stalls remains unconfirmed. Docker builds and runtime, staging restore, live providers, formal Phase 2 acceptance, independent educational review, full accessibility review, distributed checkpoint fencing, production privacy approval and real enrollment remain open. Keep one graph worker per database.
+
+## Phase 3I lifecycle schema checkpoint
+
+The [authoritative continuation brief](PHASE_3_REMAINING_REQUIREMENTS.md) is now available. Migration 0009 adds constrained persisted document statuses with ready as the default for existing records. Page previews and passage retrieval filter for ready documents. The upload handler still creates ready records after synchronous extraction.
+
+Next extend the existing owner-bound job queue with a document job kind and an atomic acceptance transaction. Bind processing to the accepted document ID and job generation, and complete extraction and document publication under the leased worker protocol before adding processing-state polling. Test lease expiry, restart and concurrent deletion using separate database sessions. Preserve all previously recorded gates, including Windows teardown and sign-in investigation.

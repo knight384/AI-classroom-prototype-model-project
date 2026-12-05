@@ -12,7 +12,7 @@ class StudyDocumentView(DomainModel):
     size_bytes: int
     page_count: int
     created_at: datetime
-    status: Literal["ready"] = "ready"
+    status: Literal["queued", "processing", "ready", "failed"]
 
 
 class StudyPage(DomainModel):

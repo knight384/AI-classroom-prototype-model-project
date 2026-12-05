@@ -52,3 +52,9 @@ The targeted backend rerun passed all eight document, note, migration and signed
 Static staging topology verification passed. In the 23-case Chromium regression run, the memory confirmation scenario timed out at the synthetic sign-in redirect while the form still showed "Please wait…". The failure occurred before memory actions and the host-side cause is unconfirmed. All other cases reported passing. Windows Playwright service teardown did not return a final process summary during this checkpoint, including after the four integration cases reported success.
 
 The failing memory scenario passed on a focused single-worker rerun in 16.7 seconds. This confirms it can pass under the original assertion deadline. The cause of the earlier timeout remains unconfirmed.
+
+## Durable processing schema checkpoint
+
+Migration 0009 adds persisted queued, processing, ready and failed states. Existing documents default to ready. Page preview and source retrieval select only ready rows. Uploads still use synchronous extraction until atomic scheduling and worker dispatch are connected. Restart recovery and stale-job invalidation remain pending.
+
+Ruff and contract generation passed. Targeted migration and study-document tests passed on SQLite and real local PostgreSQL with exit code 0 (4 passed in 24.00 seconds). This checkpoint did not rerun complete browser or backend suites.

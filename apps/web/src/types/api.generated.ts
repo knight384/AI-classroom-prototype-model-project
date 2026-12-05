@@ -808,10 +808,9 @@ export interface components {
             size_bytes: number;
             /**
              * Status
-             * @default ready
-             * @constant
+             * @enum {string}
              */
-            status: "ready";
+            status: "queued" | "processing" | "ready" | "failed";
         };
         /** StudyPage */
         StudyPage: {

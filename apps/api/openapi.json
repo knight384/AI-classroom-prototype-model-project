@@ -1086,8 +1086,12 @@
             "type": "integer"
           },
           "status": {
-            "const": "ready",
-            "default": "ready",
+            "enum": [
+              "queued",
+              "processing",
+              "ready",
+              "failed"
+            ],
             "title": "Status",
             "type": "string"
           }
@@ -1098,7 +1102,8 @@
           "media_type",
           "size_bytes",
           "page_count",
-          "created_at"
+          "created_at",
+          "status"
         ],
         "title": "StudyDocumentView",
         "type": "object"
