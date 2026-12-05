@@ -32,7 +32,9 @@ class JobRepository(Repository):
                 failure=job.failure,
             )
 
-    async def claim(self, worker: str, lease_seconds: float) -> Lease | None:
+    async def claim(
+        self, worker: str, lease_seconds: float, *, kind: JobKind | None = None
+    ) -> Lease | None:
         async with self._transaction() as session:
             timestamp = now()
             postgres = session.get_bind().dialect.name == "postgresql"
@@ -45,6 +47,8 @@ class JobRepository(Repository):
                 )
                 .limit(64)
             )
+            if kind is not None:
+                exhausted = exhausted.where(Job.kind == kind)
             if postgres:
                 exhausted = exhausted.with_for_update(skip_locked=True)
             published = (
@@ -110,6 +114,8 @@ class JobRepository(Repository):
                     and_(Job.state == JobState.RUNNING, Job.lease_until <= timestamp),
                 ),
             )
+            if kind is not None:
+                eligible = and_(eligible, Job.kind == kind)
             candidate = (
                 select(Job.id)
                 .where(eligible)

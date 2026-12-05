@@ -17,7 +17,7 @@ from workflow_support import WorkflowProvider, answers_for
 from classroom.application import ApplicationError
 from classroom.auth import Principal
 from classroom.config import Settings
-from classroom.job_contracts import JobError, JobState
+from classroom.job_contracts import JobError, JobKind, JobState
 from classroom.providers.contracts import Outcome, ProviderError
 from classroom.runtime import _WORKER_LOCK, _admit_worker, open_admitted_classroom
 from classroom.storage.commands import ClassroomCommands
@@ -359,15 +359,19 @@ def test_document_worker_process_exit_after_extraction(business_db, quiz_payload
                     update(Job).where(Job.operation_id == accepted.id).values(lease_until=now())
                 )
             jobs = JobRepository(sessions)
-            worker = Worker(jobs, app, Settings(), probe)
-            lease = await jobs.claim(worker.identity, 60)
+            classroom = await ClassroomCommands(sessions).prepare(
+                Principal(owner), "ohms-law", "untouched-by-document-worker"
+            )
+            worker = Worker(jobs, None, Settings(), probe)
+            lease = await jobs.claim(worker.identity, 60, kind=JobKind.DOCUMENT)
             assert lease is not None and lease.generation == 2
             await worker.execute(lease)
             assert (await jobs.status(owner, lease.job_id)).state == JobState.SUCCEEDED
+            assert (await jobs.status(owner, classroom.job_id)).state == JobState.QUEUED
             assert (await repo.page(owner, accepted.id, 2)).text == (
                 "Voltage measures potential difference."
             )
-            assert await jobs.claim(worker.identity, 60) is None
+            assert await jobs.claim(worker.identity, 60, kind=JobKind.DOCUMENT) is None
 
     run_case(business_db, run)
 

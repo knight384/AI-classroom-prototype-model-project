@@ -22,7 +22,7 @@ from classroom.document_processing import extract_document
 from classroom.job_contracts import JobError, JobKind, JobState, Lease
 from classroom.providers.contracts import Outcome, ProviderError
 from classroom.providers.factory import open_provider
-from classroom.runtime import open_admitted_classroom
+from classroom.runtime import _admit_worker, open_admitted_classroom
 from classroom.storage.catalog import CatalogRepository
 from classroom.storage.contracts import StorageError
 from classroom.storage.database import open_business_database
@@ -69,7 +69,7 @@ class Worker:
     def __init__(
         self,
         jobs: JobRepository,
-        app: ClassroomApplication,
+        app: ClassroomApplication | None,
         config: Settings,
         probe: AdmissionProbe,
     ) -> None:
@@ -101,6 +101,7 @@ class Worker:
                 pages = await extract_document(media, data)
                 await self.study.publish(lease, document, pages)
                 return
+            assert self.app is not None
             topic = await self.jobs.authorize(lease)
             if lease.kind == JobKind.CLEANUP:
                 if await self.app.retry_checkpoint_cleanup(lease.owner_id):
@@ -207,7 +208,11 @@ class Worker:
                 async with asyncio.timeout(self.config.worker_heartbeat_seconds):
                     await self.probe()
                 if len(tasks) < self.config.worker_concurrency:
-                    lease = await self.jobs.claim(self.identity, self.config.worker_lease_seconds)
+                    lease = await self.jobs.claim(
+                        self.identity,
+                        self.config.worker_lease_seconds,
+                        kind=JobKind.DOCUMENT if self.app is None else None,
+                    )
                     if lease is not None:
                         if stop.is_set():
                             break
@@ -265,7 +270,7 @@ async def run(config: Settings, args: argparse.Namespace) -> None:
         if args.job:
             print((await jobs.status(args.learner, args.job)).model_dump_json())
             return
-        if config.gemini_api_key is None:
+        if not args.documents_only and config.gemini_api_key is None:
             raise JobError("gemini_configuration_required")
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
@@ -274,6 +279,10 @@ async def run(config: Settings, args: argparse.Namespace) -> None:
         for kind in signals:
             signal.signal(kind, lambda *_: loop.call_soon_threadsafe(stop.set))
         try:
+            if args.documents_only:
+                async with _admit_worker(make_url(config.database_url)) as probe:
+                    await Worker(jobs, None, config, probe).run(stop)
+                return
             async with (
                 open_provider(config.model_copy(update={"llm_max_retries": 0})) as provider,
                 checkpoint_store(config) as saver,
@@ -294,6 +303,7 @@ def main() -> None:
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--init-checkpoints", action="store_true")
     modes.add_argument("--job", type=UUID)
+    modes.add_argument("--documents-only", action="store_true")
     parser.add_argument("--learner", type=UUID)
     args = parser.parse_args()
     if bool(args.job) != bool(args.learner):

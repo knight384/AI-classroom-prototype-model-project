@@ -47,3 +47,7 @@ Uploads require a UUID Idempotency-Key and return HTTP 202 after the original by
 The library polls for persisted Queued, Processing, Ready and Extraction failed states while a document is pending. Previews and retrieval require Ready. Transient extraction failures use the existing worker backoff within its attempt budget. Unsupported documents fail permanently. A failed document can be removed and a readable copy uploaded.
 
 PDF parsing runs in a subprocess with the existing 15-second deadline, a bounded input and output, and no temporary source files. The worker releases the database transaction before extraction. Publication checks the owner, active lease generation and document ID, then commits extracted pages and job success together. Deletion removes the original, its pages and its processing job together and withdraws existing dependent notes and tutor content. Retained receipts prevent retries of an old upload from re-creating a deleted document. One graph worker per database remains required.
+
+### Development without a model service
+
+With the database migrated, run `uv run --locked python -m classroom.worker --documents-only` from the API working directory. This mode processes accepted uploads without opening a model provider or a graph checkpointer. It uses the same database admission lock as the normal worker. Stop it before starting the normal classroom worker, which also processes document jobs and requires the existing model configuration. Queued classroom jobs stay queued in document-only mode.
