@@ -108,7 +108,9 @@ class TutorService(TutorRepository):
             if document_ids:
                 existing = await session.scalars(
                     select(StudyDocument.id).where(
-                        StudyDocument.owner_id == owner, StudyDocument.id.in_(document_ids)
+                        StudyDocument.owner_id == owner,
+                        StudyDocument.id.in_(document_ids),
+                        StudyDocument.status == "ready",
                     )
                 )
                 if set(existing) != set(document_ids):

@@ -51,8 +51,8 @@ class StudyDocument(Base):
         server_default="ready",
     )
     page_count: Mapped[int]
-    original: Mapped[bytes] = deferred(mapped_column(LargeBinary))
-    pages: Mapped[list[str]] = deferred(mapped_column(JSON))
+    original: Mapped[bytes] = deferred(mapped_column(LargeBinary, nullable=False))
+    pages: Mapped[list[str]] = deferred(mapped_column(JSON, nullable=False))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 

@@ -155,7 +155,7 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
         required aria-describedby="study-limits" disabled={Boolean(activity)} />
       <p id="study-limits" className="text-sm text-muted-foreground">UTF-8 plain text or a text-based PDF up to 2 MiB.</p>
       <button className="action" disabled={Boolean(activity) || !documents}>Upload document</button>
-      <p role="status">{activity === "upload" ? "Uploading and extracting text…" : activity === "delete" ? "Deleting document…" : notice}</p>
+      <p role="status">{activity === "upload" ? "Uploading document…" : activity === "delete" ? "Deleting document…" : notice}</p>
       {actionError ? <Problem error={actionError} /> : null}
     </form>
     {!documents && !loadError && <LoadingPanel label="Loading study materials…" />}
@@ -169,7 +169,11 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
           <article className="min-w-0">
             <h3 className="break-words font-semibold">{document.name}</h3>
             <p className="text-sm text-muted-foreground">{document.media_type === "application/pdf" ? "PDF" : "Plain text"}
-              {" · "}{document.page_count} {document.page_count === 1 ? "page" : "pages"}{" · "}{Math.ceil(document.size_bytes / 1024)} KiB · Ready
+              {" / "}{Math.ceil(document.size_bytes / 1024)} KiB
+              {document.status === "ready" && <>{" / "}{document.page_count} {document.page_count === 1 ? "page" : "pages"}</>}
+            </p>
+            <p role="status" className="text-sm font-medium">
+              {({ queued: "Queued", processing: "Processing", ready: "Ready", failed: "Extraction failed" })[document.status]}
             </p>
             {document.status === "failed" && <p className="text-sm">Delete this file and upload a readable copy to try again.</p>}
             <time className="text-sm text-muted-foreground" dateTime={document.created_at}>{document.created_at.slice(0, 10)}</time>

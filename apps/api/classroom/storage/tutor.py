@@ -22,7 +22,7 @@ class TutorConversation(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True)
     owner_id: Mapped[UUID] = mapped_column(ForeignKey("learners.id"))
     title: Mapped[str] = mapped_column(String(120))
-    turns: Mapped[list[dict[str, Any]]] = deferred(mapped_column(JSON))
+    turns: Mapped[list[dict[str, Any]]] = deferred(mapped_column(JSON, nullable=False))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 

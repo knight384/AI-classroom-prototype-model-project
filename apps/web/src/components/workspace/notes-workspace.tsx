@@ -51,7 +51,7 @@ export function NotesWorkspace() {
       studyRequest<{ items: Library["lessons"] }>("/api/classroom/lessons?limit=50", { signal }),
     ]).then(([notes, topics, documents, history]) => {
       if (!signal.aborted) setLibrary({
-        notes, topics, documents, lessons: history.items.filter(({ status }) => status === "completed"),
+        notes, topics, documents: documents.filter(({ status }) => status === "ready"), lessons: history.items.filter(({ status }) => status === "completed"),
       });
     }, (problem: unknown) => {
       if (!signal.aborted) setError(problem instanceof Error ? problem.message : "Could not load notes.");

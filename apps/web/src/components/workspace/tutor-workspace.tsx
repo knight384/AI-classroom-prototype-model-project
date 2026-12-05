@@ -25,7 +25,7 @@ export function TutorWorkspace() {
     const controller = new AbortController();
     void Promise.all([tutorApi.list(controller.signal), studyApi.list(controller.signal)]).then(
       ([conversations, documents]) => {
-        if (!controller.signal.aborted) setLibrary({ conversations, documents });
+        if (!controller.signal.aborted) setLibrary({ conversations, documents: documents.filter(({ status }) => status === "ready") });
       },
       (problem: unknown) => { if (!controller.signal.aborted) setError(problem); },
     );

@@ -34,7 +34,7 @@ test("private study materials travel through the real gateway and database", asy
   try {
     await upload.click();
     await expect(page.getByText("Document accepted.")).toBeVisible();
-    await expect(page.getByText(/KiB · Queued/)).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: /^Queued$/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Preview Circuits.txt" })).toHaveCount(0);
     if (process.env.STUDY_SCREENSHOTS) {
       await page.screenshot({ path: process.env.STUDY_SCREENSHOTS + "/study-upload-queued.png", fullPage: true });

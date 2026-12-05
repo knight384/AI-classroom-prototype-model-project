@@ -99,7 +99,9 @@ class NoteRepository(Repository):
             return True
         present = await session.scalars(
             select(StudyDocument.id).where(
-                StudyDocument.owner_id == row.owner_id, StudyDocument.id.in_(ids)
+                StudyDocument.owner_id == row.owner_id,
+                StudyDocument.id.in_(ids),
+                StudyDocument.status == "ready",
             )
         )
         return set(present) == ids
