@@ -4,6 +4,7 @@ from hashlib import sha256
 from uuid import uuid4
 
 import pytest
+from pydantic import ValidationError
 from sqlalchemy import update
 from test_persistence import business_db as business_db
 from test_persistence import run_case
@@ -29,6 +30,7 @@ def test_visual_jobs_replay_and_fence(business_db):
     async def scenario():
         owner, other = uuid4(), uuid4()
         started, release = asyncio.Event(), asyncio.Event()
+        citations = (1,)
 
         class Provider(WorkflowProvider):
             async def generate_structured(self, request, response_model):
@@ -38,7 +40,7 @@ def test_visual_jobs_replay_and_fence(business_db):
                 return self.response(
                     GeneratedVisual(
                         title="Voltage",
-                        citations=(1,),
+                        citations=citations,
                         steps=(
                             VisualStep(
                                 title="Potential difference",
@@ -111,6 +113,16 @@ def test_visual_jobs_replay_and_fence(business_db):
             assert (await visuals.status(owner, receipt.id)).state == JobState.SUCCEEDED
             assert (await visuals.read(owner, receipt.id)).citations[0].document_id == document.id
 
+            citations = (999,)
+            rejected = await visuals.accept(owner, "unverified", source, 3)
+            unverified = await jobs.claim(worker.identity, 60, kind=JobKind.VISUAL)
+            assert unverified is not None
+            await worker.execute(unverified)
+            assert (await visuals.status(owner, rejected.id)).state == JobState.FAILED
+            with pytest.raises(StorageError):
+                await visuals.read(owner, rejected.id)
+
+            citations = (1,)
             started.clear()
             release.clear()
             pending = await visuals.accept(owner, "second", source, 3)
@@ -131,3 +143,19 @@ def test_visual_jobs_replay_and_fence(business_db):
                 await visuals.accept(owner, "second", source, 3)
 
     run_case(business_db, scenario)
+
+
+def test_generated_visual_rejects_executable_blocks():
+    with pytest.raises(ValidationError):
+        GeneratedVisual.model_validate(
+            {
+                "title": "Ohm's law",
+                "steps": [
+                    {
+                        "title": "Resistance",
+                        "description": "Understand resistance.",
+                        "blocks": [{"kind": "script", "source": "console.log('unsafe')"}],
+                    }
+                ],
+            }
+        )

@@ -31,3 +31,17 @@ The targeted SQLite and real PostgreSQL run passed 13 cases in 40.44 seconds wit
 The first Chromium rerun exposed an ambiguous test locator because the zoom output and step announcement both had a status role. The assertion now targets the exact step announcement. The original timeout and behavioral checks were preserved.
 
 The complete Windows backend run passed 238 cases against SQLite and PostgreSQL in 271.29 seconds, exit code 0. The full run began before the storyboard assertions were added. Those assertions are covered by the separate targeted run above. After the test locator correction, the signed integrated Chromium case passed in 24.6 seconds, exit code 0. It exercised a private document upload, durable visual generation, a real stored page reference, inert script-like content rendering, zoom and pan, mobile reflow and source withdrawal. ESLint and the Next.js production build, including TypeScript, exited successfully. [Mobile generated visual and whiteboard](phase-3j-screenshots/generated-visual-mobile.png)
+
+## Renderer feasibility
+
+A local probe drew a reviewed Ohm's law chart from validated storyboard data onto fixed Chromium canvas frames, then piped those frames to the existing Playwright FFmpeg binary. FFmpeg exited 0 after encoding 48 frames at 12 fps into a 9,160-byte silent VP9 WebM at 640 × 360. The stroke was revealed by frame index. The probe uses synthetic reviewed content and lives outside the repository. It establishes an encoding path for a reviewed graph. Production renderer isolation, repeatability checks, scene coverage, storage limits and browser playback remain open.
+
+[FFmpeg](https://ffmpeg.org/ffmpeg.html) can encode rendered frames without accepting executable scene data. [Remotion](https://www.remotion.dev/docs/renderer/render-media) would introduce a composition and renderer stack. [Manim](https://docs.manim.community/en/stable/guides/configuration.html) would require controlled, authored Python templates and its rendering dependencies. Start with a trusted fixed-frame renderer and an explicitly provisioned encoder. Treat the bundled Playwright binary as a local probe dependency.
+
+The disposable PostgreSQL log recorded an administrator-requested connection termination during the regression exercise. The run completed successfully, and the log does not establish the cause of the earlier connection timeout.
+
+The additional visual security tests rejected a fabricated citation before publication and rejected an executable scene block at schema validation. The targeted SQLite run passed two cases and skipped one PostgreSQL-only case in 5.58 seconds, exit code 0. The complete integrated Chromium suite passed five scenarios in 2.3 minutes. Relative links in the three updated documents, the changed-file credential-pattern scan, restricted-file check and Git whitespace checks passed.
+
+The first standalone Chromium launch inherited `BROWSER_INTEGRATION_DIR` from the completed integration run. The browser fixture routed the topic request to the stopped integration API, which left the topic button absent. The run was stopped after two assessment timeouts. This is distinct from the earlier Windows assessment timeouts. The standalone command was rerun with the integration variable cleared and test deadlines unchanged.
+
+A second animation encode produced the same decoded PNG at the three-second mark. This check covers the sampled frame on the local toolchain. The complete renderer and its production determinism still require verification.

@@ -95,3 +95,5 @@ The authenticated visual workspace can save, reopen and delete private reviewed-
 Private lesson and document visual generation uses the existing leased worker and fenced publication. The workspace supports accessible zoom and pan. A signed storyboard endpoint derives deterministic shots, a transcript and WebVTT from validated scenes.
 
 Next implement durable video commands and a bounded deterministic renderer, then owner-only playback and cancellation, source withdrawal tests and whiteboard annotations. Phases 3K through 3M follow Phase 3J verification. Keep one graph worker per database and all existing acceptance gates open.
+
+Local checkpoint d736bc4 includes the source-bound visual implementation and a verified mobile screenshot. The full backend regression passed 238 cases. A separate renderer probe encoded 48 fixed frames from reviewed Ohm's law data into silent VP9 WebM. Resume with the owner-scoped video job and media migration and the bounded renderer adapter. Connect them using the queue's independent lease and fenced completion, then verify withdrawal during rendering before exposing playback.
