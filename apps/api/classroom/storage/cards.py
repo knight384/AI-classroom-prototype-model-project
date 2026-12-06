@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from pydantic import Field, model_validator
-from sqlalchemy import JSON, ForeignKey, String, UniqueConstraint, select, update
+from sqlalchemy import JSON, ForeignKey, Index, String, UniqueConstraint, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -63,12 +63,13 @@ class ManualCard(Base):
     __table_args__ = (
         UniqueConstraint("deck_id", "command", name="uq_manual_card_command"),
         UniqueConstraint("deck_id", "fingerprint", name="uq_manual_card_fingerprint"),
+        Index("ix_card_generation", "generation_id"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
     deck_id: Mapped[UUID] = mapped_column(ForeignKey("flashcard_decks.id"))
     provenance: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
-    generation_id: Mapped[UUID | None] = mapped_column(index=True)
+    generation_id: Mapped[UUID | None]
     command: Mapped[str] = mapped_column(String(128))
     command_digest: Mapped[str] = mapped_column(String(64))
     content: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))

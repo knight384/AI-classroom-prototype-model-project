@@ -59,3 +59,7 @@ Document deletion and expiry use the existing owner transaction to withdraw depe
 Seventeen targeted backend cases passed across SQLite and PostgreSQL in 46.14 seconds (exit 0), including real worker generation, fabricated evidence, signed lesson provenance, concurrent source deletion, and preservation of independently authored cards. ESLint, TypeScript, Next.js production build and API contract regeneration passed. All three signed deck scenarios passed in 31.3 seconds (exit 0), including document upload, generation, page citation, explicit acceptance and withdrawal on deletion. The browser used a synthetic generation provider.
 
 Next add owned study notes with note revision and source liveness checks, then the student mistake and tentative misconception sources. The scheduler, revision centre, study plans, timed mocks, Phase 3M and all existing release gates remain open.
+
+### Wider regression
+
+The full signed Chromium integration suite passed all eight scenarios in 1.4 minutes, exit 0. The first complete SQLite and PostgreSQL regression had 245 passes and two Alembic drift failures, exit 1. The metadata declared the generated-card index under a different name than migration 0019. A focused check then caught missing table registration when the application tests ran without importing the worker. The ORM index name now matches the migration, and Alembic explicitly registers the generation table. Isolated drift checks passed on both databases in 6.46 seconds, exit 0.
