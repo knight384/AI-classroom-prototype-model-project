@@ -37,3 +37,7 @@ Proposed scope reduction for owner review: keep the core device-local voice expe
 The corrected run passed all five signed Chromium scenarios in 1.2 minutes (exit 0). It exercised unsupported recognition, permission denial, missing language pack and voices, no speech, capture failure, cancellation, edited confirmation, playback interruption, single-session arbitration, step change cleanup, page hide and reduced motion. The first run reported four passes and one fixture-counter failure (exit 1). The corrected expectation accounts for a full-page reload resetting the synthetic event counter. Product assertions and deadlines were preserved.
 
 SQLite backend regression passed 191 tests, with 48 PostgreSQL cases skipped (102.20 seconds, exit 0). Ruff lint and formatting, ESLint, explicit TypeScript check, production Next.js build and both API-contract consistency checks passed. This is the core implementation boundary. Device acceptance and the recommended podcast scope decision remain open.
+
+The standalone Windows Chromium suite passed all 23 cases in 2.5 minutes (exit 0), including the three previously failing assessment cases. The original deadlines and assertions were unchanged. This confirms the current run. The underlying cause of the earlier failures remains unresolved.
+
+The full backend regression with the disposable PostgreSQL instance passed 239 tests (433.92 seconds, exit 0). That run started before Phase 3L tests were added. The deck migration and signed API are verified separately in the Phase 3L report.
