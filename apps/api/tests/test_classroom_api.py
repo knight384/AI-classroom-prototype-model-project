@@ -23,6 +23,7 @@ from classroom.storage.database import open_business_database
 from classroom.storage.jobs import JobRepository
 from classroom.storage.models import Job, Learner, Quiz
 from classroom.storage.repository import now
+from classroom.visual_contracts import Text, VisualStep
 from classroom.worker import Worker
 from classroom.workflow.engine import _thread_config
 
@@ -34,6 +35,20 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
         fail_feedback = False
 
         async def generate_structured(self, request, response_model):
+            if response_model.__name__ == "GeneratedVisual":
+                assert set(json.loads(request.prompt)) == {"explanation"}
+                return self.response(
+                    response_model(
+                        title="Lesson visual",
+                        steps=(
+                            VisualStep(
+                                title="Review",
+                                description="Reviewed lesson context.",
+                                blocks=(Text(text="Voltage is potential difference."),),
+                            ),
+                        ),
+                    )
+                )
             if response_model.__name__ == "GeneratedNote":
                 inputs = json.loads(request.prompt)
                 assert "explanation" in inputs and "score" not in inputs
@@ -125,7 +140,7 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert not provider.calls
                 assert (await send("GET", path, user=other)).status_code == 404
                 jobs = JobRepository(sessions)
-                worker = Worker(jobs, engine, options, probe)
+                worker = Worker(jobs, engine, options, probe, note_provider)
                 lease = await jobs.claim(worker.identity, 60)
                 assert (await send("GET", path)).json()["status"] == "generating"
                 await worker.execute(lease)
@@ -212,6 +227,27 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 )
                 assert generated_note.status_code == 200, generated_note.text
                 assert generated_note.json()["title"] == "Lesson review"
+                visual_body = {"kind": "lesson", "lesson": first_id}
+                visual_path = "/v1/study/visual-jobs"
+                forbidden = await send(
+                    "POST",
+                    visual_path,
+                    user=other,
+                    command="foreign-visual",
+                    body=visual_body,
+                )
+                assert forbidden.status_code == 404
+                visual = await send("POST", visual_path, command="lesson-visual", body=visual_body)
+                assert visual.status_code == 202, visual.text
+                visual_id = visual.json()["id"]
+                assert visual.json()["state"] == "queued"
+                await worker.execute(await jobs.claim(worker.identity, 60))
+                assert (await send("GET", visual_path + "/" + visual_id)).json()[
+                    "state"
+                ] == "succeeded"
+                saved = await send("GET", "/v1/study/saved-visuals/" + visual_id)
+                assert saved.json()["source"] == visual_body
+                assert saved.json()["title"] == "Lesson visual"
 
                 provider.quiz = power_quiz
                 related = await send(

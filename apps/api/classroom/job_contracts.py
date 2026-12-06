@@ -13,6 +13,7 @@ class JobKind(StrEnum):
     DOCUMENT = "document"
     TUTOR = "tutor"
     NOTE = "note"
+    VISUAL = "visual"
 
 
 class JobState(StrEnum):

@@ -39,6 +39,28 @@ class BrowserProvider(WorkflowProvider):
                 if topic == "Electric power"
                 else quiz_payload.__wrapped__()
             )
+        if response_model.__name__ == "GeneratedVisual":
+            excerpts = json.loads(request.prompt).get("excerpts", [])
+            return self.response(
+                response_model.model_validate(
+                    {
+                        "title": "Voltage visual",
+                        "steps": [
+                            {
+                                "title": "Understand voltage",
+                                "description": "Review potential difference.",
+                                "blocks": [
+                                    {
+                                        "kind": "text",
+                                        "text": "<script>inert visual fixture</script>",
+                                    }
+                                ],
+                            }
+                        ],
+                        "citations": [1] if excerpts else [],
+                    }
+                )
+            )
         if response_model.__name__ == "GeneratedNote":
             excerpts = json.loads(request.prompt).get("excerpts", [])
             return self.response(

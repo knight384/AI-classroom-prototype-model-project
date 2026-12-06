@@ -11,7 +11,7 @@ The current authorization covers milestones 3I through 3M. The [authoritative co
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
 | 3I | Stable local implementation boundary | [Phase 3I report](PHASE_3I_REPORT.md). JPEG and PNG OCR and the release-acceptance gates remain open. |
-| 3J | In progress | [Phase 3J report](PHASE_3J_REPORT.md). Reviewed-topic visuals are implemented and verified. Next add owner-bound saved visuals from lessons and study materials, then whiteboard controls and durable video rendering. |
+| 3J | In progress | [Phase 3J report](PHASE_3J_REPORT.md). Reviewed scenes, private saved visuals, leased source-bound generation, whiteboard navigation and storyboards are implemented. Next add durable video rendering, private playback and annotations. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
 | 3M | Pending | Advanced integration, security, performance and final verification. |
@@ -89,3 +89,9 @@ PR #18 merged into main at be134fbc39615be3fe803341c670492d36d2208e. The develop
 ## Phase 3J saved visuals checkpoint
 
 The authenticated visual workspace can save, reopen and delete private reviewed-topic snapshots. The signed SQLite and PostgreSQL replay, ownership and deletion checks passed. Next extend the saved-resource contract with source provenance for completed owned lessons, then authorized private documents. Use the existing leased queue and transactional publication for generation, and invalidate commands and saved outputs when a source is removed. Continue with whiteboard controls and durable deterministic video rendering after that.
+
+## Phase 3J source-bound generation checkpoint
+
+Private lesson and document visual generation uses the existing leased worker and fenced publication. The workspace supports accessible zoom and pan. A signed storyboard endpoint derives deterministic shots, a transcript and WebVTT from validated scenes.
+
+Next implement durable video commands and a bounded deterministic renderer, then owner-only playback and cancellation, source withdrawal tests and whiteboard annotations. Phases 3K through 3M follow Phase 3J verification. Keep one graph worker per database and all existing acceptance gates open.

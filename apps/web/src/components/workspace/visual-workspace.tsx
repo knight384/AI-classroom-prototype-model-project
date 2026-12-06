@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { LoadingPanel } from "@/components/workspace/states";
+import { VisualGeneration } from "@/components/workspace/visual-generation";
 import { studyRequest } from "@/lib/study-api";
 import type { components } from "@/types/api.generated";
 
@@ -94,6 +96,13 @@ export function VisualWorkspace() {
   const [topic, setTopic] = useState<string>("ohms-law");
   const [result, setResult] = useState<{ topic: string; scene?: Scene; error?: string }>();
   const [step, setStep] = useState(0);
+  const [zoom, setZoom] = useState(100);
+  const viewport = useRef<HTMLElement>(null);
+
+  function resetView() {
+    setZoom(100);
+    viewport.current?.scrollTo({ left: 0, top: 0 });
+  }
   const [attempt, retry] = useState(0);
   const [saved, setSaved] = useState<SavedSummary[]>([]);
   const [opened, setOpened] = useState<SavedVisual>();
@@ -201,6 +210,19 @@ export function VisualWorkspace() {
       {opened && <button className="control justify-self-start" disabled={busy}
         onClick={() => { setOpened(undefined); setStep(0); }}>Back to reviewed topic</button>}
     </section>
+    <VisualGeneration onResult={(row) => {
+      setSaved((items) => [row, ...items.filter((item) => item.id !== row.id)]);
+      setOpened(row);
+      setStep(0);
+    }} />
+    {opened?.source && <section className="surface grid gap-3 p-5">
+      <h2 className="font-semibold">AI-generated visual</h2>
+      {opened.source.kind === "lesson" && <Link className="underline" href={`/classroom/${opened.source.lesson}`}>Open source lesson</Link>}
+      {opened.citations?.map((citation) => <Link key={citation.id} className="underline"
+        href={`/study?document=${citation.document_id}&page=${citation.page}`}>
+        {citation.document_name}, page or slide {citation.page}
+      </Link>)}
+    </section>}
     {!current && <LoadingPanel label="Loading the visual explanation." />}
     {current?.error && <section className="surface grid gap-3 p-5">
       <p role="alert">{current.error}</p>
@@ -209,7 +231,22 @@ export function VisualWorkspace() {
     {scene && active && <section className="surface grid gap-4 p-5 sm:p-7" aria-labelledby="visual-step-title">
       <h2 id="visual-step-title" className="text-2xl font-bold">{active.title}</h2>
       <p>{active.description}</p>
-      {active.blocks.map((block, index) => <SceneBlock key={index} block={block} />)}
+      <nav className="flex flex-wrap items-center gap-2" aria-label="Whiteboard view">
+        <button className="control" disabled={zoom === 100} onClick={() => setZoom(zoom - 25)}>Zoom out</button>
+        <output aria-label="Whiteboard zoom">{zoom}%</output>
+        <button className="control" disabled={zoom === 200} onClick={() => setZoom(zoom + 25)}>Zoom in</button>
+        <button className="control" disabled={zoom === 100}
+          onClick={() => viewport.current?.scrollBy({ left: -160 })}>Pan left</button>
+        <button className="control" disabled={zoom === 100}
+          onClick={() => viewport.current?.scrollBy({ left: 160 })}>Pan right</button>
+        <button className="control" onClick={resetView}>Reset view</button>
+      </nav>
+      <section ref={viewport} tabIndex={0} aria-label="Visual whiteboard"
+        className="min-w-0 max-w-full overflow-auto rounded-lg border border-border focus-visible:outline focus-visible:outline-primary">
+        <section className="grid gap-4 p-4" style={{ width: zoom + "%" }}>
+          {active.blocks.map((block, index) => <SceneBlock key={index} block={block} />)}
+        </section>
+      </section>
       <nav className="flex flex-wrap items-center gap-3" aria-label="Visual explanation steps">
         <button className="control" disabled={step === 0} onClick={() => setStep(step - 1)}>Previous step</button>
         <p role="status">Step {step + 1} of {scene.steps.length}</p>

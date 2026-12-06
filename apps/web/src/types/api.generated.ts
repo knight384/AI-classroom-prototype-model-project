@@ -476,6 +476,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/saved-visuals/{identifier}/storyboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visual Storyboard */
+        get: operations["visual_storyboard_v1_study_saved_visuals__identifier__storyboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/visual-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending Visuals */
+        get: operations["pending_visuals_v1_study_visual_jobs_get"];
+        put?: never;
+        /** Schedule Visual */
+        post: operations["schedule_visual_v1_study_visual_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/visual-jobs/{identifier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Visual Status */
+        get: operations["visual_status_v1_study_visual_jobs__identifier__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/visuals/{topic_id}": {
         parameters: {
             query?: never;
@@ -686,6 +738,18 @@ export interface components {
             revision_questions: string[];
             /** Summary */
             summary: string;
+            /** Title */
+            title: string;
+        };
+        /** GeneratedVisual */
+        GeneratedVisual: {
+            /**
+             * Citations
+             * @default []
+             */
+            citations: number[];
+            /** Steps */
+            steps: components["schemas"]["VisualStep"][];
             /** Title */
             title: string;
         };
@@ -1014,6 +1078,11 @@ export interface components {
         /** SavedVisualView */
         SavedVisualView: {
             /**
+             * Citations
+             * @default []
+             */
+            citations: components["schemas"]["TutorCitation"][];
+            /**
              * Created At
              * Format: date-time
              */
@@ -1023,7 +1092,10 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            scene: components["schemas"]["ReviewedVisual"];
+            /** Scene */
+            scene: components["schemas"]["ReviewedVisual"] | components["schemas"]["GeneratedVisual"];
+            /** Source */
+            source?: (components["schemas"]["DocumentNoteSource"] | components["schemas"]["LessonNoteSource"]) | null;
             /** Title */
             title: string;
             /** Topic Id */
@@ -1044,6 +1116,14 @@ export interface components {
             questions?: components["schemas"]["QuestionResult"][] | null;
             /** Total Count */
             total_count: number;
+        };
+        /** Shot */
+        Shot: {
+            /** End Ms */
+            end_ms: number;
+            /** Start Ms */
+            start_ms: number;
+            step: components["schemas"]["VisualStep"];
         };
         /** StudyDocumentView */
         StudyDocumentView: {
@@ -1255,6 +1335,19 @@ export interface components {
             description: string;
             /** Title */
             title: string;
+        };
+        /** VisualStoryboard */
+        VisualStoryboard: {
+            /** Captions Vtt */
+            captions_vtt: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Shots */
+            shots: components["schemas"]["Shot"][];
+            /** Title */
+            title: string;
+            /** Transcript */
+            transcript: string[];
         };
     };
     responses: never;
@@ -3320,6 +3413,123 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    visual_storyboard_v1_study_saved_visuals__identifier__storyboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VisualStoryboard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pending_visuals_v1_study_visual_jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorJobView"][];
+                };
+            };
+        };
+    };
+    schedule_visual_v1_study_visual_jobs_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentNoteSource"] | components["schemas"]["LessonNoteSource"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorJobView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    visual_status_v1_study_visual_jobs__identifier__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorJobView"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -441,6 +441,41 @@
         "title": "GeneratedNote",
         "type": "object"
       },
+      "GeneratedVisual": {
+        "additionalProperties": false,
+        "properties": {
+          "citations": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 6,
+            "title": "Citations",
+            "type": "array"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/VisualStep"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "steps"
+        ],
+        "title": "GeneratedVisual",
+        "type": "object"
+      },
       "Geometry": {
         "additionalProperties": false,
         "properties": {
@@ -1323,6 +1358,14 @@
       "SavedVisualView": {
         "additionalProperties": false,
         "properties": {
+          "citations": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/TutorCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -1334,7 +1377,40 @@
             "type": "string"
           },
           "scene": {
-            "$ref": "#/components/schemas/ReviewedVisual"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewedVisual"
+              },
+              {
+                "$ref": "#/components/schemas/GeneratedVisual"
+              }
+            ],
+            "title": "Scene"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "documents": "#/components/schemas/DocumentNoteSource",
+                    "lesson": "#/components/schemas/LessonNoteSource"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DocumentNoteSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LessonNoteSource"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
           },
           "title": {
             "title": "Title",
@@ -1409,6 +1485,33 @@
           "feedback_status"
         ],
         "title": "ScoreView",
+        "type": "object"
+      },
+      "Shot": {
+        "additionalProperties": false,
+        "properties": {
+          "end_ms": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 96000.0,
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "start_ms": {
+            "maximum": 96000.0,
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          },
+          "step": {
+            "$ref": "#/components/schemas/VisualStep"
+          }
+        },
+        "required": [
+          "start_ms",
+          "end_ms",
+          "step"
+        ],
+        "title": "Shot",
         "type": "object"
       },
       "StudyDocumentView": {
@@ -1965,6 +2068,54 @@
           "blocks"
         ],
         "title": "VisualStep",
+        "type": "object"
+      },
+      "VisualStoryboard": {
+        "additionalProperties": false,
+        "properties": {
+          "captions_vtt": {
+            "title": "Captions Vtt",
+            "type": "string"
+          },
+          "duration_ms": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 96000.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "shots": {
+            "items": {
+              "$ref": "#/components/schemas/Shot"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Shots",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "transcript": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Transcript",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "shots",
+          "duration_ms",
+          "transcript",
+          "captions_vtt"
+        ],
+        "title": "VisualStoryboard",
         "type": "object"
       }
     },
@@ -4793,6 +4944,191 @@
           }
         ],
         "summary": "Saved Scene"
+      }
+    },
+    "/v1/study/saved-visuals/{identifier}/storyboard": {
+      "get": {
+        "operationId": "visual_storyboard_v1_study_saved_visuals__identifier__storyboard_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisualStoryboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Visual Storyboard"
+      }
+    },
+    "/v1/study/visual-jobs": {
+      "get": {
+        "operationId": "pending_visuals_v1_study_visual_jobs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TutorJobView"
+                  },
+                  "title": "Response Pending Visuals V1 Study Visual Jobs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pending Visuals"
+      },
+      "post": {
+        "operationId": "schedule_visual_v1_study_visual_jobs_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "documents": "#/components/schemas/DocumentNoteSource",
+                    "lesson": "#/components/schemas/LessonNoteSource"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DocumentNoteSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LessonNoteSource"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorJobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schedule Visual"
+      }
+    },
+    "/v1/study/visual-jobs/{identifier}": {
+      "get": {
+        "operationId": "visual_status_v1_study_visual_jobs__identifier__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorJobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Visual Status"
       }
     },
     "/v1/study/visuals/{topic_id}": {

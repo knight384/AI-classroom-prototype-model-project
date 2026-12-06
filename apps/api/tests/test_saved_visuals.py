@@ -50,8 +50,20 @@ def test_private_saved_visual_lifecycle(business_db, signer):
                 assert (await client.get(saved_path, headers=foreign)).status_code == 404
                 assert (await client.delete(saved_path, headers=foreign)).status_code == 404
                 assert (await client.get(saved_path, headers=headers)).json() == first.json()
+                storyboard = await client.get(saved_path + "/storyboard", headers=headers)
+                assert storyboard.status_code == 200
+                plan = storyboard.json()
+                assert plan["duration_ms"] == plan["shots"][-1]["end_ms"]
+                assert plan["captions_vtt"].startswith("WEBVTT")
+                assert (
+                    await client.get(saved_path + "/storyboard", headers=foreign)
+                ).status_code == 404
+
                 assert (await client.delete(saved_path, headers=headers)).status_code == 204
                 assert (await client.get(saved_path, headers=headers)).status_code == 404
+                assert (
+                    await client.get(saved_path + "/storyboard", headers=headers)
+                ).status_code == 404
                 assert (
                     await client.post(library, json=payload, headers=command)
                 ).status_code == 404

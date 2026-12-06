@@ -4,8 +4,14 @@ Open **Visual learning** from the signed-in workspace. Pick a reviewed topic and
 
 The web route is /visuals. The authenticated API accepts GET /v1/study/visuals/{topic_id}. It reads deterministic reviewed examples for electric-circuits, ohms-law and electric-power. The typed scene contract defines text, equations, graphs, process steps, timelines, vector descriptions, circuit components and geometry points. The current examples use only a subset of these forms.
 
-The next task is owner-bound saved visual resources sourced from completed lessons or private documents, followed by whiteboard editing and the deterministic video pipeline. See the [Phase 3J report](PHASE_3J_REPORT.md).
+The workspace also accepts completed lessons and ready study documents as generation sources. See the [Phase 3J report](PHASE_3J_REPORT.md).
 
 ## Saved visuals
 
-From Visual learning, choose a reviewed topic and select **Save visual**. Select a saved item to reopen the exact scene in your private library. Delete removes the scene from the library and clears its stored snapshot. The API keeps a minimal receipt to prevent replaying the original save after deletion. Each learner can retain up to 20 active visuals and 200 total save receipts. The next source type is a completed lesson owned by the learner.
+From Visual learning, choose a reviewed topic and select **Save visual**. Select a saved item to reopen the exact scene in your private library. Delete removes the scene from the library and clears its stored snapshot. The API keeps a minimal receipt to prevent replaying the original save after deletion. Each learner can retain up to 20 active visuals and 200 total save receipts.
+
+## Generate a visual from your own material
+
+Choose **Completed classroom lesson** or **Private study document** in Visual learning, select a source and optionally enter a focus. The workspace shows the persisted generation status. Open the result from the private library and follow page or slide citations when the source is a document. Cancelling a pending request or deleting its document prevents a worker from publishing it later.
+
+Use the zoom and pan controls to inspect a scene, or focus the scroll region to pan with the keyboard. The scene remains available as labeled text and data tables. The signed storyboard endpoint derives timed descriptions, a transcript and WebVTT for a saved visual.

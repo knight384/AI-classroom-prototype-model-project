@@ -36,7 +36,9 @@ from classroom.storage.repository import now
 from classroom.storage.study import StudyRepository
 from classroom.storage.study_retention import StudyRetention
 from classroom.storage.tutor_jobs import TutorJobRepository
+from classroom.storage.visuals import VisualRepository
 from classroom.tutor import ProviderFactory, TutorEvidenceError, TutorService
+from classroom.visual_generation import generate_visual
 from classroom.workflow.checkpoints import (
     initialize_postgres_checkpoints,
     open_postgres_checkpoints,
@@ -115,8 +117,13 @@ class Worker:
                 pages = await extract_document(media, data)
                 await self.study.publish(lease, document, pages)
                 return
-            if lease.kind == JobKind.NOTE:
-                source = await NoteJobRepository(self.jobs.sessions).work(lease)
+            if lease.kind in (JobKind.NOTE, JobKind.VISUAL):
+                repository = VisualRepository(self.jobs.sessions)
+                source = (
+                    await repository.work(lease)
+                    if lease.kind == JobKind.VISUAL
+                    else await NoteJobRepository(self.jobs.sessions).work(lease)
+                )
                 key = self.config.classroom_signing_key
                 reads = (
                     ClassroomReads(
@@ -126,6 +133,16 @@ class Worker:
                     else None
                 )
                 try:
+                    if lease.kind == JobKind.VISUAL:
+                        visual, citations = await generate_visual(
+                            self.jobs.sessions,
+                            lease.owner_id,
+                            source,
+                            self.tutor_provider,
+                            reads,
+                        )
+                        await repository.publish(lease, visual, citations)
+                        return
                     await NoteService(self.jobs.sessions).generate(
                         lease.owner_id,
                         f"job:{lease.job_id}",
@@ -224,7 +241,7 @@ class Worker:
                     return
             try:
                 action.result()
-                if lease.kind in (JobKind.DOCUMENT, JobKind.TUTOR, JobKind.NOTE):
+                if lease.kind in (JobKind.DOCUMENT, JobKind.TUTOR, JobKind.NOTE, JobKind.VISUAL):
                     return
             except (ApplicationError, StorageError, JobError, ProviderError) as exc:
                 code = str(exc.outcome if isinstance(exc, ProviderError) else exc.code)
