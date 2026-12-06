@@ -12,8 +12,8 @@ The current authorization covers milestones 3I through 3M. The [authoritative co
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
 | 3I | Stable local implementation boundary | [Phase 3I report](PHASE_3I_REPORT.md). JPEG and PNG OCR and the release-acceptance gates remain open. |
 | 3J | Implementation complete | Hosted checks passed. Standalone Windows assessment verification remains open. |
-| 3K | In progress | Core voice tutoring and original characters before podcasts. |
-| 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
+| 3K | Core implementation verified | Physical device acceptance and podcast scope remain open. |
+| 3L | In progress | Private deck persistence and API. Cards, review scheduling, planning and mock exams follow. |
 | 3M | Pending | Advanced integration, security, performance and final verification. |
 
 Live Gemini and Supabase, independent educational accuracy review, formal Phase 2 acceptance, full accessibility review, distributed checkpoint fencing, production privacy and retention approval, and real student enrollment remain open. Keep one graph worker per database. Public deployment, paid-service purchases, destructive operations, enrollment, automatic merges and Phase 4 are outside this authorization.
@@ -123,3 +123,5 @@ Opt-in on-device tutor dictation with transcript review and local narration for 
 The original role portraits are implemented. The Teacher portrait uses the actual browser utterance start event during whiteboard narration and respects reduced motion. All five signed integration scenarios passed. Next verify device-level microphone and speaker operation, then close out the provider and remaining Phase 3K voice acceptance requirements. The headless browser had zero local voices and its optional language-pack query crashed. Podcast work, Phase 3L and Phase 3M remain pending.
 
 Phase 3K core voice resilience passed the complete signed integration suite with synthetic speech events. Physical Windows device acceptance follows the [voice and audio guide](VOICE_AND_AUDIO_GUIDE.md). The [Phase 3K report](PHASE_3K_REPORT.md) records the podcast scope proposal for owner review. Start the first Phase 3L flashcard slice while retaining the open device, podcast and existing release gates.
+
+The Phase 3K Windows standalone Chromium run passed all 23 cases with the original deadlines. The prior assessment failure cause remains unresolved. See the [Phase 3L report](PHASE_3L_REPORT.md) for the first private deck API checkpoint and next implementation slice.
