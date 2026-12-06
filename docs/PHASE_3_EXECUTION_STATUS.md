@@ -129,3 +129,5 @@ The Phase 3K Windows standalone Chromium run passed all 23 cases with the origin
 ## PR #21 merge verification
 
 The local feature branch and origin/main aligned at 7c98215eb36d66f75764f5334765b72609f21803. Both pre-merge Foundation checks passed. The [post-merge run](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47673427302) independently recorded 241 backend tests in 70.07 seconds, 23 standalone Chromium tests in 41.6 seconds, and six integrated scenarios in 39.5 seconds. Frontend and API contract checks passed. Resume from the verified private deck API and migration 0017. Physical voice and the podcast scope proposal remain open.
+
+The manual flashcard checkpoint adds migration 0018, private versioned cards and the authenticated Flashcards workspace. Resume with durable draft generation, source validation and acceptance or rejection before extending to scheduler reviews. The [Phase 3L report](PHASE_3L_REPORT.md) records the current boundary.

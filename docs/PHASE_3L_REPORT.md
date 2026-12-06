@@ -11,3 +11,15 @@ This checkpoint exposes the deck API. The learner management UI, card schemas an
 With disposable PostgreSQL enabled, all five targeted signed deck and migration tests passed in 16.04 seconds (exit 0). The production frontend build including TypeScript and ESLint passed. The focused signed Chromium gateway scenario passed in 15.2 seconds (exit 0) and exercised signed-out rejection, foreign Origin rejection, replay, rename, deletion and replay after deletion.
 
 PR #21 merged the private deck API at 7c98215eb36d66f75764f5334765b72609f21803. Both pre-merge runs passed, and the post-merge run verified 241 backend, 23 standalone Chromium and six integrated scenarios, plus frontend and contract checks. [Foundation run](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47673427302)
+
+## Manual cards and authenticated workspace
+
+Migration 0018 adds manual flashcards with stable identifiers, versioned question, cloze and formula content, server-side limits, revision checks, duplicate detection and receipt-based idempotency. The existing owner transaction serializes card changes and deck removal. Deleting a deck clears dependent card content and retains replay receipts in the same transaction. Cards are plain text, including formula notation.
+
+The signed Flashcards workspace supports deck creation, renaming and deletion, per-deck search, native keyboard answer reveal, and card creation, editing and deletion. It uses the existing project design system after the Astryx registry could not be reached. [Flashcards and scheduler guide](FLASHCARD_SCHEDULER_GUIDE.md)
+
+SQLite and PostgreSQL passed all seven targeted deck, card and migration cases in 81.54 seconds. The initial frontend build caught a missing version field in the generated card contract. The card form now sends version 1 explicitly.
+
+The next implementation slice is durable card generation with owner-scoped review drafts from completed lessons and reviewed topics. Extend it to private documents, notes and misconception evidence with source-deletion fencing. Review scheduling, the revision centre, study plans, mock examinations and Phase 3M remain open. Existing acceptance gates and the one-worker restriction remain open.
+
+The corrected frontend passed ESLint, explicit TypeScript checking and the Next.js production build. The signed deck gateway and mobile card scenarios passed in 57.7 and 51.7 seconds within the wider integration run. The mobile case exercised card creation and reopening after reload, keyboard answer reveal, 390-pixel reflow, search, formula editing, and removal. [Mobile cloze workspace](phase-3l-screenshots/cloze-deck-mobile.png) · [Examination preparation guide](EXAM_PREPARATION_GUIDE.md)
