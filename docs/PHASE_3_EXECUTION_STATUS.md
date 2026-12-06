@@ -115,3 +115,7 @@ The focused standalone Windows rerun reproduced all three assessment failures (e
 ## PR #20 merge and revised Phase 3J boundary
 
 Merge 92677f59b67ae79701c4bb85e60904918b4b98fa matches local main and origin/main. The [post-merge Foundation run](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47626981273) passed with 239 backend tests, 23 Chromium tests, five integrated scenarios and successful frontend verification. The revised visual implementation is complete. The three Windows assessment cases remain an open verification issue after bounded trace comparison. Existing release gates and the one-graph-worker restriction remain open. Start Phase 3K with provider-neutral local voice and transcript confirmation.
+
+## Phase 3K local voice checkpoint
+
+Opt-in on-device tutor dictation with transcript review and local narration for answers and whiteboard steps is implemented. The production build and signed browser scenario passed using synthetic speech events. Resume with verified audio playback and microphone permissions on supported devices, and original Teacher, Classmate, Quiz Master and Tracker character states. Keep podcasts behind core voice work. Phase 3L and 3M remain pending. See the [Phase 3K report](PHASE_3K_REPORT.md).

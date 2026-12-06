@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VoiceDictation, VoiceNarration } from "@/components/workspace/voice-controls";
 import { useEffect, useRef, useState } from "react";
 
 import { LoadingPanel } from "@/components/workspace/states";
@@ -167,6 +168,7 @@ export function TutorWorkspace() {
           {transcript.turns.map((turn, index) => <li key={index} className="grid gap-2 rounded-xl border border-border p-4">
             <p className="font-semibold whitespace-pre-wrap [overflow-wrap:anywhere]">{turn.question}</p>
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{turn.withdrawn ? "This answer was withdrawn because a source was deleted." : turn.answer}</p>
+            {!turn.withdrawn && turn.answer && <VoiceNarration key={turn.answer} text={turn.answer} label="Read tutor answer" />}
             {Boolean(turn.citations?.length) && <ul className="grid gap-2" aria-label="Sources">
               {turn.citations?.map((source) => <li key={source.id} className="grid gap-1">
                 <Link className="text-primary underline [overflow-wrap:anywhere]" href={`/study?document=${encodeURIComponent(source.document_id)}&page=${source.page}`}>{source.document_name} · Page {source.page}</Link>
@@ -178,6 +180,7 @@ export function TutorWorkspace() {
         <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); ask(); }}>
           <label htmlFor="tutor-question">Your question</label>
           <textarea id="tutor-question" className="field w-full" required maxLength={500} rows={3} value={question} disabled={Boolean(activity)} onChange={(event) => setQuestion(event.target.value)} />
+          <VoiceDictation key={transcript.id} disabled={Boolean(activity)} onConfirm={setQuestion} />
           <fieldset className="grid gap-2" disabled={Boolean(activity)}>
             <legend className="font-semibold">Study sources (optional, up to five)</legend>
             {library.documents.length ? library.documents.map((document) => <label key={document.id} className="flex items-center gap-2 [overflow-wrap:anywhere]">
