@@ -62,3 +62,69 @@ def test_private_deck_commands(business_db, signer):
                 ).status_code == 404
 
     run_case(business_db, run)
+
+
+def test_manual_cards_are_private_versioned_and_deleted_with_the_deck(business_db):
+    import pytest
+    from pydantic import ValidationError
+
+    from classroom.storage.cards import CardChange, CardContent, CardRepository, ManualCard
+    from classroom.storage.catalog import CatalogRepository
+    from classroom.storage.contracts import StorageCode, StorageError
+    from classroom.storage.database import open_business_database
+    from classroom.storage.decks import DeckName, DeckRepository
+
+    with pytest.raises(ValidationError):
+        CardContent(kind="cloze", prompt="No blank", answer="Voltage")
+
+    async def run():
+        owner, foreign = uuid4(), uuid4()
+        async with open_business_database(business_db[1]) as sessions:
+            for learner in (owner, foreign):
+                await CatalogRepository(sessions).create_learner(learner)
+            decks, cards = DeckRepository(sessions), CardRepository(sessions)
+            deck = await decks.create(owner, "deck", DeckName(title="Electricity"))
+            content = CardContent(
+                kind="cloze", prompt="Voltage measures [...].", answer="difference"
+            )
+            first, replay = await asyncio.gather(
+                cards.create(owner, deck.id, "first", content),
+                cards.create(owner, deck.id, "first", content),
+            )
+            assert first == replay
+            assert await cards.list(foreign, deck.id) == ()
+            with pytest.raises(StorageError) as duplicate:
+                await cards.create(owner, deck.id, "different-key", content)
+            assert duplicate.value.code == StorageCode.CONFLICT
+            formula = CardContent(kind="formula", prompt="Compute voltage", answer="V = I × R")
+            update = CardChange(revision=1, content=formula)
+            changes = await asyncio.gather(
+                cards.edit(owner, deck.id, first.id, update),
+                cards.edit(owner, deck.id, first.id, update),
+                return_exceptions=True,
+            )
+            accepted = [item for item in changes if not isinstance(item, BaseException)]
+            errors = [item for item in changes if isinstance(item, StorageError)]
+            assert len(accepted) == len(errors) == 1
+            assert accepted[0].revision == 2 and accepted[0].id == first.id
+            assert errors[0].code == StorageCode.CONFLICT
+            with pytest.raises(StorageError) as stale:
+                await cards.delete(owner, deck.id, first.id, 1)
+            assert stale.value.code == StorageCode.CONFLICT
+            with pytest.raises(StorageError) as unauthorized:
+                await cards.delete(foreign, deck.id, first.id, 2)
+            assert unauthorized.value.code == StorageCode.NOT_FOUND
+            await cards.delete(owner, deck.id, first.id, 2)
+            with pytest.raises(StorageError) as deleted:
+                await cards.create(owner, deck.id, "first", content)
+            assert deleted.value.code == StorageCode.NOT_FOUND
+            remaining = await cards.create(owner, deck.id, "remaining", formula)
+            await decks.delete(owner, deck.id)
+            assert await cards.list(owner, deck.id) == ()
+            with pytest.raises(StorageError):
+                await cards.create(owner, deck.id, "remaining", formula)
+            async with sessions() as session:
+                stored = await session.get(ManualCard, remaining.id)
+                assert stored is not None and stored.content is None and stored.fingerprint is None
+
+    run_case(business_db, run)

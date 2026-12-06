@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
 from classroom.domain.lesson import DomainModel, checked_text
+from classroom.storage.cards import clear_deck_cards
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.models import Base
 from classroom.storage.repository import Repository, as_utc, now
@@ -120,3 +121,4 @@ class DeckRepository(Repository):
                 raise StorageError(StorageCode.NOT_FOUND)
             row = await owned_deck(session, owner, identifier)
             row.title = None
+            await clear_deck_cards(session, identifier)

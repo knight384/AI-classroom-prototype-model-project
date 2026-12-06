@@ -35,3 +35,49 @@ test("flashcard deck commands use the signed same-origin gateway", async ({ page
   expect(await list.json()).toEqual([]);
   expect((await page.request.post(collection, { headers, data })).status()).toBe(404);
 });
+
+
+test("manual flashcards can be reopened, searched, edited and removed on mobile", async ({ page }) => {
+  await page.goto("/flashcards");
+  await expect(page).toHaveURL(/\/auth\/login$/);
+  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Your learner account is active.")).toBeVisible();
+  await page.goto("/flashcards");
+  await page.getByLabel("New deck name").fill("Ohm's law practice");
+  await page.getByRole("button", { name: "Create deck" }).click();
+  await page.getByLabel("Card type").selectOption("cloze");
+  await page.getByLabel("Prompt", { exact: true }).fill("Voltage measures [...].");
+  await page.getByLabel("Answer", { exact: true }).fill("potential difference");
+  await page.getByRole("button", { name: "Add card", exact: true }).click();
+  await expect(page.getByText("Card added.")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Ohm's law practice", exact: true }).click();
+  const reveal = page.getByText("Reveal answer", { exact: true });
+  await expect(page.getByText("potential difference", { exact: true })).toBeHidden();
+  await reveal.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("potential difference", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  if (process.env.FLASHCARD_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.FLASHCARD_SCREENSHOTS + "/cloze-deck-mobile.png", fullPage: true });
+  }
+  await page.getByLabel("Search cards").fill("resistor");
+  await expect(page.getByText("No cards match your search.")).toBeVisible();
+  await page.getByLabel("Search cards").clear();
+  await page.getByRole("button", { name: "Edit card" }).click();
+  await expect(page.getByLabel("Prompt", { exact: true })).toBeFocused();
+  await page.getByLabel("Card type").selectOption("formula");
+  await page.getByLabel("Prompt", { exact: true }).fill("Ohm's law formula");
+  await page.getByLabel("Formula or explanation").fill("V = I × R");
+  await page.getByRole("button", { name: "Save card" }).click();
+  await expect(page.getByText("Card updated.")).toBeVisible();
+  await expect(page.getByText("Ohm's law formula", { exact: true })).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete card" }).click();
+  await expect(page.getByText("No cards in this deck yet.")).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete deck" }).click();
+  await expect(page.getByText("No decks yet.")).toBeVisible();
+});

@@ -23,6 +23,8 @@ const tutorJob = new RegExp("^" + tutorCollection + "/" + ID + "/turn-jobs/" + I
 const tutorTurn = new RegExp("^" + tutorCollection + "/" + ID + "/turns$");
 const decks = "study/decks";
 const deck = new RegExp("^" + decks + "/" + ID + "$");
+const deckCards = new RegExp("^" + decks + "/" + ID + "/cards$");
+const cardCommand = new RegExp("^" + decks + "/" + ID + "/cards/" + ID + "/(edit|remove)$");
 const deckTitle = new RegExp("^" + decks + "/" + ID + "/title$");
 const notesCollection = "study/notes";
 const noteJobs = notesCollection + "/generation-jobs";
@@ -83,9 +85,9 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
   const upload = method === "POST" && path === studyCollection;
   const resourceDelete = method === "DELETE" && (studyDocument.test(path) || tutorConversation.test(path) || noteResource.test(path) || noteJob.test(path) || savedVisual.test(path) || deck.test(path));
   const allowed = method === "GET"
-    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || tutorJobs.test(path) || tutorJob.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path) || path === noteJobs || noteJob.test(path) || path === visualJobs || visualJob.test(path) || path === savedVisuals || savedVisual.test(path) || path === decks || /^study\/visuals\/(electric-circuits|ohms-law|electric-power)$/.test(path)
+    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || tutorJobs.test(path) || tutorJob.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path) || path === noteJobs || noteJob.test(path) || path === visualJobs || visualJob.test(path) || path === savedVisuals || savedVisual.test(path) || path === decks || deckCards.test(path) || /^study\/visuals\/(electric-circuits|ohms-law|electric-power)$/.test(path)
     : method === "POST"
-      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || tutorJobs.test(path) || path === notesCollection || path === noteJobs || noteResource.test(path) || path === savedVisuals || path === visualJobs || path === decks || deckTitle.test(path)
+      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || tutorJobs.test(path) || path === notesCollection || path === noteJobs || noteResource.test(path) || path === savedVisuals || path === visualJobs || path === decks || deckTitle.test(path) || deckCards.test(path) || cardCommand.test(path)
       : resourceDelete || (method === "DELETE" && path === "me/memory");
   if (!allowed) return resultError(404, "not_found", "Resource not found.");
 
@@ -151,11 +153,11 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
       }
     }
     const upstream = await fetch(url, { method, headers, body, cache: "no-store", redirect: "error", signal: deadline });
-    if (resourceDelete && upstream.status === 204) return new Response(null, { status: 204, headers: cache });
+    if ((resourceDelete || (method === "POST" && cardCommand.test(path) && path.endsWith("/remove"))) && upstream.status === 204) return new Response(null, { status: 204, headers: cache });
     if (!/^application\/json(?:;|$)/i.test(upstream.headers.get("content-type") ?? "")) {
       return resultError(503, "gateway_unavailable", "The classroom API response is unavailable.");
     }
-    const content = await bounded(upstream.body, tutorConversation.test(path) || tutorTurn.test(path) ? 1_048_576 : 524288, deadline);
+    const content = await bounded(upstream.body, tutorConversation.test(path) || tutorTurn.test(path) || deckCards.test(path) ? 1_048_576 : 524288, deadline);
     const reply = new Headers({ ...cache, "Content-Type": "application/json" });
     const retryAfter = upstream.headers.get("retry-after");
     if (retryAfter && /^\d{1,4}$/.test(retryAfter)) reply.set("Retry-After", retryAfter);
