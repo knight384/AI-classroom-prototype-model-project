@@ -1,16 +1,40 @@
 const roles = {
-  teacher: { label: "Teacher", icon: "✦", color: "text-primary bg-[var(--accent)]" },
-  classmate: { label: "Classmate", icon: "◌", color: "text-[var(--ai)] bg-[var(--ai-surface)]" },
-  quiz: { label: "Quiz Master", icon: "?", color: "text-[var(--warning)] bg-background" },
-  tracker: { label: "Tracker", icon: "✓", color: "text-[var(--success)] bg-background" },
+  teacher: {
+    label: "Teacher", color: "text-primary bg-[var(--accent)]",
+    details: "M7 10V8l2-3h6l2 3v2 M8 10h8 M7 21v-2l5-3 5 3v2 M10 19h4",
+  },
+  classmate: {
+    label: "Classmate", color: "text-[var(--ai)] bg-[var(--ai-surface)]",
+    details: "M7 10V8l3-3 2 2 2-2 3 3v2 M5 9v4h2m10-4h2v4h-2 M7 21v-2l5-3 5 3v2",
+  },
+  quiz: {
+    label: "Quiz Master", color: "text-[var(--warning)] bg-background",
+    details: "M7 10V7l5-2 5 2v3 M8 11h3m2 0h3 M7 21v-2l5-3 5 3v2 M12 17v4",
+  },
+  tracker: {
+    label: "Tracker", color: "text-[var(--success)] bg-background",
+    details: "M7 10V8l2-3 3 1 3-1 2 3v2 M7 12h3l1-2h2l1 2h3 M7 21v-2l5-3 5 3v2",
+  },
 };
 
-export function AgentLabel({ role }: { role: keyof typeof roles }) {
-  const { label, icon, color } = roles[role];
-  return <div className="flex items-center gap-3 font-semibold">
-    <span aria-hidden="true" className={"grid h-10 w-10 place-items-center rounded-xl text-xl " + color}>{icon}</span>
-    {label}
-  </div>;
+export type AgentRole = keyof typeof roles;
+
+export function AgentPortrait({ role, speaking = false }: { role: AgentRole; speaking?: boolean }) {
+  const { color, details } = roles[role];
+  return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
+    className={"h-10 w-10 shrink-0 rounded-xl " + color + (speaking ? " motion-safe:animate-pulse" : "")}
+    fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M7 10v2a5 5 0 0 0 10 0v-2" />
+    <path d={details} />
+    <path d={speaking ? "M11 13h2v2h-2z" : "M11 14q1 1 2 0"} />
+  </svg>;
+}
+
+export function AgentLabel({ role }: { role: AgentRole }) {
+  return <p className="flex items-center gap-3 font-semibold">
+    <AgentPortrait role={role} />
+    {roles[role].label}
+  </p>;
 }
 
 /** Render a deliberately limited block format as React text nodes. */

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
+import { AgentPortrait, type AgentRole } from "@/components/workspace/content";
 import { browserVoice, transcriptLimit, type VoiceProvider } from "@/lib/voice";
 
 type Status = Parameters<Parameters<VoiceProvider["narrate"]>[1]>[0];
@@ -75,7 +76,7 @@ export function VoiceDictation({ disabled, onConfirm }: { disabled: boolean; onC
   </section>;
 }
 
-export function VoiceNarration({ text, label }: { text: string; label: string }) {
+export function VoiceNarration({ text, label, role }: { text: string; label: string; role?: AgentRole }) {
   const voice = useVoiceSession();
   const supported = useSyncExternalStore(subscribeVoices, browserVoice.canNarrate, noVoiceOnServer);
   return <section className="flex flex-wrap items-center gap-2" aria-label={label}>
@@ -84,6 +85,7 @@ export function VoiceNarration({ text, label }: { text: string; label: string })
         if (voice.busy) { voice.cancel(); return; }
         voice.connect((observe) => browserVoice.narrate(text, observe));
       }}>{voice.busy ? "Stop narration" : label}</button>}
+    {role && voice.busy && <AgentPortrait role={role} speaking={voice.status === "active"} />}
     {voice.busy && <p role="status">{voice.status === "active" ? "Speaking." : "Preparing narration…"}</p>}
     {voice.status === "unavailable" && <p role="status">Local narration could not play. The text is still available.</p>}
   </section>;

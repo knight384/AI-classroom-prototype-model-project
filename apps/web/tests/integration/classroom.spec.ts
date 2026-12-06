@@ -26,6 +26,14 @@ test("real worker scores, adapts and clears memory while preserving owned histor
   await page.goto("/classroom");
   await page.getByRole("button", { name: "Start Ohm's law" }).click();
   await expect(page.getByRole("heading", { name: "Practice assessment" })).toBeVisible({ timeout: 15_000 });
+  for (const role of ["Teacher", "Classmate", "Quiz Master"]) {
+    const label = page.getByText(role, { exact: true }).first();
+    await expect(label).toBeVisible();
+    await expect(label.locator("svg")).toHaveAttribute("aria-hidden", "true");
+  }
+  if (process.env.CHARACTER_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.CHARACTER_SCREENSHOTS + "/classroom-portraits.png", fullPage: true });
+  }
   const firstLesson = page.url();
   const lessonId = firstLesson.split("/").at(-1);
   const gatewayLesson = "/api/classroom/lessons/" + lessonId;
@@ -46,6 +54,7 @@ test("real worker scores, adapts and clears memory while preserving owned histor
   await page.getByRole("button", { name: "Check submission and retry" }).click();
   await expect(page.getByText("2 of 3 correct")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("Possible misconception", { exact: true })).toBeVisible();
+  await expect(page.getByText("Tracker", { exact: true }).first().locator("svg")).toHaveAttribute("aria-hidden", "true");
 
   await context.clearCookies();
   expect((await page.request.get(gatewayLesson)).status()).toBe(401);
