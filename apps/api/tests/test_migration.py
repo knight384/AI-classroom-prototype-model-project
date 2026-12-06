@@ -20,7 +20,7 @@ def assert_revision(settings_url: str, inspection_url: str, monkeypatch):
     try:
         with engine.connect() as db:
             assert db.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == (
-                "0014_private_originals"
+                "0016_visual_generation"
             )
     finally:
         engine.dispose()

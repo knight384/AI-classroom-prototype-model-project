@@ -306,6 +306,9 @@ class StudyRepository(Repository):
             await invalidate_commands(session, owner, document=document)
             await withdraw_document(session, owner, document)
             await invalidate_note_commands(session, owner, document=document)
+            from classroom.storage.visuals import withdraw_document_visuals
+
+            await withdraw_document_visuals(session, owner, document)
             await withdraw_notes(session, owner, document)
             await session.execute(
                 Job.__table__.delete().where(

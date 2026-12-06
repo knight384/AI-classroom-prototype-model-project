@@ -21,5 +21,57 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   }
   await page.getByLabel("Reviewed topic").selectOption("electric-power");
   await expect(page.getByRole("heading", { name: "Calculate electrical power" })).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("Step 1 of 2");
+  await expect(page.getByText("Step 1 of 2", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Save visual" }).click();
+  await expect(page.getByText("Visual saved.")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Electric power", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Calculate electrical power" })).toBeVisible();
+  if (process.env.VISUAL_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/saved-visual-mobile.png", fullPage: true });
+  }
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete saved Electric power" }).click();
+  await expect(page.getByText("No saved visuals yet.")).toBeVisible();
+  const origin = new URL(page.url()).origin;
+  const upload = await page.request.post("/api/classroom/study/documents", {
+    headers: { Origin: origin, "Content-Type": "text/plain", "X-Document-Name": "Visual-source.txt",
+      "Idempotency-Key": crypto.randomUUID() },
+    data: Buffer.from("Voltage measures potential difference."),
+  });
+  expect(upload.status()).toBe(202);
+  const document = await upload.json();
+  await expect.poll(async () => (await page.request.get(
+    "/api/classroom/study/documents/" + document.id + "/pages/1",
+  )).status()).toBe(200);
+  await page.reload();
+  await page.getByLabel("Source type").selectOption("documents");
+  await page.getByLabel("Source", { exact: true }).selectOption(document.id);
+  await page.getByLabel("Focus question").fill("How do we explain voltage?");
+  const accepted = page.waitForResponse((response) =>
+    response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/visual-jobs"),
+  );
+  await page.getByRole("button", { name: "Generate visual" }).click();
+  expect((await accepted).status()).toBe(202);
+  await expect(page.getByRole("heading", { name: "Understand voltage" })).toBeVisible();
+  await expect(page.getByText("<script>inert visual fixture</script>", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Visual-source.txt, page or slide 1" })).toBeVisible();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect(page.getByLabel("Whiteboard zoom")).toHaveText("125%");
+  await page.getByRole("button", { name: "Pan right" }).click();
+  await expect.poll(() => page.getByRole("region", { name: "Visual whiteboard" })
+    .evaluate((board) => board.scrollLeft)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Reset view" }).click();
+  await expect(page.getByLabel("Whiteboard zoom")).toHaveText("100%");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+
+  if (process.env.VISUAL_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/generated-visual-mobile.png", fullPage: true });
+  }
+  expect((await page.request.delete("/api/classroom/study/documents/" + document.id,
+    { headers: { Origin: origin } })).status()).toBe(204);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Voltage visual", exact: true })).toHaveCount(0);
+
+
 });

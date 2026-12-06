@@ -11,7 +11,7 @@ The current authorization covers milestones 3I through 3M. The [authoritative co
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
 | 3I | Stable local implementation boundary | [Phase 3I report](PHASE_3I_REPORT.md). JPEG and PNG OCR and the release-acceptance gates remain open. |
-| 3J | In progress | [Phase 3J report](PHASE_3J_REPORT.md). Reviewed-topic visuals are implemented and verified. Next add owner-bound saved visuals from lessons and study materials, then whiteboard controls and durable video rendering. |
+| 3J | In progress | [Phase 3J report](PHASE_3J_REPORT.md). Reviewed scenes, private saved visuals, leased source-bound generation, whiteboard navigation and storyboards are implemented. Next add durable video rendering, private playback and annotations. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
 | 3M | Pending | Advanced integration, security, performance and final verification. |
@@ -81,3 +81,21 @@ The database-backed private originals adapter, configurable owner quotas and opt
 The final full backend rerun passed 225 cases across SQLite and PostgreSQL. The opt-in conversation, note and pending-generation expiry follow-up passed 13 affected cases. Standalone Chromium passed 23 cases and integrated Chromium passed four, each with exit code 0. Retain the open OCR and release-acceptance gates.
 
 Phase 3J starts with an authenticated, validated visual-scene contract and deterministic reviewed-topic examples. Teacher and document generation, saved resources, the whiteboard and the durable video pipeline follow that checkpoint. The requirements for Phases 3K through 3M remain in the authoritative continuation brief.
+
+## PR #18 merge and hosted verification
+
+PR #18 merged into main at be134fbc39615be3fe803341c670492d36d2208e. The development branch was fast-forwarded from 66fb6a0 to that merge after fetching and confirming ancestry. Post-merge [Foundation run 47599497432](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47599497432) succeeded with 234 backend tests in 63.83 seconds, 23 Chromium regression cases in 41.4 seconds, five integrated browser scenarios in 33.7 seconds, and successful frontend verification. The existing OCR and release-acceptance gates remain open.
+
+## Phase 3J saved visuals checkpoint
+
+The authenticated visual workspace can save, reopen and delete private reviewed-topic snapshots. The signed SQLite and PostgreSQL replay, ownership and deletion checks passed. Next extend the saved-resource contract with source provenance for completed owned lessons, then authorized private documents. Use the existing leased queue and transactional publication for generation, and invalidate commands and saved outputs when a source is removed. Continue with whiteboard controls and durable deterministic video rendering after that.
+
+## Phase 3J source-bound generation checkpoint
+
+Private lesson and document visual generation uses the existing leased worker and fenced publication. The workspace supports accessible zoom and pan. A signed storyboard endpoint derives deterministic shots, a transcript and WebVTT from validated scenes.
+
+Next implement durable video commands and a bounded deterministic renderer, then owner-only playback and cancellation, source withdrawal tests and whiteboard annotations. Phases 3K through 3M follow Phase 3J verification. Keep one graph worker per database and all existing acceptance gates open.
+
+Local checkpoint d736bc4 includes the source-bound visual implementation and a verified mobile screenshot. The full backend regression passed 238 cases. A separate renderer probe encoded 48 fixed frames from reviewed Ohm's law data into silent VP9 WebM. Resume with the owner-scoped video job and media migration and the bounded renderer adapter. Connect them using the queue's independent lease and fenced completion, then verify withdrawal during rendering before exposing playback.
+
+Verification remains open for standalone Windows Chromium. All five signed integrated scenarios passed. The isolated standalone run emitted 20 passes and three assessment failures, then required interruption during teardown. Keep the existing deadlines, use a fresh standalone test server without integration environment variables, and retain traces on the next regression run.
