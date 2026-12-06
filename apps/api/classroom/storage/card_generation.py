@@ -8,24 +8,34 @@ from uuid import UUID, uuid4
 
 from pydantic import Field, ValidationError
 from sqlalchemy import JSON, ForeignKey, String, UniqueConstraint, delete, select, update
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Mapped, mapped_column
 
 from classroom.domain.lesson import DomainModel
 from classroom.job_contracts import JobError, JobKind, JobState, Lease
-from classroom.note_contracts import LessonNoteSource, TopicNoteSource
+from classroom.note_contracts import DocumentNoteSource, LessonNoteSource, TopicNoteSource
 from classroom.providers.contracts import GenerationRequest
 from classroom.storage.api_reads import ClassroomReads
-from classroom.storage.cards import CardContent, CardProvenance, CardView, ManualCard, store_card
+from classroom.storage.cards import (
+    CardContent,
+    CardProvenance,
+    CardView,
+    DocumentCardCitation,
+    ManualCard,
+    store_card,
+)
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.decks import owned_deck
 from classroom.storage.fencing import active_lease, complete_study_job
 from classroom.storage.models import Base, Job, Learner, Lesson
 from classroom.storage.repository import Repository, now
+from classroom.study_retrieval import retrieve
 from classroom.tutor import ProviderFactory
 from classroom.visuals import reviewed_visual
 
-Source = Annotated[LessonNoteSource | TopicNoteSource, Field(discriminator="kind")]
+Source = Annotated[
+    LessonNoteSource | TopicNoteSource | DocumentNoteSource, Field(discriminator="kind")
+]
 
 
 class CardGenerationRequest(DomainModel):
@@ -48,6 +58,7 @@ class ReviewCard(DomainModel):
     state: Literal["draft", "accepted", "rejected"]
     content: CardContent | None
     card_id: UUID | None = None
+    citation: DocumentCardCitation | None = None
 
 
 class CardGenerationView(DomainModel):
@@ -75,6 +86,19 @@ class FlashcardGeneration(Base):
 async def check_source(session: AsyncSession, owner: UUID, source: Source) -> None:
     if isinstance(source, TopicNoteSource):
         reviewed_visual(source.topic)
+    elif isinstance(source, DocumentNoteSource):
+        from classroom.storage.study import StudyDocument
+
+        wanted = set(source.documents)
+        rows = await session.scalars(
+            select(StudyDocument.id).where(
+                StudyDocument.owner_id == owner,
+                StudyDocument.id.in_(wanted),
+                StudyDocument.status == "ready",
+            )
+        )
+        if set(rows) != wanted:
+            raise StorageError(StorageCode.NOT_FOUND)
     elif (
         await session.scalar(
             select(Lesson.id).where(
@@ -241,7 +265,9 @@ class CardGenerationRepository(Repository):
                 raise JobError("lease_lost")
             return (await live(session, lease.owner_id, deck, lease.job_id))[2]
 
-    async def publish(self, lease: Lease, cards: GeneratedCards) -> None:
+    async def publish(
+        self, lease: Lease, cards: GeneratedCards, citations: tuple[DocumentCardCitation, ...]
+    ) -> None:
         if active_lease.get() != lease or lease.kind != JobKind.FLASHCARD:
             raise JobError("lease_lost")
         async with self._owned_write(lease.owner_id) as (session, _):
@@ -256,7 +282,11 @@ class CardGenerationRepository(Repository):
             row, _, _ = await live(session, lease.owner_id, deck, lease.job_id)
             row.review = [
                 ReviewCard(
-                    index=index, evidence=card.evidence, content=card.content, state="draft"
+                    index=index,
+                    evidence=card.evidence,
+                    content=card.content,
+                    state="draft",
+                    citation=citations[card.evidence - 1] if citations else None,
                 ).model_dump(mode="json")
                 for index, card in enumerate(cards.cards)
             ]
@@ -283,6 +313,15 @@ class CardGenerationRepository(Repository):
                 raise StorageError(StorageCode.CONFLICT)
             accepted = None
             if content is not None:
+                source = body.source
+                if isinstance(source, DocumentNoteSource):
+                    if item.citation is None or item.citation.document_id not in source.documents:
+                        raise StorageError(StorageCode.INCONSISTENT)
+                    source_id = str(item.citation.document_id)
+                elif isinstance(source, LessonNoteSource):
+                    source_id = str(source.lesson)
+                else:
+                    source_id = source.topic
                 accepted = await store_card(
                     session,
                     deck,
@@ -291,10 +330,9 @@ class CardGenerationRepository(Repository):
                     generation_id=job_id,
                     provenance=CardProvenance(
                         source_kind=body.source.kind,
-                        source_id=str(body.source.lesson)
-                        if isinstance(body.source, LessonNoteSource)
-                        else body.source.topic,
+                        source_id=source_id,
                         evidence=item.evidence,
+                        citation=item.citation,
                     ),
                 )
             review[index] = item.model_copy(
@@ -309,7 +347,7 @@ class CardGenerationRepository(Repository):
 
 
 async def invalidate_batches(
-    session: AsyncSession, owner: UUID, *, deck: UUID | None = None
+    session: AsyncSession, owner: UUID, *, deck: UUID | None = None, document: UUID | None = None
 ) -> None:
     statement = select(FlashcardGeneration).where(
         FlashcardGeneration.owner_id == owner,
@@ -318,8 +356,12 @@ async def invalidate_batches(
     if deck is not None:
         statement = statement.where(FlashcardGeneration.deck_id == deck)
     for batch in await session.scalars(statement):
-        source = CardGenerationRequest.model_validate(batch.source).source
-        if deck is None and isinstance(source, LessonNoteSource):
+        assert batch.source is not None
+        source = batch.source["source"]
+        documents = source.get("documents", [])
+        if document is not None and str(document) not in documents:
+            continue
+        if deck is None and (document is not None or source["kind"] == "lesson"):
             await session.execute(
                 update(ManualCard)
                 .where(
@@ -334,7 +376,22 @@ async def invalidate_batches(
                     revision=ManualCard.revision + 1,
                 )
             )
-        batch.source = None
+        # Preserve source IDs only while accepted document cards still need withdrawal.
+        if document is None and deck is None and documents:
+            kept = await session.scalar(
+                select(ManualCard.id)
+                .where(
+                    ManualCard.deck_id == batch.deck_id,
+                    ManualCard.generation_id == batch.id,
+                    ManualCard.content.is_not(None),
+                )
+                .limit(1)
+            )
+            batch.source = (
+                {"source": {"kind": "documents", "documents": documents}} if kept else None
+            )
+        else:
+            batch.source = None
         batch.review = None
         await session.execute(
             delete(Job).where(
@@ -350,11 +407,29 @@ async def generate_cards(
     owner: UUID,
     provider: ProviderFactory,
     reads: ClassroomReads | None,
-) -> GeneratedCards:
+    sessions: async_sessionmaker[AsyncSession],
+) -> tuple[GeneratedCards, tuple[DocumentCardCitation, ...]]:
     source = body.source
+    citations = ()
     if isinstance(source, TopicNoteSource):
         scene = reviewed_visual(source.topic)
         excerpts = [step.model_dump(mode="json") for step in scene.steps]
+    elif isinstance(source, DocumentNoteSource):
+        from classroom.storage.study import StudyRepository
+
+        passages = await retrieve(StudyRepository(sessions), owner, source.documents, source.focus)
+        if not passages:
+            raise StorageError(StorageCode.INVALID_INPUT)
+        excerpts = [passage.text for passage in passages]
+        citations = tuple(
+            DocumentCardCitation(
+                passage_id=passage.id,
+                document_id=passage.document_id,
+                page=passage.page,
+                offset=passage.offset,
+            )
+            for passage in passages
+        )
     else:
         if reads is None:
             raise StorageError(StorageCode.UNAVAILABLE)
@@ -383,4 +458,4 @@ async def generate_cards(
         card.evidence > len(excerpts) for card in result.cards
     ):
         raise JobError("invalid_tutor_evidence")
-    return result
+    return result, citations

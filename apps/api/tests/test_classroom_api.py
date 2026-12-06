@@ -290,6 +290,7 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 accepted_card = await send("POST", review_path, body=batch["cards"][0]["content"])
                 assert accepted_card.status_code == 200
                 assert accepted_card.json()["provenance"] == {
+                    "citation": None,
                     "source_kind": "lesson",
                     "source_id": first_id,
                     "evidence": 1,

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { CardGeneration } from "@/components/workspace/card-generation";
@@ -221,7 +222,7 @@ export function FlashcardWorkspace() {
             {matches?.map((card) => <li key={card.id} className="grid min-w-0 gap-2 rounded-xl border border-border p-4">
               <p className="text-sm text-muted-foreground">{kinds[card.content.kind]}</p>
               <p className="whitespace-pre-wrap font-semibold [overflow-wrap:anywhere]">{card.content.prompt}</p>
-              {card.provenance && <p className="text-sm text-muted-foreground">
+              {card.provenance?.citation ? <Link className="underline text-sm" href={`/study?document=${card.provenance.citation.document_id}&page=${card.provenance.citation.page}`}>Source page {card.provenance.citation.page}</Link> : card.provenance && <p className="text-sm text-muted-foreground">
                 From a {card.provenance.source_kind === "lesson" ? "completed lesson" : "reviewed topic"} · Source excerpt {card.provenance.evidence}
               </p>}
               <details>

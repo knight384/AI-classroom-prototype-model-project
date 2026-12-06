@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { classroomApi } from "@/lib/classroom-api";
-import { studyRequest } from "@/lib/study-api";
+import { studyApi, studyRequest, type StudyDocument } from "@/lib/study-api";
 import type { components } from "@/types/api.generated";
 
 type Batch = components["schemas"]["CardGenerationView"];
@@ -29,6 +29,10 @@ function CardDraft({ draft, busy, decide }: {
   return <form className="grid min-w-0 gap-2 rounded-lg border border-border p-3"
     onSubmit={(event) => { event.preventDefault(); decide(content); }}>
     <p className="text-sm text-muted-foreground">Draft {draft.index + 1} · Source excerpt {draft.evidence}</p>
+    {draft.citation && <Link className="underline"
+      href={`/study?document=${draft.citation.document_id}&page=${draft.citation.page}`}>
+      Open source page {draft.citation.page}
+    </Link>}
     <label className="grid gap-1">Draft prompt
       <textarea className="field w-full" required maxLength={500} value={content.prompt}
         onChange={(event) => setContent({ ...content, prompt: event.target.value })} />
@@ -54,8 +58,11 @@ export function CardGeneration({ path, disabled, onAccepted }: {
 }) {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [documents, setDocuments] = useState<StudyDocument[]>([]);
+  const [focus, setFocus] = useState("");
+  const [documentError, setDocumentError] = useState(false);
   const [lessonError, setLessonError] = useState(false);
-  const [kind, setKind] = useState<"topic" | "lesson">("topic");
+  const [kind, setKind] = useState<"topic" | "lesson" | "documents">("topic");
   const [source, setSource] = useState<string>(topics[0][0]);
   const [count, setCount] = useState(3);
   const [busy, setBusy] = useState(false);
@@ -71,6 +78,10 @@ export function CardGeneration({ path, disabled, onAccepted }: {
     void classroomApi.history({ limit: 50 }, abort.signal).then(
       ({ items }) => { if (!abort.signal.aborted) setLessons(items.filter((item) => item.status === "completed")); },
       () => { if (!abort.signal.aborted) setLessonError(true); },
+    );
+    void studyApi.list(abort.signal).then(
+      (rows) => { if (!abort.signal.aborted) setDocuments(rows.filter((row) => row.status === "ready")); },
+      () => { if (!abort.signal.aborted) setDocumentError(true); },
     );
     return () => { abort.abort(); operation.current?.abort(); };
   }, []);
@@ -126,7 +137,8 @@ export function CardGeneration({ path, disabled, onAccepted }: {
     <h3 id="card-generation" className="text-lg font-semibold">Generate flashcard drafts</h3>
     <form className="grid gap-2" onSubmit={(event) => {
       event.preventDefault();
-      const input = kind === "topic" ? { kind, topic: source } : { kind, lesson: source };
+      const input = kind === "topic" ? { kind, topic: source }
+        : kind === "lesson" ? { kind, lesson: source } : { kind, documents: [source], focus };
       void run<Batch>(path, { source: input, count }, (batch) => {
         setBatches((rows) => [batch, ...rows.filter((row) => row.id !== batch.id)]);
         setNotice("Flashcard generation queued.");
@@ -141,17 +153,24 @@ export function CardGeneration({ path, disabled, onAccepted }: {
         }}>
         <option value="topic">Reviewed topic</option>
         <option value="lesson">Completed lesson</option>
+        <option value="documents">Private study document</option>
       </select>
       {kind === "lesson" && lessonError && <p role="status">Could not load completed lessons.</p>}
+      {kind === "documents" && documentError && <p role="status">Could not load study documents.</p>}
       <label htmlFor="generation-source">Source</label>
       <select id="generation-source" className="field" required value={source}
         onChange={(event) => setSource(event.target.value)}>
-        {kind === "lesson" && <option value="">Choose a completed lesson</option>}
+        {kind !== "topic" && <option value="">Choose a source</option>}
         {kind === "topic" ? topics.map(([id, label]) => <option key={id} value={id}>{label}</option>)
-          : lessons.map((lesson) => <option key={lesson.lesson_id} value={lesson.lesson_id}>
+          : kind === "lesson" ? lessons.map((lesson) => <option key={lesson.lesson_id} value={lesson.lesson_id}>
             {lesson.topic_id} ({lesson.created_at.slice(0, 10)})
-          </option>)}
+          </option>) : documents.map((document) => <option key={document.id} value={document.id}>{document.name}</option>)}
       </select>
+      {kind === "documents" && <>
+        <label htmlFor="generation-focus">Passage search terms</label>
+        <input id="generation-focus" className="field" required maxLength={500} value={focus}
+          onChange={(event) => setFocus(event.target.value)} />
+      </>}
       <label htmlFor="generation-count">Maximum cards</label>
       <input id="generation-count" className="field w-24" type="number" min={1} max={6} required
         value={count || ""} onChange={(event) => setCount(Number(event.target.value))} />
@@ -172,7 +191,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
       if (drafts.length === 0 && batch.state !== "failed" && batch.state !== "recovery_required") return null;
       return <section key={batch.id} className="grid min-w-0 gap-2">
         {source.kind === "lesson" ? <Link className="underline" href={"/classroom/" + source.lesson}>Source lesson</Link>
-          : <p>Reviewed source · {topics.find(([id]) => id === source.topic)?.[1]}</p>}
+          : source.kind === "topic" ? <p>Reviewed source · {topics.find(([id]) => id === source.topic)?.[1]}</p> : <p>Private document source</p>}
         {(batch.state === "failed" || batch.state === "recovery_required") && <p role="status">Draft generation could not finish.</p>}
         {drafts.map((draft) => <CardDraft key={draft.index} draft={draft} busy={disabled || busy}
           decide={(content) => {

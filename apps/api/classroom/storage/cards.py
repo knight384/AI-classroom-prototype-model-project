@@ -39,9 +39,17 @@ class CardChange(CardRevision):
     content: CardContent
 
 
+class DocumentCardCitation(DomainModel):
+    passage_id: UUID
+    document_id: UUID
+    page: Annotated[int, Field(ge=1)]
+    offset: Annotated[int, Field(ge=0)]
+
+
 class CardProvenance(DomainModel):
-    source_kind: Literal["topic", "lesson"]
+    source_kind: Literal["topic", "lesson", "documents"]
     source_id: str
+    citation: DocumentCardCitation | None = None
     evidence: Annotated[int, Field(ge=1, le=16)]
 
 

@@ -17,3 +17,5 @@ The isolated installation probe for fsrs 6.3.4 failed because this Windows envir
 ## Review generated drafts
 
 Choose **Generate flashcard drafts** in a private deck, then select a supported reviewed topic or a completed lesson you own. Drafts are stored privately and remain outside the deck until acceptance. Edit the draft fields before accepting. Use **Reject draft** to discard it. Accepted cards show the origin type and excerpt number. Learner self-ratings and scheduler state remain future work.
+
+Choose **Private study document** and enter search terms to generate from matching extracted passages. Drafts and accepted cards link to the cited document page. Removing the selected document withdraws generated cards and drafts from future visits. Cards you created by hand remain available.

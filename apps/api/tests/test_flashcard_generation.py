@@ -133,3 +133,113 @@ def test_flashcard_drafts_are_private_and_fenced(business_db):
             assert await jobs.claim(worker.identity, 60, kind=JobKind.FLASHCARD) is None
 
     run_case(business_db, scenario)
+
+
+def test_document_card_citations_withdraw_only_derived_content(business_db):
+    from hashlib import sha256
+
+    from classroom.note_contracts import DocumentNoteSource
+    from classroom.storage.study import StudyRepository
+
+    async def scenario():
+        owner, other = uuid4(), uuid4()
+        began, finish = asyncio.Event(), asyncio.Event()
+        formula = CardContent(kind="formula", prompt="Voltage equation?", answer="V = I × R")
+
+        class Provider(WorkflowProvider):
+            async def generate_structured(self, request, response_model):
+                assert "Voltage follows Ohm's law" in request.prompt
+                began.set()
+                await finish.wait()
+                return self.response(
+                    GeneratedCards(
+                        cards=(SuggestedCard(content=formula, evidence=1),),
+                    )
+                )
+
+        @asynccontextmanager
+        async def provider():
+            yield Provider()
+
+        async def probe():
+            pass
+
+        async with open_business_database(business_db[1]) as sessions:
+            for identifier in (owner, other):
+                await CatalogRepository(sessions).create_learner(identifier)
+            decks, cards = DeckRepository(sessions), CardRepository(sessions)
+            documents = StudyRepository(sessions)
+            repository, jobs = CardGenerationRepository(sessions), JobRepository(sessions)
+            worker = Worker(jobs, None, Settings(), probe, provider)
+            deck = await decks.create(owner, "study", DeckName(title="Electricity"))
+            foreign = await decks.create(other, "study", DeckName(title="Electricity"))
+            manual = await cards.create(
+                owner,
+                deck.id,
+                "manual",
+                CardContent(
+                    kind="question",
+                    prompt="What is resistance?",
+                    answer="Opposition to current.",
+                ),
+            )
+            data = b"Voltage follows Ohm's law for a resistor at constant temperature."
+            document = await documents.accept(
+                owner,
+                "circuits.txt",
+                "text/plain",
+                sha256(data).hexdigest(),
+                data,
+                uuid4(),
+                3,
+            )
+            request = CardGenerationRequest(
+                source=DocumentNoteSource(
+                    kind="documents",
+                    documents=(document.id,),
+                    focus="voltage resistor",
+                )
+            )
+            with pytest.raises(StorageError):
+                await repository.accept(owner, deck.id, "not-ready", request, 3)
+            extraction = await jobs.claim(worker.identity, 60, kind=JobKind.DOCUMENT)
+            assert extraction is not None
+            await worker.execute(extraction)
+            with pytest.raises(StorageError):
+                await repository.accept(other, foreign.id, "foreign-source", request, 3)
+
+            first = await repository.accept(owner, deck.id, "first", request, 3)
+            finish.set()
+            lease = await jobs.claim(worker.identity, 60, kind=JobKind.FLASHCARD)
+            assert lease is not None
+            await worker.execute(lease)
+            suggestion = (await repository.list(owner, deck.id))[0].cards[0]
+            assert (
+                suggestion.citation is not None and suggestion.citation.document_id == document.id
+            )
+            assert suggestion.citation.page == 1 and suggestion.citation.offset == 0
+            accepted = await repository.decide(owner, deck.id, first.id, 0, formula)
+            assert accepted and accepted.provenance and accepted.provenance.citation
+            await MemoryRepository(sessions).advance_epoch(owner)
+            assert {row.id for row in await cards.list(owner, deck.id)} == {manual.id, accepted.id}
+
+            pending = await repository.accept(owner, deck.id, "pending", request, 3)
+            finish.clear()
+            began.clear()
+            lease = await jobs.claim(worker.identity, 60, kind=JobKind.FLASHCARD)
+            assert lease is not None
+            task = asyncio.create_task(worker.execute(lease))
+            try:
+                await asyncio.wait_for(began.wait(), 15)
+                await documents.delete(owner, document.id)
+            finally:
+                finish.set()
+                await task
+            assert await cards.list(owner, deck.id) == (manual,)
+            assert await repository.list(owner, deck.id) == ()
+            with pytest.raises(StorageError):
+                await repository.decide(owner, deck.id, pending.id, 0, formula)
+            with pytest.raises(StorageError):
+                await repository.accept(owner, deck.id, "pending", request, 3)
+
+    run_case(business_db, scenario)

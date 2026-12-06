@@ -139,3 +139,5 @@ The two Linux Foundation workflows passed at manual-card checkpoint 4950ef1 with
 The bounded isolated investigation passed the classroom scenario and all six previously failing assessment cases. The exact-checkpoint hosted suites also passed. The earlier Windows root cause remains open.
 
 Migration 0019 and the authenticated review controls support durable drafts from reviewed topics and completed owned lessons. Targeted PostgreSQL and SQLite tests and the signed deck walkthrough passed. Next implement private document passage citations and withdrawal, then notes, mistake and misconception adapters. FSRS installation and the remaining Phase 3L and Phase 3M milestones remain open.
+
+Private document flashcard generation is verified with page and passage citations and race-safe withdrawal. Resume with the owned study-note adapter and its revision and source invalidation checks. Then add verified mistake and tentative misconception sources before scheduler integration.

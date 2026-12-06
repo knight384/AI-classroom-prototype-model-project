@@ -132,8 +132,10 @@ class Worker:
                     if key is not None
                     else None
                 )
-                cards = await generate_cards(source, lease.owner_id, self.tutor_provider, reads)
-                await card_jobs.publish(lease, cards)
+                cards, citations = await generate_cards(
+                    source, lease.owner_id, self.tutor_provider, reads, self.jobs.sessions
+                )
+                await card_jobs.publish(lease, cards, citations)
                 return
             if lease.kind in (JobKind.NOTE, JobKind.VISUAL):
                 repository = VisualRepository(self.jobs.sessions)

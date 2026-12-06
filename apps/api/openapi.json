@@ -72,6 +72,7 @@
           "source": {
             "discriminator": {
               "mapping": {
+                "documents": "#/components/schemas/DocumentNoteSource",
                 "lesson": "#/components/schemas/LessonNoteSource",
                 "topic": "#/components/schemas/TopicNoteSource"
               },
@@ -83,6 +84,9 @@
               },
               {
                 "$ref": "#/components/schemas/TopicNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentNoteSource"
               }
             ],
             "title": "Source"
@@ -112,6 +116,7 @@
           "source": {
             "discriminator": {
               "mapping": {
+                "documents": "#/components/schemas/DocumentNoteSource",
                 "lesson": "#/components/schemas/LessonNoteSource",
                 "topic": "#/components/schemas/TopicNoteSource"
               },
@@ -123,6 +128,9 @@
               },
               {
                 "$ref": "#/components/schemas/TopicNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentNoteSource"
               }
             ],
             "title": "Source"
@@ -143,6 +151,16 @@
       "CardProvenance": {
         "additionalProperties": false,
         "properties": {
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentCardCitation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "evidence": {
             "maximum": 16.0,
             "minimum": 1.0,
@@ -156,7 +174,8 @@
           "source_kind": {
             "enum": [
               "topic",
-              "lesson"
+              "lesson",
+              "documents"
             ],
             "title": "Source Kind",
             "type": "string"
@@ -477,6 +496,39 @@
           "created_at"
         ],
         "title": "DeckView",
+        "type": "object"
+      },
+      "DocumentCardCitation": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "passage_id": {
+            "format": "uuid",
+            "title": "Passage Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "passage_id",
+          "document_id",
+          "page",
+          "offset"
+        ],
+        "title": "DocumentCardCitation",
         "type": "object"
       },
       "DocumentNoteSource": {
@@ -1545,6 +1597,16 @@
               }
             ],
             "title": "Card Id"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentCardCitation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "content": {
             "anyOf": [

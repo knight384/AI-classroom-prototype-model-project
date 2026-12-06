@@ -754,7 +754,7 @@ export interface components {
              */
             count: number;
             /** Source */
-            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"];
+            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"];
         };
         /** CardGenerationView */
         CardGenerationView: {
@@ -766,11 +766,12 @@ export interface components {
              */
             id: string;
             /** Source */
-            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"];
+            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"];
             state: components["schemas"]["JobState"];
         };
         /** CardProvenance */
         CardProvenance: {
+            citation?: components["schemas"]["DocumentCardCitation"] | null;
             /** Evidence */
             evidence: number;
             /** Source Id */
@@ -779,7 +780,7 @@ export interface components {
              * Source Kind
              * @enum {string}
              */
-            source_kind: "topic" | "lesson";
+            source_kind: "topic" | "lesson" | "documents";
         };
         /** CardRevision */
         CardRevision: {
@@ -920,6 +921,23 @@ export interface components {
             id: string;
             /** Title */
             title: string;
+        };
+        /** DocumentCardCitation */
+        DocumentCardCitation: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Offset */
+            offset: number;
+            /** Page */
+            page: number;
+            /**
+             * Passage Id
+             * Format: uuid
+             */
+            passage_id: string;
         };
         /** DocumentNoteSource */
         DocumentNoteSource: {
@@ -1298,6 +1316,7 @@ export interface components {
         ReviewCard: {
             /** Card Id */
             card_id?: string | null;
+            citation?: components["schemas"]["DocumentCardCitation"] | null;
             content: components["schemas"]["CardContent"] | null;
             /** Evidence */
             evidence: number;
