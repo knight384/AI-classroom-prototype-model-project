@@ -47,3 +47,7 @@ The first standalone Chromium launch inherited `BROWSER_INTEGRATION_DIR` from th
 A second animation encode produced the same decoded PNG at the three-second mark. This check covers the sampled frame on the local toolchain. The complete renderer and its production determinism still require verification.
 
 The correctly isolated standalone Windows run emitted all 23 test outcomes: 20 passed and three failed. Two cases timed out waiting for Practice assessment. The completed-first-poll trace showed successful topic, lesson acceptance and lesson detail requests, and the snapshot still showed Queued. The uncertain-submission test timed out waiting for the unconfirmed-submission message. The runner stopped emitting output after its last test and was interrupted during teardown, yielding a shell exit code of 1 without a normal Playwright summary. Deadlines and assertions were preserved. The difference between the signed integration pass and the Windows standalone failures remains unexplained.
+
+## Revised acceptance scope
+
+The owner moved production rendering, jobs, storage and playback to [future feature expansion](FUTURE_FEATURE_EXPANSION.md). Earlier checkpoints record historical scope. Current acceptance covers the interactive whiteboard, annotations, deterministic browser animation, diagrams, accessibility and regression verification.

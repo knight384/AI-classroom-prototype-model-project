@@ -15,3 +15,5 @@ From Visual learning, choose a reviewed topic and select **Save visual**. Select
 Choose **Completed classroom lesson** or **Private study document** in Visual learning, select a source and optionally enter a focus. The workspace shows the persisted generation status. Open the result from the private library and follow page or slide citations when the source is a document. Cancelling a pending request or deleting its document prevents a worker from publishing it later.
 
 Use the zoom and pan controls to inspect a scene, or focus the scroll region to pan with the keyboard. The scene remains available as labeled text and data tables. The signed storyboard endpoint derives timed descriptions, a transcript and WebVTT for a saved visual.
+
+Educational video generation is in [future feature expansion](FUTURE_FEATURE_EXPANSION.md).

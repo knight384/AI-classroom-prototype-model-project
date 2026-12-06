@@ -38,8 +38,8 @@ Phases are sequential and each has a reproducible test boundary. Use test double
 | 3G | Authenticated browser regression, accessibility and reliability |
 | 3H | Staging and privacy readiness review before pilot authorization |
 | 3I | Document intelligence, conversational tutoring and study notes |
-| 3J | Educational video, structured visual learning and interactive whiteboards |
-| 3K | Voice interaction, educational podcasts and original AI characters |
+| 3J | Structured visual learning and interactive whiteboards |
+| 3K | Voice tutoring and original AI characters, followed by educational podcasts |
 | 3L | Flashcards, spaced repetition, study planners and mock exams |
 | 3M | Advanced integration, security, performance and final verification |
 
@@ -55,3 +55,5 @@ Phase 3D implements the classroom design system and workspace foundation. The [l
 Phase 3E ships quiz submission and results through the existing API. See the [verification report](PHASE_3E_REPORT.md).
 
 See the [Phase 3 execution tracker](PHASE_3_EXECUTION_STATUS.md) for sequencing, verification and open gates.
+
+The owner deferred educational video generation and video-specific verification to [future feature expansion](FUTURE_FEATURE_EXPANSION.md).
