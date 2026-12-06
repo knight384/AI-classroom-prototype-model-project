@@ -3,6 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, Request, Response
 
 from classroom.http.classroom import Key, Owner
+from classroom.storage.cards import CardChange, CardContent, CardRepository, CardRevision, CardView
 from classroom.storage.decks import DeckName, DeckRepository, DeckView
 
 router = APIRouter(prefix="/v1/study/decks")
@@ -30,4 +31,35 @@ async def rename_deck(identifier: UUID, body: DeckName, request: Request, owner:
 @router.delete("/{identifier}", status_code=204)
 async def delete_deck(identifier: UUID, request: Request, owner: Owner) -> Response:
     await repository(request).delete(owner.learner_id, identifier)
+    return Response(status_code=204)
+
+
+def card_repository(request: Request) -> CardRepository:
+    return CardRepository(request.app.state.classroom_sessions)
+
+
+@router.get("/{identifier}/cards")
+async def list_cards(identifier: UUID, request: Request, owner: Owner) -> tuple[CardView, ...]:
+    return await card_repository(request).list(owner.learner_id, identifier)
+
+
+@router.post("/{identifier}/cards", status_code=201)
+async def create_card(
+    identifier: UUID, body: CardContent, request: Request, owner: Owner, key: Key
+) -> CardView:
+    return await card_repository(request).create(owner.learner_id, identifier, key, body)
+
+
+@router.post("/{identifier}/cards/{card}/edit")
+async def edit_card(
+    identifier: UUID, card: UUID, body: CardChange, request: Request, owner: Owner
+) -> CardView:
+    return await card_repository(request).edit(owner.learner_id, identifier, card, body)
+
+
+@router.post("/{identifier}/cards/{card}/remove", status_code=204)
+async def remove_card(
+    identifier: UUID, card: UUID, body: CardRevision, request: Request, owner: Owner
+) -> Response:
+    await card_repository(request).delete(owner.learner_id, identifier, card, body.revision)
     return Response(status_code=204)
