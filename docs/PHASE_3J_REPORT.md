@@ -47,3 +47,21 @@ The first standalone Chromium launch inherited `BROWSER_INTEGRATION_DIR` from th
 A second animation encode produced the same decoded PNG at the three-second mark. This check covers the sampled frame on the local toolchain. The complete renderer and its production determinism still require verification.
 
 The correctly isolated standalone Windows run emitted all 23 test outcomes: 20 passed and three failed. Two cases timed out waiting for Practice assessment. The completed-first-poll trace showed successful topic, lesson acceptance and lesson detail requests, and the snapshot still showed Queued. The uncertain-submission test timed out waiting for the unconfirmed-submission message. The runner stopped emitting output after its last test and was interrupted during teardown, yielding a shell exit code of 1 without a normal Playwright summary. Deadlines and assertions were preserved. The difference between the signed integration pass and the Windows standalone failures remains unexplained.
+
+## Revised acceptance scope
+
+The owner moved production rendering, jobs, storage and playback to [future feature expansion](FUTURE_FEATURE_EXPANSION.md). Earlier checkpoints record historical scope. Current acceptance covers the interactive whiteboard, annotations, deterministic browser animation, diagrams, accessibility and regression verification.
+
+## Interactive whiteboard checkpoint
+
+The whiteboard now supports step-specific plain-text annotation drafts, an opt-in graph trace, and rendered vector and geometry diagrams paired with coordinate text. Annotation drafts are in memory and clear on visual switch or page exit. The first integrated run caught the existing button display rule overriding the reduced-motion utility. Applying the utility to the trace control container resolved it. The graph also cancels an in-progress trace if reduced motion is enabled.
+
+The rerun passed the signed visual scenario in 28.2 seconds (exit 0). It exercised literal annotation text, per-step draft restoration, clearing on visual switch, animation timing, reduced-motion visibility, mobile reflow and the existing private visual and source-withdrawal checks. [Mobile whiteboard screenshot](phase-3j-screenshots/whiteboard-annotation-mobile.png)
+
+Ruff passed. Targeted backend visual verification passed 10 cases and skipped two PostgreSQL-only cases in 30.30 seconds (exit 0). ESLint and the Next.js production build with TypeScript passed. Changed-document relative links and Git whitespace checks passed. Astryx Core could not be downloaded from its registry. The UI uses the existing project design system.
+
+On the revised build, the three previously failing standalone Windows assessment cases all failed again with original deadlines (exit 1). Two reached quiz submission but missed the final score assertion, and one missed the initial practice view. The first case recorded two successful lesson creations and four HTTP 200 lesson reads, with observed request times from 35 to 162 ms, and no submission request in the retained trace. The uncertain-submission case recorded the intentional test-injected HTTP 503 and no second submission request in the retained trace. The lost-acknowledgment case recorded a successful catalog read. The evidence leaves the root cause unresolved. Preserve both the Windows failures and the successful hosted PR #19 run for the earlier merge snapshot.
+
+The complete current integrated Chromium suite passed all five scenarios in 1.5 minutes (exit 0), including a synthetic vector and geometry scene carried through the real signed gateway, durable worker and scene renderer. The visual scenario verified coordinate alternatives and desktop keyboard focus. [Desktop diagram screenshot](phase-3j-screenshots/whiteboard-diagrams-desktop.png)
+
+GitHub job logs for the PR #19 merge independently confirmed 239 backend cases, 23 Chromium regression cases and five integrated scenarios passed. Those results cover the merge baseline. Phase 3J closeout still requires resolving or isolating the reproducible Windows assessment failures on an equivalent build and completing the outstanding regression checks.

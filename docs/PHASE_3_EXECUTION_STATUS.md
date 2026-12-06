@@ -11,8 +11,8 @@ The current authorization covers milestones 3I through 3M. The [authoritative co
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
 | 3I | Stable local implementation boundary | [Phase 3I report](PHASE_3I_REPORT.md). JPEG and PNG OCR and the release-acceptance gates remain open. |
-| 3J | In progress | [Phase 3J report](PHASE_3J_REPORT.md). Reviewed scenes, private saved visuals, leased source-bound generation, whiteboard navigation and storyboards are implemented. Next add durable video rendering, private playback and annotations. |
-| 3K | Pending | Voice, educational podcasts and original AI characters. |
+| 3J | In progress | [Phase 3J report](PHASE_3J_REPORT.md). Reviewed scenes, private saved visuals, leased source-bound generation, whiteboard navigation and storyboards are implemented. Next add safe annotations, browser animation and diagram enhancements. Video generation is owner-deferred. |
+| 3K | Pending | Voice tutoring and original AI characters first. Educational podcasts follow core voice work. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
 | 3M | Pending | Advanced integration, security, performance and final verification. |
 
@@ -99,3 +99,15 @@ Next implement durable video commands and a bounded deterministic renderer, then
 Local checkpoint d736bc4 includes the source-bound visual implementation and a verified mobile screenshot. The full backend regression passed 238 cases. A separate renderer probe encoded 48 fixed frames from reviewed Ohm's law data into silent VP9 WebM. Resume with the owner-scoped video job and media migration and the bounded renderer adapter. Connect them using the queue's independent lease and fenced completion, then verify withdrawal during rendering before exposing playback.
 
 Verification remains open for standalone Windows Chromium. All five signed integrated scenarios passed. The isolated standalone run emitted 20 passes and three assessment failures, then required interruption during teardown. Keep the existing deadlines, use a fresh standalone test server without integration environment variables, and retain traces on the next regression run.
+
+## Authorized Phase 3 scope revision
+
+PR #19 merged at febc5dc9787706abf7b7f82cd6e31917af064856. The owner reported post-merge Foundation success with 239 backend tests, 23 Chromium tests and five integrated scenarios. Standalone Windows failures require investigation at the original deadlines.
+
+The owner deferred educational video generation and video-specific Phase 3M checks. Earlier checkpoints record historical scope. Resume with step annotations, deterministic browser animation, and diagram and accessibility verification. Core voice tutoring takes priority within 3K. Phase 3L and all existing acceptance gates remain in effect. See [future feature expansion](FUTURE_FEATURE_EXPANSION.md).
+
+GitHub confirmed the [post-merge Foundation workflow](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47613892880) succeeded for the PR #19 merge. This run precedes the revised whiteboard changes.
+
+The whiteboard checkpoint adds plain-text step drafts, deterministic graph tracing, reduced-motion handling, and vector and geometry diagrams. The signed integrated visual walkthrough passed. Phase 3J remains in verification. Next finish Windows assessment investigation and the remaining full regression and diagram accessibility checks before starting Phase 3K voice tutoring. Keep all existing release gates open and one graph worker per database.
+
+The focused standalone Windows rerun reproduced all three assessment failures (exit 1) with original assertions and deadlines. The traces confirm specific missing transitions and do not establish their cause. Resume by comparing timestamped browser actions and gateway request starts on the same build and fixture across Windows and hosted Linux.

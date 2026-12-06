@@ -378,108 +378,13 @@ Use the existing design system.
 
 Preserve source references and resource ownership.
 
-## 3.3 Educational video pipeline
+## 3.3 Revised visual acceptance
 
-Implement:
+The owner deferred educational video generation to [future feature expansion](FUTURE_FEATURE_EXPANSION.md). Preserve existing storyboard, transcript, caption and feasibility evidence. Keep unavailable video features out of navigation. Phase 3M acceptance excludes video-specific functionality.
 
-Teacher explanation
-→ validated storyboard
-→ structured scenes
-→ deterministic animation
-→ optional narration
-→ captions and transcript
-→ video composition
-→ private educational resource.
+Verify typed scenes, equations, diagram rendering, safe annotations, a deterministic browser animation, reduced motion, keyboard navigation, zoom, pan and mobile reflow. Verify source ownership, job recovery, withdrawal, stale publication rejection and unsafe input handling. Capture actual screenshots and record exact verification results. Investigate Windows failures at the original deadlines.
 
-Use durable background jobs.
-
-Evaluate Remotion, FFmpeg and controlled Manim templates.
-
-Choose the simplest suitable implementation.
-
-Do not require every candidate dependency.
-
-Do not use unrestricted text-to-video generation as a mandatory dependency.
-
-## 3.4 Video interface
-
-Implement:
-
-- Private video library.
-- Video-generation requests.
-- Actual processing states.
-- Authorized playback.
-- Playback controls.
-- Captions.
-- Transcript.
-- Lesson associations.
-- Safe regeneration controls.
-- Resource deletion.
-
-Distinguish silent educational animations from narrated videos.
-
-Do not display fake generated videos.
-
-## 3.5 Processing and security limits
-
-Enforce:
-
-- Maximum video duration.
-- Maximum scene count.
-- Rendering deadlines.
-- Output-size limits.
-- Storage quotas.
-- Concurrent rendering limits.
-- Provider budgets.
-- Safe temporary-file cleanup.
-
-Isolate media processing.
-
-Prevent arbitrary code execution and unsafe file access.
-
-Ensure expensive rendering cannot indefinitely block classroom jobs.
-
-## 3.6 Verification and acceptance
-
-Verify:
-
-- Scene schema validation.
-- Invalid scene rejection.
-- Mathematical rendering.
-- Coordinate graphs.
-- Educational diagrams.
-- Animation rendering.
-- Playback.
-- Captions.
-- Resource authorization.
-- Job interruption and recovery.
-- Rendering failure.
-- Resource deletion.
-- Stale-worker invalidation.
-- Processing limits.
-- Unsafe input rejection.
-
-Generate at least one real deterministic educational animation using synthetic physics content when local rendering tools are available.
-
-Distinguish actual rendering from simulated-provider verification.
-
-If narration or an external provider is unavailable, record that limitation.
-
-Do not report full live AI video generation unless the actual pipeline was executed.
-
-Capture actual whiteboard, processing-status and video-player screenshots.
-
-Create:
-
-docs/PHASE_3J_REPORT.md
-
-docs/VISUAL_LEARNING_GUIDE.md
-
-Suggested milestone commit:
-
-feat: implement structured visual learning and educational video generation
-
-Update the execution tracker and continue to Phase 3K.
+Update the [report](PHASE_3J_REPORT.md), [visual guide](VISUAL_LEARNING_GUIDE.md) and execution tracker before Phase 3K.
 
 # 4. Phase 3K — Voice learning, educational podcasts and AI characters
 
@@ -592,6 +497,8 @@ Handle unsupported browsers and denied permissions.
 Do not claim offline transcription if audio is processed remotely.
 
 ## 4.5 Educational podcasts
+
+Prioritize voice tutoring, transcript confirmation, provider-neutral speech and accessible original characters first. Document any further podcast scope deferral separately.
 
 Implement educational podcasts based on:
 
@@ -1086,6 +993,8 @@ Update the execution tracker and continue to Phase 3M.
 
 # 6. Phase 3M — Advanced platform integration and final verification
 
+Integrate and verify the active Phase 3 capabilities. Educational video generation, rendering, storage, playback, and their release checks are in the [future expansion backlog](FUTURE_FEATURE_EXPANSION.md).
+
 ## 6.1 Unified navigation
 
 Integrate all implemented capabilities into one application.
@@ -1097,7 +1006,6 @@ LEARN
 - Dashboard.
 - AI Classroom.
 - Ask Anything.
-- Educational Videos.
 - Educational Podcasts.
 - Interactive Whiteboard.
 
@@ -1168,7 +1076,7 @@ Uploaded document
 → source-linked flashcards.
 
 Teacher explanation
-→ visual resource or educational video.
+→ visual resource.
 
 Classroom discussion
 → educational podcast.
@@ -1238,7 +1146,6 @@ Review all data categories:
 - Examination attempts.
 - Audio recordings.
 - Podcasts.
-- Videos.
 - Derived misconception resources.
 
 Implement and test necessary ownership, deletion and invalidation mechanisms.
@@ -1273,7 +1180,6 @@ Measure actual applicable:
 - Flashcard scheduling.
 - Examination processing.
 - Audio generation.
-- Video rendering.
 - Storage consumption.
 - Provider token usage.
 
@@ -1295,7 +1201,6 @@ Extend the existing evaluation framework to cover:
 - Flashcards.
 - Mathematical formulas.
 - Visual explanations.
-- Video storyboards.
 - Podcast scripts.
 - Mock examinations.
 
@@ -1359,7 +1264,6 @@ Review:
 - Mathematical content.
 - Flashcard interactions.
 - Audio transcripts.
-- Video captions.
 - Whiteboard alternatives.
 - Examination timer announcements.
 
@@ -1389,8 +1293,6 @@ Capture actual desktop and mobile screenshots of major implemented screens:
 - Exam goals.
 - Mock examination.
 - Examination results.
-- Educational video library.
-- Video player.
 - Whiteboard.
 - Podcasts.
 - Character presentation.

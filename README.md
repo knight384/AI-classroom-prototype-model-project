@@ -143,3 +143,7 @@ Phase 3E adds interactive assessment and detailed feedback on /classroom/{id}. S
 ## Phase 3F history and memory
 
 Protected History and Memory show owned lesson activity and support confirmed learning-memory clearing. See the [Phase 3F report](docs/PHASE_3F_REPORT.md).
+
+## Visual learning
+
+The protected workspace offers reviewed diagrams and private source-bound visuals. See the [visual learning guide](docs/VISUAL_LEARNING_GUIDE.md) and [future feature expansion](docs/FUTURE_FEATURE_EXPANSION.md).

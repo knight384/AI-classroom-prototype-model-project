@@ -41,3 +41,5 @@ Phase 3D delivers protected topic selection and lesson reading. Phase 3E provide
 Phase 3E ships quiz submission and results through the existing API. See the [verification report](PHASE_3E_REPORT.md).
 
 See the [Phase 3 execution tracker](PHASE_3_EXECUTION_STATUS.md) for sequencing, verification and open gates.
+
+Phase 3J prioritizes whiteboard annotations and browser animation. Phase 3K prioritizes voice tutoring before podcasts. Phase 3M verifies active capabilities. The owner moved educational video generation to [future feature expansion](FUTURE_FEATURE_EXPANSION.md).
