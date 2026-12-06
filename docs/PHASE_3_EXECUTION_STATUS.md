@@ -81,3 +81,7 @@ The database-backed private originals adapter, configurable owner quotas and opt
 The final full backend rerun passed 225 cases across SQLite and PostgreSQL. The opt-in conversation, note and pending-generation expiry follow-up passed 13 affected cases. Standalone Chromium passed 23 cases and integrated Chromium passed four, each with exit code 0. Retain the open OCR and release-acceptance gates.
 
 Phase 3J starts with an authenticated, validated visual-scene contract and deterministic reviewed-topic examples. Teacher and document generation, saved resources, the whiteboard and the durable video pipeline follow that checkpoint. The requirements for Phases 3K through 3M remain in the authoritative continuation brief.
+
+## PR #18 merge and hosted verification
+
+PR #18 merged into main at be134fbc39615be3fe803341c670492d36d2208e. The development branch was fast-forwarded from 66fb6a0 to that merge after fetching and confirming ancestry. Post-merge [Foundation run 47599497432](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47599497432) succeeded with 234 backend tests in 63.83 seconds, 23 Chromium regression cases in 41.4 seconds, five integrated browser scenarios in 33.7 seconds, and successful frontend verification. The existing OCR and release-acceptance gates remain open.
