@@ -25,6 +25,7 @@ from classroom.http.classroom import router as classroom_router
 from classroom.http.notes import router as note_router
 from classroom.http.study import router as study_router
 from classroom.http.tutor import router as tutor_router
+from classroom.http.visuals import router as visual_router
 from classroom.job_contracts import JobError
 from classroom.providers.factory import open_provider
 from classroom.storage.api_reads import ClassroomReads
@@ -101,7 +102,7 @@ def create_app(
             app.state.jobs = JobRepository(sessions)
             app.state.classroom_sessions = sessions
             app.state.study_uploads = asyncio.Semaphore(2)
-            app.state.study_max_attempts = config.worker_max_attempts
+            app.state.study_settings = config
             app.state.tutor_slots = asyncio.Semaphore(2)
             app.state.tutor_provider = tutor_provider or (lambda: open_provider(config))
             key = config.classroom_signing_key
@@ -133,6 +134,7 @@ def create_app(
 
     app.include_router(tutor_router)
     app.include_router(note_router)
+    app.include_router(visual_router)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):

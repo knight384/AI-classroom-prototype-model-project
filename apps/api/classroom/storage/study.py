@@ -8,13 +8,13 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
-    LargeBinary,
     String,
     UniqueConstraint,
     func,
     select,
     update,
 )
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Mapped, deferred, mapped_column
 
 from classroom.job_contracts import JobError, JobKind, JobState, Lease
@@ -23,6 +23,7 @@ from classroom.storage.fencing import active_lease, lease_conditions
 from classroom.storage.models import Base, Job
 from classroom.storage.notes import withdraw_notes
 from classroom.storage.repository import Repository, as_utc, now
+from classroom.storage.study_originals import DatabaseOriginals, OriginalStore
 from classroom.storage.tutor import withdraw_document
 from classroom.study_contracts import StudyDocumentView, StudyPage
 
@@ -33,13 +34,14 @@ class StudyDocument(Base):
     __tablename__ = "study_documents"
     __table_args__ = (
         UniqueConstraint("owner_id", "digest", name="uq_study_owner_digest"),
+        Index("uq_study_document_id_owner", "id", "owner_id", unique=True),
         Index("ix_study_owner_created", "owner_id", "created_at", "id"),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True)
     owner_id: Mapped[UUID] = mapped_column(ForeignKey("learners.id"))
     name: Mapped[str] = mapped_column(String(120))
-    media_type: Mapped[str] = mapped_column(String(24))
+    media_type: Mapped[str] = mapped_column(String(96))
     digest: Mapped[str] = mapped_column(String(64))
     size_bytes: Mapped[int]
     status: Mapped[Literal["queued", "processing", "ready", "failed"]] = mapped_column(
@@ -51,7 +53,6 @@ class StudyDocument(Base):
         server_default="ready",
     )
     page_count: Mapped[int]
-    original: Mapped[bytes] = deferred(mapped_column(LargeBinary, nullable=False))
     pages: Mapped[list[str]] = deferred(mapped_column(JSON, nullable=False))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -78,6 +79,12 @@ def view(row: StudyDocument) -> StudyDocumentView:
 
 
 class StudyRepository(Repository):
+    def __init__(
+        self, sessions: async_sessionmaker[AsyncSession], originals: OriginalStore | None = None
+    ) -> None:
+        super().__init__(sessions)
+        self.originals = originals if originals is not None else DatabaseOriginals()
+
     async def accept(
         self,
         owner: UUID,
@@ -87,6 +94,10 @@ class StudyRepository(Repository):
         data: bytes,
         command: UUID,
         max_attempts: int,
+        *,
+        max_documents: int = MAX_DOCUMENTS,
+        max_bytes: int = 40 * 1024 * 1024,
+        max_receipts: int = 200,
     ) -> StudyDocumentView:
         async with self._owned_write(owner) as (session, learner):
             if learner.account_status != "active":
@@ -108,7 +119,7 @@ class StudyRepository(Repository):
                 .select_from(StudyUploadCommand)
                 .where(StudyUploadCommand.owner_id == owner)
             )
-            if command_count is not None and command_count >= 200:
+            if command_count is not None and command_count >= max_receipts:
                 raise StorageError(StorageCode.CONFLICT)
             prior = await session.scalar(owned.where(StudyDocument.digest == digest))
             if prior is not None:
@@ -118,12 +129,14 @@ class StudyRepository(Repository):
                     )
                 )
                 return view(prior)
-            count = await session.scalar(
-                select(func.count())
-                .select_from(StudyDocument)
-                .where(StudyDocument.owner_id == owner)
-            )
-            if count is not None and count >= MAX_DOCUMENTS:
+            count, stored_bytes = (
+                await session.execute(
+                    select(func.count(), func.coalesce(func.sum(StudyDocument.size_bytes), 0))
+                    .select_from(StudyDocument)
+                    .where(StudyDocument.owner_id == owner)
+                )
+            ).one()
+            if count >= max_documents or stored_bytes + len(data) > max_bytes:
                 raise StorageError(StorageCode.CONFLICT)
             timestamp = now()
             document = StudyDocument(
@@ -135,13 +148,14 @@ class StudyRepository(Repository):
                 size_bytes=len(data),
                 page_count=0,
                 status="queued",
-                original=data,
                 pages=[],
                 created_at=timestamp,
             )
+            session.add(document)
+            await session.flush()
+            self.originals.put(session, owner, document.id, data)
             session.add_all(
                 (
-                    document,
                     Job(
                         id=uuid4(),
                         owner_id=owner,
@@ -169,7 +183,7 @@ class StudyRepository(Repository):
                 raise JobError("lease_lost")
             record = (
                 await session.execute(
-                    select(StudyDocument.id, StudyDocument.media_type, StudyDocument.original)
+                    select(StudyDocument.id, StudyDocument.media_type)
                     .join(Job, Job.operation_id == StudyDocument.id)
                     .where(
                         *lease_conditions(lease, now()), StudyDocument.owner_id == lease.owner_id
@@ -178,7 +192,8 @@ class StudyRepository(Repository):
             ).one_or_none()
             if record is None:
                 raise JobError("lease_lost")
-            document_id, media, data = record
+            document_id, media = record
+            data = await self.originals.read(session, lease.owner_id, document_id)
             await session.execute(
                 update(StudyDocument)
                 .where(StudyDocument.id == document_id, StudyDocument.owner_id == lease.owner_id)
@@ -247,16 +262,50 @@ class StudyRepository(Repository):
             )
             return tuple((identifier, name, pages) for identifier, name, pages in rows)
 
-    async def delete(self, owner: UUID, document: UUID) -> None:
+    async def expire(self, cutoff: datetime) -> int:
+        async with self._read() as session:
+            candidates = (
+                await session.execute(
+                    select(StudyDocument.owner_id, StudyDocument.id)
+                    .where(StudyDocument.created_at <= cutoff)
+                    .order_by(StudyDocument.created_at, StudyDocument.id)
+                    .limit(20)
+                )
+            ).all()
+        removed = 0
+        for owner, identifier in candidates:
+            try:
+                await self.delete(owner, identifier, expired_before=cutoff)
+            except StorageError as exc:
+                if exc.code != StorageCode.NOT_FOUND:
+                    raise
+            else:
+                removed += 1
+        return removed
+
+    async def delete(
+        self, owner: UUID, document: UUID, *, expired_before: datetime | None = None
+    ) -> None:
         async with self._owned_write(owner) as (session, learner):
             row = await session.scalar(
                 select(StudyDocument).where(
                     StudyDocument.owner_id == owner, StudyDocument.id == document
                 )
             )
-            if row is None or learner.account_status != "active":
+            if (
+                row is None
+                or expired_before is None
+                and learner.account_status != "active"
+                or expired_before is not None
+                and as_utc(row.created_at) > expired_before
+            ):
                 raise StorageError(StorageCode.NOT_FOUND)
+            from classroom.storage.note_jobs import invalidate_note_commands
+            from classroom.storage.tutor_jobs import invalidate_commands
+
+            await invalidate_commands(session, owner, document=document)
             await withdraw_document(session, owner, document)
+            await invalidate_note_commands(session, owner, document=document)
             await withdraw_notes(session, owner, document)
             await session.execute(
                 Job.__table__.delete().where(
@@ -265,4 +314,5 @@ class StudyRepository(Repository):
                     Job.operation_id == document,
                 )
             )
+            await self.originals.remove(session, owner, document)
             await session.delete(row)

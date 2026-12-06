@@ -246,6 +246,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/conversations/{identifier}/turn-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending Turns */
+        get: operations["pending_turns_v1_study_conversations__identifier__turn_jobs_get"];
+        put?: never;
+        /** Accept Turn */
+        post: operations["accept_turn_v1_study_conversations__identifier__turn_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/conversations/{identifier}/turn-jobs/{job}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Turn Job */
+        get: operations["read_turn_job_v1_study_conversations__identifier__turn_jobs__job__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/conversations/{identifier}/turns": {
         parameters: {
             query?: never;
@@ -333,6 +368,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/notes/generation-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending */
+        get: operations["pending_v1_study_notes_generation_jobs_get"];
+        put?: never;
+        /** Schedule */
+        post: operations["schedule_v1_study_notes_generation_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/notes/generation-jobs/{job}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["status_v1_study_notes_generation_jobs__job__get"];
+        put?: never;
+        post?: never;
+        /** Cancel */
+        delete: operations["cancel_v1_study_notes_generation_jobs__job__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/notes/{identifier}": {
         parameters: {
             query?: never;
@@ -361,6 +432,23 @@ export interface paths {
         };
         /** Export */
         get: operations["export_v1_study_notes__identifier__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/visuals/{topic_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reviewed Scene */
+        get: operations["reviewed_scene_v1_study_visuals__topic_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -398,6 +486,26 @@ export interface components {
              * Format: uuid
              */
             question_id: string;
+        };
+        /** Circuit */
+        Circuit: {
+            /** Components */
+            components: components["schemas"]["CircuitComponent"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "circuit";
+        };
+        /** CircuitComponent */
+        CircuitComponent: {
+            /** Label */
+            label: string;
+            /**
+             * Symbol
+             * @enum {string}
+             */
+            symbol: "battery" | "resistor" | "lamp" | "switch-open" | "switch-closed";
         };
         /** CleanupView */
         CleanupView: {
@@ -492,6 +600,18 @@ export interface components {
             /** Reply */
             reply: string | null;
         };
+        /** Equation */
+        Equation: {
+            /** Explanation */
+            explanation: string;
+            /** Expression */
+            expression: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "equation";
+        };
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -500,6 +620,16 @@ export interface components {
             message: string;
             /** Request Id */
             request_id: string;
+        };
+        /** Flowchart */
+        Flowchart: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "flowchart";
+            /** Steps */
+            steps: string[];
         };
         /** GeneratedNote */
         GeneratedNote: {
@@ -523,6 +653,36 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Geometry */
+        Geometry: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "geometry";
+            /** Vertices */
+            vertices: [
+                number,
+                number
+            ][];
+        };
+        /** Graph */
+        Graph: {
+            /** Horizontal */
+            horizontal: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "graph";
+            /** Points */
+            points: [
+                number,
+                number
+            ][];
+            /** Vertical */
+            vertical: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -541,6 +701,11 @@ export interface components {
              */
             status: string;
         };
+        /**
+         * JobState
+         * @enum {string}
+         */
+        JobState: "queued" | "running" | "succeeded" | "failed" | "recovery_required";
         /** LearnerAccount */
         LearnerAccount: {
             /**
@@ -739,6 +904,16 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** PhysicsDiagram */
+        PhysicsDiagram: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "physics";
+            /** Vectors */
+            vectors: components["schemas"]["Vector"][];
+        };
         /** QuestionResult */
         QuestionResult: {
             correct_choice: components["schemas"]["OptionId"];
@@ -766,6 +941,17 @@ export interface components {
              * Format: uuid
              */
             question_id: string;
+        };
+        /** ReviewedVisual */
+        ReviewedVisual: {
+            /** Curriculum Version */
+            curriculum_version: string;
+            /** Steps */
+            steps: components["schemas"]["VisualStep"][];
+            /** Title */
+            title: string;
+            /** Topic Id */
+            topic_id: string;
         };
         /** ScoreView */
         ScoreView: {
@@ -799,7 +985,7 @@ export interface components {
              * Media Type
              * @enum {string}
              */
-            media_type: "text/plain" | "application/pdf";
+            media_type: "text/plain" | "application/pdf" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "application/vnd.openxmlformats-officedocument.presentationml.presentation";
             /** Name */
             name: string;
             /** Page Count */
@@ -850,6 +1036,33 @@ export interface components {
             /** Gate Token */
             gate_token: string;
         };
+        /** Text */
+        Text: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "text";
+            /** Text */
+            text: string;
+        };
+        /** Timeline */
+        Timeline: {
+            /** Entries */
+            entries: components["schemas"]["TimelineEntry"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "timeline";
+        };
+        /** TimelineEntry */
+        TimelineEntry: {
+            /** Event */
+            event: string;
+            /** When */
+            when: string;
+        };
         /** TopicNoteSource */
         TopicNoteSource: {
             /**
@@ -894,6 +1107,15 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** TutorJobView */
+        TutorJobView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            state: components["schemas"]["JobState"];
+        };
         /** TutorQuestion */
         TutorQuestion: {
             /**
@@ -933,6 +1155,30 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** Vector */
+        Vector: {
+            /** End */
+            end: [
+                number,
+                number
+            ];
+            /** Label */
+            label: string;
+            /** Start */
+            start: [
+                number,
+                number
+            ];
+        };
+        /** VisualStep */
+        VisualStep: {
+            /** Blocks */
+            blocks: (components["schemas"]["Text"] | components["schemas"]["Equation"] | components["schemas"]["Graph"] | components["schemas"]["Flowchart"] | components["schemas"]["Timeline"] | components["schemas"]["PhysicsDiagram"] | components["schemas"]["Circuit"] | components["schemas"]["Geometry"])[];
+            /** Description */
+            description: string;
+            /** Title */
+            title: string;
         };
     };
     responses: never;
@@ -2009,6 +2255,106 @@ export interface operations {
             };
         };
     };
+    pending_turns_v1_study_conversations__identifier__turn_jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorJobView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_turn_v1_study_conversations__identifier__turn_jobs_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorJobView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_turn_job_v1_study_conversations__identifier__turn_jobs__job__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorJobView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ask_v1_study_conversations__identifier__turns_post: {
         parameters: {
             query?: never;
@@ -2169,6 +2515,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/pdf": string;
+                "application/vnd.openxmlformats-officedocument.presentationml.presentation": string;
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document": string;
                 "text/plain": string;
             };
         };
@@ -2552,6 +2900,121 @@ export interface operations {
             };
         };
     };
+    pending_v1_study_notes_generation_jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorJobView"][];
+                };
+            };
+        };
+    };
+    schedule_v1_study_notes_generation_jobs_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentNoteSource"] | components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorJobView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    status_v1_study_notes_generation_jobs__job__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorJobView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_v1_study_notes_generation_jobs__job__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     note_v1_study_notes__identifier__get: {
         parameters: {
             query?: never;
@@ -2665,6 +3128,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NoteExport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reviewed_scene_v1_study_visuals__topic_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                topic_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedVisual"];
                 };
             };
             /** @description Validation Error */

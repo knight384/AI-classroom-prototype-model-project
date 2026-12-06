@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { LoadingPanel } from "@/components/workspace/states";
+import { pollClassroom } from "@/lib/classroom-api";
 import { studyApi, studyRequest } from "@/lib/study-api";
 import type { components, paths } from "@/types/api.generated";
 
@@ -34,6 +35,7 @@ export function NotesWorkspace() {
   const [title, setTitle] = useState("");
   const [learnerText, setLearnerText] = useState("");
   const [busy, setBusy] = useState("");
+  const [pending, setPending] = useState<Schema["TutorJobView"]>();
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -48,8 +50,10 @@ export function NotesWorkspace() {
       studyRequest<Library["notes"]>(base, { signal }),
       studyRequest<Library["topics"]>("/api/classroom/topics", { signal }),
       studyApi.list(signal),
+      studyRequest<Schema["TutorJobView"][]>(base + "/generation-jobs", { signal }),
       studyRequest<{ items: Library["lessons"] }>("/api/classroom/lessons?limit=50", { signal }),
-    ]).then(([notes, topics, documents, history]) => {
+    ]).then(([notes, topics, documents, jobs, history]) => {
+      if (!signal.aborted) setPending(jobs[0]);
       if (!signal.aborted) setLibrary({
         notes, topics, documents: documents.filter(({ status }) => status === "ready"), lessons: history.items.filter(({ status }) => status === "completed"),
       });
@@ -86,6 +90,23 @@ export function NotesWorkspace() {
     }));
   }
 
+  async function follow(job: Schema["TutorJobView"], signal: AbortSignal) {
+    setPending(job);
+    const result = await pollClassroom(
+      (deadline) => studyRequest<Schema["TutorJobView"]>(base + "/generation-jobs/" + job.id, { signal: deadline }),
+      ({ state }) => state === "queued" || state === "running",
+      signal,
+      ({ state }) => setBusy(state === "queued" ? "Study note queued." :
+        state === "running" ? "Generating study note." : "Loading study note."),
+    );
+    if (signal.aborted) return;
+    setPending(undefined);
+    generation.current = null;
+    if (result.state !== "succeeded") throw new Error("The note could not be generated. You can try again.");
+    show(await studyRequest<Schema["NoteView"]>(base + "/" + job.id, { signal }));
+    setStatus("Study note ready.");
+  }
+
   function generate() {
     let source: Source;
     if (kind === "documents") {
@@ -99,11 +120,8 @@ export function NotesWorkspace() {
     if (generation.current?.payload !== payload) generation.current = { payload, key: crypto.randomUUID() };
     const key = generation.current.key;
     void run("Generating study note…", async (signal) => {
-      const value = await post<Schema["NoteView"]>(base, source, signal, key);
-      if (signal.aborted) return;
-      show(value);
-      generation.current = null;
-      setStatus("Study note ready.");
+      const receipt = await post<Schema["TutorJobView"]>(base + "/generation-jobs", source, signal, key);
+      await follow(receipt, signal);
     });
   }
 
@@ -133,6 +151,17 @@ export function NotesWorkspace() {
     </header>
     {(busy || status) && <p role="status">{busy || status}</p>}
     {error && <p role="alert">{error}</p>}
+    {pending && !busy && <div className="flex flex-wrap gap-2">
+      <button className="control" onClick={() => void run("Checking study note.", (signal) => follow(pending, signal))}>Check pending note</button>
+      <button className="control" onClick={() => void run("Cancelling study note.", async (signal) => {
+        await studyRequest<void>(base + "/generation-jobs/" + pending.id, { method: "DELETE", signal });
+        if (!signal.aborted) {
+          setPending(undefined);
+          generation.current = null;
+          setStatus("Study note cancelled.");
+        }
+      })}>Cancel pending note</button>
+    </div>}
     {!library ? error ? <button className="control justify-self-start" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Retry library</button>
       : <LoadingPanel label="Loading study notes…" /> : <>
       <form className="surface grid gap-3 p-5 sm:p-7" onSubmit={(event) => { event.preventDefault(); generate(); }}>

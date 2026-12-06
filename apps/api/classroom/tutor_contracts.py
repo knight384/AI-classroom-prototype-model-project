@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import Field, StringConstraints
 
 from classroom.domain.lesson import DomainModel
+from classroom.job_contracts import JobState
 
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
 Question = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
@@ -48,3 +49,8 @@ class ConversationSummary(DomainModel):
 
 class ConversationDetail(ConversationSummary):
     turns: tuple[TutorTurn, ...]
+
+
+class TutorJobView(DomainModel):
+    id: UUID
+    state: JobState

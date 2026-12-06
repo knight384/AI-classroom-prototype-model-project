@@ -19,7 +19,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from classroom.note_contracts import NoteEdit, NoteSummary, NoteView
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.models import Base
-from classroom.storage.repository import Repository, now
+from classroom.storage.repository import Repository, as_utc, now
 
 
 class StudyNote(Base):
@@ -140,11 +140,21 @@ class NoteRepository(Repository):
             row.updated_at = now()
             return view(row, await self.live(session, row))
 
-    async def delete(self, owner: UUID, identifier: UUID) -> None:
+    async def delete(
+        self, owner: UUID, identifier: UUID, *, expired_before: datetime | None = None
+    ) -> None:
         async with self._owned_write(owner) as (session, learner):
             row = await self.owned(session, owner, identifier)
-            if learner.account_status != "active":
+            if (
+                expired_before is None
+                and learner.account_status != "active"
+                or expired_before is not None
+                and as_utc(row.updated_at) > expired_before
+            ):
                 raise StorageError(StorageCode.NOT_FOUND)
+            from classroom.storage.note_jobs import invalidate_note_commands
+
+            await invalidate_note_commands(session, owner, identifier=identifier)
             row.deleted = True
             row.title = None
             row.learner_text = ""

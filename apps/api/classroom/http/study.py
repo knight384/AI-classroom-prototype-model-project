@@ -10,6 +10,9 @@ from classroom.http.classroom import Owner
 from classroom.storage.study import StudyRepository
 from classroom.study_contracts import StudyDocumentView, StudyPage
 from classroom.study_extract import MAX_BYTES
+from classroom.study_office import DOCX, PPTX
+
+MEDIA_EXTENSIONS = {"text/plain": ".txt", "application/pdf": ".pdf", DOCX: ".docx", PPTX: ".pptx"}
 
 router = APIRouter(prefix="/v1/study/documents")
 Name = Annotated[
@@ -18,7 +21,7 @@ Name = Annotated[
         alias="X-Document-Name",
         min_length=5,
         max_length=120,
-        pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._()-]*\.(txt|pdf)$",
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9 ._()-]*\.(txt|pdf|docx|pptx)$",
     ),
 ]
 
@@ -41,7 +44,7 @@ def invalid_document() -> AccountError:
             "required": True,
             "content": {
                 media: {"schema": {"type": "string", "format": "binary"}}
-                for media in ("text/plain", "application/pdf")
+                for media in MEDIA_EXTENSIONS
             },
         }
     },
@@ -53,10 +56,9 @@ async def upload(
     command: Annotated[UUID, Header(alias="Idempotency-Key")],
 ) -> StudyDocumentView:
     media = request.headers.get("content-type", "").partition(";")[0].lower().strip()
-    allowed = {"text/plain": ".txt", "application/pdf": ".pdf"}
-    if media not in allowed or not name.endswith(allowed[media]):
+    if media not in MEDIA_EXTENSIONS or not name.endswith(MEDIA_EXTENSIONS[media]):
         raise AccountError(
-            415, "unsupported_media", "Upload a .txt or .pdf with its matching type."
+            415, "unsupported_media", "Upload a .txt, .pdf, .docx or .pptx with its matching type."
         )
     slots: asyncio.Semaphore = request.app.state.study_uploads
     if slots.locked():
@@ -73,9 +75,12 @@ async def upload(
                     data.extend(chunk)
         except TimeoutError:
             raise AccountError(408, "upload_timeout", "The upload timed out.") from None
-        if not data or bool(data.startswith(b"%PDF-")) != (media == "application/pdf"):
+        pdf = data.startswith(b"%PDF-")
+        office = data.startswith(b"PK\x03\x04")
+        if not data or pdf != (media == "application/pdf") or office != (media in (DOCX, PPTX)):
             raise invalid_document()
         digest = hashlib.sha256(data).hexdigest()
+        settings = request.app.state.study_settings
         return await repository(request).accept(
             owner.learner_id,
             name,
@@ -83,7 +88,10 @@ async def upload(
             digest,
             bytes(data),
             command,
-            request.app.state.study_max_attempts,
+            settings.worker_max_attempts,
+            max_documents=settings.study_owner_max_documents,
+            max_bytes=settings.study_owner_max_bytes,
+            max_receipts=settings.study_owner_max_upload_receipts,
         )
 
 

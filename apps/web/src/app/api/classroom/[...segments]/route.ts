@@ -14,8 +14,12 @@ const studyPage = new RegExp("^" + studyCollection + "/" + ID + "/pages/(?:[1-9]
 const tutorCollection = "study/conversations";
 const tutorConversation = new RegExp("^" + tutorCollection + "/" + ID + "$");
 const tutorTitle = new RegExp("^" + tutorCollection + "/" + ID + "/title$");
+const tutorJobs = new RegExp("^" + tutorCollection + "/" + ID + "/turn-jobs$");
+const tutorJob = new RegExp("^" + tutorCollection + "/" + ID + "/turn-jobs/" + ID + "$");
 const tutorTurn = new RegExp("^" + tutorCollection + "/" + ID + "/turns$");
 const notesCollection = "study/notes";
+const noteJobs = notesCollection + "/generation-jobs";
+const noteJob = new RegExp("^" + noteJobs + "/" + ID + "$");
 const noteResource = new RegExp("^" + notesCollection + "/" + ID + "$");
 const noteExport = new RegExp("^" + notesCollection + "/" + ID + "/export$");
 const cache = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
@@ -70,11 +74,11 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
   const path = segments.join("/");
   const method = request.method;
   const upload = method === "POST" && path === studyCollection;
-  const resourceDelete = method === "DELETE" && (studyDocument.test(path) || tutorConversation.test(path) || noteResource.test(path));
+  const resourceDelete = method === "DELETE" && (studyDocument.test(path) || tutorConversation.test(path) || noteResource.test(path) || noteJob.test(path));
   const allowed = method === "GET"
-    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path)
+    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || tutorJobs.test(path) || tutorJob.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path) || path === noteJobs || noteJob.test(path) || /^study\/visuals\/(electric-circuits|ohms-law|electric-power)$/.test(path)
     : method === "POST"
-      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || path === notesCollection || noteResource.test(path)
+      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || tutorJobs.test(path) || path === notesCollection || path === noteJobs || noteResource.test(path)
       : resourceDelete || (method === "DELETE" && path === "me/memory");
   if (!allowed) return resultError(404, "not_found", "Resource not found.");
 
@@ -105,7 +109,7 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
       const name = request.headers.get("x-document-name") ?? "";
       const media = studyMedia(name);
       if (!media || request.headers.get("content-type") !== media) {
-        return resultError(415, "unsupported_media", "Choose a .txt or .pdf with a supported filename.");
+        return resultError(415, "unsupported_media", "Choose a .txt, .pdf, .docx or .pptx with a supported filename.");
       }
       try {
         body = await bounded(request.body, studyUploadLimit, deadline);

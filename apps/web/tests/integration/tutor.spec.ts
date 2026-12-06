@@ -32,7 +32,13 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
   await expect(page.getByRole("heading", { name: "Circuit review" })).toBeVisible();
   await page.getByRole("checkbox", { name: "Voltage.txt" }).check();
   await page.getByLabel("Your question").fill("What does voltage measure?");
+  const accepted = page.waitForResponse((response) =>
+    response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/turn-jobs"),
+  );
   await page.getByRole("button", { name: "Ask tutor" }).click();
+  const receipt = await accepted;
+  expect(receipt.status()).toBe(202);
+  expect(await receipt.json()).toMatchObject({ state: "queued" });
   const citation = page.getByRole("link", { name: "Voltage.txt · Page 1" });
   await expect(citation).toBeVisible();
   const captures = process.env.TUTOR_SCREENSHOTS;

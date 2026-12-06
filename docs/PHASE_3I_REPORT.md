@@ -90,3 +90,43 @@ The focused rerun of the three assessment cases exited 1 with all three hitting 
 ### Complete backend rerun
 
 The complete pytest suite finished with 213 passed on SQLite and real local PostgreSQL in 1105.08 seconds (18 minutes 25 seconds), exit code 0. The command was `uv run --locked pytest -q --tb=short` with the disposable PostgreSQL database configured. This run began before the optional document-only CLI changes. Those changes have separate SQLite recovery and standalone CLI smoke evidence. The standalone Windows Chromium gate remains open. A check for local Linux via WSL returned Wsl/E_ACCESSDENIED, so no Linux results were obtained in this session.
+
+## Durable tutor-turn checkpoint
+
+The authenticated workspace now submits and polls durable turn jobs. Migration 0011 persists owner and conversation scoped commands. Publication and completion are atomic under the queue lease. Deletion invalidates both command payload and lease before the late result can publish. The pre-existing synchronous endpoint remains available for compatibility.
+
+Ruff, ESLint, TypeScript, build and contract regeneration passed. Targeted migration, schema, study and tutor verification passed on SQLite and real PostgreSQL with exit code 0 (14 passed in 56.58 seconds). The expanded source- and conversation-deletion and expired-worker tests passed with exit code 0 (2 passed in 13.63 seconds). The traced integrated tutor browser scenario passed with exit code 0 (1 passed in 23.4 seconds). [Mobile durable tutor answer](phase-3i-screenshots/tutor-durable-answer-mobile.png)
+
+## Durable note checkpoint
+
+Migration 0012 persists bounded owner-scoped study-note commands. The browser submits a durable command and polls the worker's actual state. Cancellation, source deletion and note deletion release the queued work and suppress late publication. Retrying an already accepted command cannot overwrite learner-authored edits.
+
+The final targeted database run passed all 16 cases on SQLite and real PostgreSQL in 66.52 seconds, with exit code 0. The first run had two fixture failures because the synthetic provider omitted required structured note fields. The corrected tests cover command replay, cancellation and note revisions. The first combined browser invocation recorded chunk 404s due to starting against a build directory being rewritten. Later tests in that run found artifacts left by earlier failures. See the isolated rerun for browser evidence.
+
+### Browser verification and hosted comparison
+
+Hosted Foundation [run 47542387592](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47542387592) passed on published commit 78582bd. It reported 213 backend cases in 56.62 seconds, all 23 Chromium cases in 40.0 seconds, and all four integrated cases in 24.1 seconds. The earlier post-merge run 47288927267 also passed.
+
+The three previously timing-out assessment cases passed in an isolated traced Windows rerun (3 passed in 57.0 seconds, exit code 0). Each was executed with its original deadlines. The trace recorded successful sign-in actions with HTTP response times of 362 to 576 ms. Test durations were 16.9, 16.2 and 15.6 seconds. The fixtures create separate lessons and gate the first case's final result until the processing assertion. The earlier errors occurred across sign-in, whole-test budgets and second-tab navigation. These observations do not identify a single earlier cause or establish a recurrence of the PR #16 race.
+
+After rebuilding and then starting the server separately, the four integrated Chromium scenarios passed with exit code 0 in 1.1 minutes. The observed note and tutor acceptance responses were 202 with queued receipts. The note scenario also verified source withdrawal, preserved learner edits, and plain-text export. [Mobile durable study note](phase-3i-screenshots/study-note-durable-mobile.png)
+
+## Bounded Office ingestion
+
+Migration 0013 allows the supported DOCX and PPTX media types. The existing extraction subprocess now handles Office ZIP packages within strict archive, member, expansion and output limits. It reads Word body paragraphs and PowerPoint slide text in the declared slide order. Macro packages, traversal, external slide targets, XML declarations that enable entities, malformed inputs and decompression bombs are rejected. Actual PDF and text behavior is unchanged.
+
+The Office parser and signed upload tests passed on SQLite (6 passed, one PostgreSQL test skipped, exit code 0). The tests invoked the real subprocess for Word and PowerPoint, validated page ordering and checked rejection of unsafe archives. Ruff, ESLint, TypeScript, OpenAPI regeneration and the Next.js production build passed. JPEG and PNG have no verified OCR path and are excluded.
+
+## Private storage and document retention checkpoint
+
+Originals use a transaction-aware storage interface backed by SQLite and PostgreSQL. Migration 0014 separates original bytes from catalog metadata and binds them to the matching owner and document with a composite foreign key. The populated SQLite migration test verified that existing bytes survive the move. Document deletion removes the original and invalidates pending work in the same transaction.
+
+The API supports configurable per-learner document counts, aggregate original bytes, upload receipts and generation receipts. Document age-based expiry is disabled by default. When enabled it uses the normal withdrawal and fencing path. Conversation and note retention schedules, pending-generation expiry and tombstone retention require additional implementation and policy verification.
+
+The standalone Chromium rerun passed all 23 cases in 2.6 minutes with exit code 0. The four integrated cases passed in 1.1 minutes with exit code 0 on the current private storage and quota paths. Static staging and documentation link checks passed. The earlier backend run that overlapped the storage migration edit is invalid as final regression evidence. It exited 1 with 218 passes and four failures when older imports encountered the updated schema.
+
+## Phase 3I verification boundary
+
+The complete SQLite and real PostgreSQL regression run passed all 225 tests in 355.75 seconds with exit code 0. It included the original-bytes migration, data and job expiry checks at the document boundary, and recovery after a tutor process exited before publication. The follow-up retention run passed all 13 affected tests on both databases in 52.49 seconds with exit code 0. Conversation, note and pending-generation expiry default to disabled. The clean Windows Chromium rerun passed 23 cases and the latest integrated run passed four.
+
+The Phase 3I implementation boundary is stable for existing formats and the local synthetic verification scope. JPEG and PNG recognition remain open without a verified OCR or vision provider. Bounded, redacted receipts remain required for replay prevention. Production retention and backup policies, live providers, Docker runtime, staging restore, distributed fencing, educational and accessibility reviews, privacy and enrollment all remain open.

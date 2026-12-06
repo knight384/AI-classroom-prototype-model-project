@@ -112,7 +112,7 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
     const file = input.current?.files?.[0];
     const media = file && studyMedia(file.name);
     if (!file || !media || file.size === 0 || file.size > studyUploadLimit) {
-      setActionError(new StudyRequestError(422, "Choose a nonempty .txt or .pdf up to 2 MiB. Use a simple filename with letters, numbers or spaces."));
+      setActionError(new StudyRequestError(422, "Choose a nonempty .txt, .pdf, .docx or .pptx up to 2 MiB. Use a simple filename with letters, numbers or spaces."));
       input.current?.focus();
       return;
     }
@@ -151,9 +151,9 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
     </header>
     <form className="surface grid justify-items-start gap-4 p-5 sm:p-7" onSubmit={upload}>
       <label htmlFor="study-file" className="font-semibold">Study document</label>
-      <input ref={input} id="study-file" className="field w-full max-w-md" type="file" accept=".txt,.pdf,text/plain,application/pdf"
+      <input ref={input} id="study-file" className="field w-full max-w-md" type="file" accept=".txt,.pdf,.docx,.pptx"
         required aria-describedby="study-limits" disabled={Boolean(activity)} />
-      <p id="study-limits" className="text-sm text-muted-foreground">UTF-8 plain text or a text-based PDF up to 2 MiB.</p>
+      <p id="study-limits" className="text-sm text-muted-foreground">UTF-8 plain text, text-based PDF, DOCX or PPTX up to 2 MiB.</p>
       <button className="action" disabled={Boolean(activity) || !documents}>Upload document</button>
       <p role="status">{activity === "upload" ? "Uploading document…" : activity === "delete" ? "Deleting document…" : notice}</p>
       {actionError ? <Problem error={actionError} /> : null}
@@ -168,7 +168,7 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
         {documents.map((document) => <li key={document.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
           <article className="min-w-0">
             <h3 className="break-words font-semibold">{document.name}</h3>
-            <p className="text-sm text-muted-foreground">{document.media_type === "application/pdf" ? "PDF" : "Plain text"}
+            <p className="text-sm text-muted-foreground">{document.media_type === "text/plain" ? "Plain text" : document.name.split(".").at(-1)?.toUpperCase()}
               {" / "}{Math.ceil(document.size_bytes / 1024)} KiB
               {document.status === "ready" && <>{" / "}{document.page_count} {document.page_count === 1 ? "page" : "pages"}</>}
             </p>

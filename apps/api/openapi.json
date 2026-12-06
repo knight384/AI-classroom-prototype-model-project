@@ -20,6 +20,59 @@
         "title": "Choice",
         "type": "object"
       },
+      "Circuit": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/CircuitComponent"
+            },
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Components",
+            "type": "array"
+          },
+          "kind": {
+            "const": "circuit",
+            "default": "circuit",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "components"
+        ],
+        "title": "Circuit",
+        "type": "object"
+      },
+      "CircuitComponent": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "symbol": {
+            "enum": [
+              "battery",
+              "resistor",
+              "lamp",
+              "switch-open",
+              "switch-closed"
+            ],
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "symbol"
+        ],
+        "title": "CircuitComponent",
+        "type": "object"
+      },
       "CleanupView": {
         "additionalProperties": false,
         "properties": {
@@ -222,6 +275,35 @@
         "title": "DoubtView",
         "type": "object"
       },
+      "Equation": {
+        "additionalProperties": false,
+        "properties": {
+          "explanation": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "expression": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Expression",
+            "type": "string"
+          },
+          "kind": {
+            "const": "equation",
+            "default": "equation",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expression",
+          "explanation"
+        ],
+        "title": "Equation",
+        "type": "object"
+      },
       "ErrorBody": {
         "properties": {
           "code": {
@@ -243,6 +325,33 @@
           "request_id"
         ],
         "title": "ErrorBody",
+        "type": "object"
+      },
+      "Flowchart": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "flowchart",
+            "default": "flowchart",
+            "title": "Kind",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Steps",
+            "type": "array"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "title": "Flowchart",
         "type": "object"
       },
       "GeneratedNote": {
@@ -332,6 +441,98 @@
         "title": "GeneratedNote",
         "type": "object"
       },
+      "Geometry": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "geometry",
+            "default": "geometry",
+            "title": "Kind",
+            "type": "string"
+          },
+          "vertices": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 10000.0,
+                  "minimum": -10000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 10000.0,
+                  "minimum": -10000.0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 12,
+            "minItems": 3,
+            "title": "Vertices",
+            "type": "array"
+          }
+        },
+        "required": [
+          "vertices"
+        ],
+        "title": "Geometry",
+        "type": "object"
+      },
+      "Graph": {
+        "additionalProperties": false,
+        "properties": {
+          "horizontal": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Horizontal",
+            "type": "string"
+          },
+          "kind": {
+            "const": "graph",
+            "default": "graph",
+            "title": "Kind",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 10000.0,
+                  "minimum": -10000.0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 10000.0,
+                  "minimum": -10000.0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 32,
+            "minItems": 2,
+            "title": "Points",
+            "type": "array"
+          },
+          "vertical": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Vertical",
+            "type": "string"
+          }
+        },
+        "required": [
+          "horizontal",
+          "vertical",
+          "points"
+        ],
+        "title": "Graph",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -360,6 +561,17 @@
         },
         "title": "Health",
         "type": "object"
+      },
+      "JobState": {
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed",
+          "recovery_required"
+        ],
+        "title": "JobState",
+        "type": "string"
       },
       "LearnerAccount": {
         "additionalProperties": false,
@@ -918,6 +1130,31 @@
         "title": "Page[MemoryItem]",
         "type": "object"
       },
+      "PhysicsDiagram": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "physics",
+            "default": "physics",
+            "title": "Kind",
+            "type": "string"
+          },
+          "vectors": {
+            "items": {
+              "$ref": "#/components/schemas/Vector"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Vectors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "vectors"
+        ],
+        "title": "PhysicsDiagram",
+        "type": "object"
+      },
       "QuestionResult": {
         "additionalProperties": false,
         "properties": {
@@ -996,6 +1233,46 @@
         "title": "QuestionView",
         "type": "object"
       },
+      "ReviewedVisual": {
+        "additionalProperties": false,
+        "properties": {
+          "curriculum_version": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Curriculum Version",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/VisualStep"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Steps",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "topic_id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Topic Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic_id",
+          "title",
+          "curriculum_version",
+          "steps"
+        ],
+        "title": "ReviewedVisual",
+        "type": "object"
+      },
       "ScoreView": {
         "additionalProperties": false,
         "properties": {
@@ -1068,7 +1345,9 @@
           "media_type": {
             "enum": [
               "text/plain",
-              "application/pdf"
+              "application/pdf",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "application/vnd.openxmlformats-officedocument.presentationml.presentation"
             ],
             "title": "Media Type",
             "type": "string"
@@ -1185,6 +1464,76 @@
         "title": "SubmissionBody",
         "type": "object"
       },
+      "Text": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "text",
+            "default": "text",
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "Text",
+        "type": "object"
+      },
+      "Timeline": {
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/TimelineEntry"
+            },
+            "maxItems": 12,
+            "minItems": 2,
+            "title": "Entries",
+            "type": "array"
+          },
+          "kind": {
+            "const": "timeline",
+            "default": "timeline",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "Timeline",
+        "type": "object"
+      },
+      "TimelineEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "event": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Event",
+            "type": "string"
+          },
+          "when": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "When",
+            "type": "string"
+          }
+        },
+        "required": [
+          "when",
+          "event"
+        ],
+        "title": "TimelineEntry",
+        "type": "object"
+      },
       "TopicNoteSource": {
         "additionalProperties": false,
         "properties": {
@@ -1285,6 +1634,25 @@
           "text"
         ],
         "title": "TutorCitation",
+        "type": "object"
+      },
+      "TutorJobView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/JobState"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "title": "TutorJobView",
         "type": "object"
       },
       "TutorQuestion": {
@@ -1390,6 +1758,131 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "Vector": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maximum": 10000.0,
+                "minimum": -10000.0,
+                "type": "number"
+              },
+              {
+                "maximum": 10000.0,
+                "minimum": -10000.0,
+                "type": "number"
+              }
+            ],
+            "title": "End",
+            "type": "array"
+          },
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "start": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maximum": 10000.0,
+                "minimum": -10000.0,
+                "type": "number"
+              },
+              {
+                "maximum": 10000.0,
+                "minimum": -10000.0,
+                "type": "number"
+              }
+            ],
+            "title": "Start",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "start",
+          "end"
+        ],
+        "title": "Vector",
+        "type": "object"
+      },
+      "VisualStep": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "circuit": "#/components/schemas/Circuit",
+                  "equation": "#/components/schemas/Equation",
+                  "flowchart": "#/components/schemas/Flowchart",
+                  "geometry": "#/components/schemas/Geometry",
+                  "graph": "#/components/schemas/Graph",
+                  "physics": "#/components/schemas/PhysicsDiagram",
+                  "text": "#/components/schemas/Text",
+                  "timeline": "#/components/schemas/Timeline"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Text"
+                },
+                {
+                  "$ref": "#/components/schemas/Equation"
+                },
+                {
+                  "$ref": "#/components/schemas/Graph"
+                },
+                {
+                  "$ref": "#/components/schemas/Flowchart"
+                },
+                {
+                  "$ref": "#/components/schemas/Timeline"
+                },
+                {
+                  "$ref": "#/components/schemas/PhysicsDiagram"
+                },
+                {
+                  "$ref": "#/components/schemas/Circuit"
+                },
+                {
+                  "$ref": "#/components/schemas/Geometry"
+                }
+              ]
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "description": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "blocks"
+        ],
+        "title": "VisualStep",
         "type": "object"
       }
     },
@@ -2796,6 +3289,173 @@
         "summary": "Title"
       }
     },
+    "/v1/study/conversations/{identifier}/turn-jobs": {
+      "get": {
+        "operationId": "pending_turns_v1_study_conversations__identifier__turn_jobs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TutorJobView"
+                  },
+                  "title": "Response Pending Turns V1 Study Conversations  Identifier  Turn Jobs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pending Turns"
+      },
+      "post": {
+        "operationId": "accept_turn_v1_study_conversations__identifier__turn_jobs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TutorQuestion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorJobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Turn"
+      }
+    },
+    "/v1/study/conversations/{identifier}/turn-jobs/{job}": {
+      "get": {
+        "operationId": "read_turn_job_v1_study_conversations__identifier__turn_jobs__job__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "job",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorJobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Turn Job"
+      }
+    },
     "/v1/study/conversations/{identifier}/turns": {
       "post": {
         "operationId": "ask_v1_study_conversations__identifier__turns_post",
@@ -2997,7 +3657,7 @@
             "schema": {
               "maxLength": 120,
               "minLength": 5,
-              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()-]*\\.(txt|pdf)$",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()-]*\\.(txt|pdf|docx|pptx)$",
               "title": "X-Document-Name",
               "type": "string"
             }
@@ -3016,6 +3676,18 @@
         "requestBody": {
           "content": {
             "application/pdf": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
               "schema": {
                 "format": "binary",
                 "type": "string"
@@ -3521,6 +4193,186 @@
         "summary": "Generate"
       }
     },
+    "/v1/study/notes/generation-jobs": {
+      "get": {
+        "operationId": "pending_v1_study_notes_generation_jobs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TutorJobView"
+                  },
+                  "title": "Response Pending V1 Study Notes Generation Jobs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pending"
+      },
+      "post": {
+        "operationId": "schedule_v1_study_notes_generation_jobs_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "documents": "#/components/schemas/DocumentNoteSource",
+                    "lesson": "#/components/schemas/LessonNoteSource",
+                    "topic": "#/components/schemas/TopicNoteSource"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DocumentNoteSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LessonNoteSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TopicNoteSource"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorJobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schedule"
+      }
+    },
+    "/v1/study/notes/generation-jobs/{job}": {
+      "delete": {
+        "operationId": "cancel_v1_study_notes_generation_jobs__job__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel"
+      },
+      "get": {
+        "operationId": "status_v1_study_notes_generation_jobs__job__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TutorJobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Status"
+      }
+    },
     "/v1/study/notes/{identifier}": {
       "delete": {
         "operationId": "delete_v1_study_notes__identifier__delete",
@@ -3698,6 +4550,50 @@
           }
         ],
         "summary": "Export"
+      }
+    },
+    "/v1/study/visuals/{topic_id}": {
+      "get": {
+        "operationId": "reviewed_scene_v1_study_visuals__topic_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "topic_id",
+            "required": true,
+            "schema": {
+              "title": "Topic Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewedVisual"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reviewed Scene"
       }
     },
     "/v1/topics": {

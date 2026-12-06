@@ -7,8 +7,10 @@ from uuid import UUID
 
 from sqlalchemy import select
 
+from classroom.job_contracts import JobError, Lease
 from classroom.providers.contracts import GenerationRequest, LLMProvider
 from classroom.storage.contracts import StorageCode, StorageError
+from classroom.storage.fencing import active_lease, complete_study_job
 from classroom.storage.repository import now
 from classroom.storage.study import StudyDocument, StudyRepository
 from classroom.storage.tutor import MAX_TURNS, TutorRepository, detail, owned_turns
@@ -37,12 +39,23 @@ class TutorService(TutorRepository):
         command: str,
         request: TutorQuestion,
         provider_factory: ProviderFactory,
+        *,
+        lease: Lease | None = None,
     ):
+        if lease is not None and active_lease.get() != lease:
+            raise JobError("lease_lost")
         snapshot, previous = await self.snapshot(owner, identifier)
         document_ids = tuple(dict.fromkeys(request.documents))
         documents = sorted(str(value) for value in document_ids)
         payload = {"question": request.question, "documents": documents}
         if replay(previous, command, payload):
+            if lease is not None:
+                async with self._owned_write(owner) as (session, _):
+                    row, current = await owned_turns(session, owner, identifier)
+                    if not replay(current, command, payload):
+                        raise JobError("lease_lost")
+                    await complete_study_job(session, lease, now())
+                    return detail(row, current)
             return snapshot
         if len(previous) >= MAX_TURNS:
             raise StorageError(StorageCode.CONFLICT)
@@ -69,6 +82,9 @@ class TutorService(TutorRepository):
                     ],
                 }
             )
+            if lease is not None:
+                async with self._owned_write(owner) as (session, _):
+                    await owned_turns(session, owner, identifier)
             async with asyncio.timeout(25), provider_factory() as provider:
                 generated = await provider.generate_structured(
                     GenerationRequest(
@@ -102,6 +118,8 @@ class TutorService(TutorRepository):
             if learner.account_status != "active":
                 raise StorageError(StorageCode.NOT_FOUND)
             if replay(current, command, payload):
+                if lease is not None:
+                    await complete_study_job(session, lease, now())
                 return detail(row, current)
             if current != previous:
                 raise StorageError(StorageCode.CONFLICT)
@@ -121,6 +139,8 @@ class TutorService(TutorRepository):
             ]
             row.turns = current
             row.updated_at = now()
+            if lease is not None:
+                await complete_study_job(session, lease, now())
             return detail(row, current)
 
 

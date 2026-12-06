@@ -52,6 +52,14 @@ class Settings(BaseSettings):
     worker_checkpoint_file: Path | None = None
     worker_checkpoint_dsn: SecretStr | None = None
     classroom_signing_key: SecretStr | None = None
+    study_conversation_retention_days: int = Field(default=0, ge=0, le=3650)
+    study_note_retention_days: int = Field(default=0, ge=0, le=3650)
+    study_pending_generation_retention_hours: int = Field(default=0, ge=0, le=720)
+    study_document_retention_days: int = Field(default=0, ge=0, le=3650)
+    study_owner_max_documents: int = Field(default=20, ge=1, le=20)
+    study_owner_max_bytes: int = Field(default=40 * 1024 * 1024, ge=1, le=40 * 1024 * 1024)
+    study_owner_max_upload_receipts: int = Field(default=200, ge=1, le=200)
+    study_owner_max_generation_receipts: int = Field(default=200, ge=1, le=200)
     classroom_command_limit: int = Field(default=30, ge=1, le=120)
 
     @field_validator("classroom_signing_key", mode="before")

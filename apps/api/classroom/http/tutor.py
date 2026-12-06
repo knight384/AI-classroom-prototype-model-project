@@ -5,11 +5,13 @@ from fastapi import APIRouter, Request, Response
 from classroom.http.account import AccountError
 from classroom.http.classroom import Key, Owner
 from classroom.providers.contracts import ProviderError
+from classroom.storage.tutor_jobs import TutorJobRepository
 from classroom.tutor import TutorEvidenceError, TutorService
 from classroom.tutor_contracts import (
     ConversationDetail,
     ConversationSummary,
     ConversationTitle,
+    TutorJobView,
     TutorQuestion,
 )
 
@@ -70,6 +72,46 @@ async def ask(
         raise AccountError(
             502, "tutor_invalid_evidence", "The tutor returned unverifiable citations."
         ) from None
+
+
+@router.post("/{identifier}/turn-jobs", status_code=202)
+async def accept_turn(
+    identifier: UUID,
+    body: TutorQuestion,
+    request: Request,
+    owner: Owner,
+    key: Key,
+) -> TutorJobView:
+    settings = request.app.state.study_settings
+    return await TutorJobRepository(request.app.state.classroom_sessions).accept(
+        owner.learner_id,
+        identifier,
+        key,
+        body,
+        settings.worker_max_attempts,
+        max_receipts=settings.study_owner_max_generation_receipts,
+    )
+
+
+@router.get("/{identifier}/turn-jobs")
+async def pending_turns(
+    identifier: UUID, request: Request, owner: Owner
+) -> tuple[TutorJobView, ...]:
+    return await TutorJobRepository(request.app.state.classroom_sessions).pending(
+        owner.learner_id,
+        identifier,
+    )
+
+
+@router.get("/{identifier}/turn-jobs/{job}")
+async def read_turn_job(
+    identifier: UUID, job: UUID, request: Request, owner: Owner
+) -> TutorJobView:
+    return await TutorJobRepository(request.app.state.classroom_sessions).status(
+        owner.learner_id,
+        identifier,
+        job,
+    )
 
 
 @router.delete("/{identifier}", status_code=204)

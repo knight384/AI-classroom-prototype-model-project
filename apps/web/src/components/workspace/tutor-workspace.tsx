@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { LoadingPanel } from "@/components/workspace/states";
+import { pollClassroom } from "@/lib/classroom-api";
 import { studyApi, StudyRequestError, type StudyDocument } from "@/lib/study-api";
-import { tutorApi, type Conversation, type Transcript } from "@/lib/tutor-api";
+import { tutorApi, type Conversation, type Transcript, type TutorJob } from "@/lib/tutor-api";
 
 export function TutorWorkspace() {
   const [library, setLibrary] = useState<{ conversations: Conversation[]; documents: StudyDocument[] }>();
@@ -64,6 +65,21 @@ export function TutorWorkspace() {
     });
   }
 
+  async function waitForAnswer(id: string, job: TutorJob, signal: AbortSignal) {
+    const result = await pollClassroom(
+      (deadline) => tutorApi.status(id, job.id, deadline),
+      ({ state }) => state === "queued" || state === "running",
+      signal,
+      ({ state }) => setActivity(state === "queued" ? "Tutor question queued." :
+        state === "running" ? "Tutor is generating an answer." : "Loading tutor response."),
+    );
+    if (result.state !== "succeeded") {
+      retry.current = null;
+      throw new StudyRequestError(503, "The tutor could not complete this answer. You can ask again.");
+    }
+    return tutorApi.read(id, signal);
+  }
+
   function open(id: string) {
     void run("Loading conversation…", async (signal) => {
       const item = await tutorApi.read(id, signal);
@@ -73,6 +89,9 @@ export function TutorWorkspace() {
       setQuestion("");
       setSources([]);
       retry.current = null;
+      const [pending] = await tutorApi.pending(id, signal);
+      const updated = pending ? await waitForAnswer(id, pending, signal) : await tutorApi.read(id, signal);
+      if (!signal.aborted) setTranscript(updated);
     });
   }
 
@@ -83,7 +102,9 @@ export function TutorWorkspace() {
     if (retry.current?.body !== body) retry.current = { body, key: crypto.randomUUID() };
     const key = retry.current.key;
     void run("Waiting for a tutor answer…", async (signal) => {
-      const answer = await tutorApi.ask(transcript.id, payload, key, signal);
+      const accepted = await tutorApi.ask(transcript.id, payload, key, signal);
+      if (accepted.state === "queued") setActivity("Tutor question queued.");
+      const answer = await waitForAnswer(transcript.id, accepted, signal);
       if (signal.aborted) return;
       setTranscript(answer);
       setQuestion("");

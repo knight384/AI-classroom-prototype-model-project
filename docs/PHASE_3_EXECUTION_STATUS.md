@@ -10,8 +10,8 @@ The current authorization covers milestones 3I through 3M. The [authoritative co
 | 3F | Merged | [Phase 3F report](PHASE_3F_REPORT.md). Commit subject is feat: add learning history and durable memory controls. |
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
-| 3I | In progress | [Document intelligence and private notes checkpoints](PHASE_3I_REPORT.md). Durable extraction is integrated with the job queue. See the latest checkpoint below for verification and remaining Phase 3I work. |
-| 3J | Pending | Educational videos, structured visuals and interactive whiteboards. |
+| 3I | Stable local implementation boundary | [Phase 3I report](PHASE_3I_REPORT.md). JPEG and PNG OCR and the release-acceptance gates remain open. |
+| 3J | In progress | [Phase 3J report](PHASE_3J_REPORT.md). Reviewed-topic visuals are implemented and verified. Next add owner-bound saved visuals from lessons and study materials, then whiteboard controls and durable video rendering. |
 | 3K | Pending | Voice, educational podcasts and original AI characters. |
 | 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
 | 3M | Pending | Advanced integration, security, performance and final verification. |
@@ -59,3 +59,25 @@ The existing database queue now accepts owner-bound document jobs. Migration 001
 Resume at the durable extraction commit 738b646 and its verification follow-up. Next add persisted generation commands to the existing job queue. Start with tutor turns keyed by learner, conversation and idempotency key. Atomically persist the command and job, revalidate the conversation and selected ready documents before provider use and fenced publication, and invalidate pending commands on conversation or source deletion. Verify lease expiry and post-deletion rejection with independent sessions. Apply the same boundary to note generation, then continue with private storage, safe additional formats, retention and complete Phase 3I regression. Keep Docker image builds and runtime, staging restore, live services, formal Phase 2 acceptance, educational review, accessibility review, distributed checkpoint fencing, privacy approval and real enrollment open. The earlier Windows host stalls, sign-in timeout and Playwright teardown behavior remain unresolved.
 
 Latest extraction commit sequence: 738b646 implements atomic scheduling and publication, dff6e94 corrects lifecycle presentation and schema metadata, 24866eb verifies process-exit recovery, and 22bb4f1 adds credential-free document-only worker mode. The complete backend rerun passed 213 cases. The integrated Chromium suite exited successfully with four passes. The standalone Windows Chromium run and focused assessment rerun did not pass. See the report for exact results. Durable tutor-turn commands remain the next unfinished implementation task.
+
+## Phase 3I durable tutor checkpoint
+
+The authenticated tutor uses an atomic owner-scoped command, job and result flow. The browser follows persisted states and reopens pending work. Tests cover concurrent replay, stale lease rejection and source or conversation deletion while the provider is pending. Next implement durable study-note commands on the same worker, including cancellation, source withdrawal, edit revision preservation and authenticated polling. See the [Phase 3I report](PHASE_3I_REPORT.md) for verification and the [continuation brief](PHASE_3_REMAINING_REQUIREMENTS.md) for remaining requirements and gates.
+
+## Phase 3I durable notes checkpoint
+
+The tutor and notes workspaces use persisted generation commands. Tutor commit e496d33 and notes commit cbfb77c recheck ownership and use the leased publication boundary. The traced assessment rerun passed all three original cases. Hosted Foundation passed on the earlier published baseline, and local integrated scenarios passed on the new generation paths. The cause of the earlier Windows timeouts remains open.
+
+## Phase 3I Office extraction checkpoint
+
+The private document pipeline now accepts DOCX and PPTX with bounded archive extraction and stable text or slide references. JPEG and PNG remain unsupported pending a verified OCR or vision adapter. Continue next with a private storage adapter boundary, configurable per-learner quotas and retention, and cleanup that preserves deletion fencing and auditability. The Phase 3I report tracks full-suite results and open acceptance gates. Phases 3J through 3M remain pending.
+
+## Phase 3I private originals and resource limits
+
+The database-backed private originals adapter, configurable owner quotas and opt-in document expiry are in place. The standalone Windows suite and integrated browser suite now have successful process exits. The prior Windows timing causes remain unconfirmed. The next unfinished task is retention for conversations, generated notes and pending generation commands while preserving minimal replay-prevention receipts. JPEG and PNG remain pending a verified OCR or vision adapter. Continue to Phase 3J after the remaining Phase 3I acceptance boundary.
+
+## Phase 3I verified implementation boundary
+
+The final full backend rerun passed 225 cases across SQLite and PostgreSQL. The opt-in conversation, note and pending-generation expiry follow-up passed 13 affected cases. Standalone Chromium passed 23 cases and integrated Chromium passed four, each with exit code 0. Retain the open OCR and release-acceptance gates.
+
+Phase 3J starts with an authenticated, validated visual-scene contract and deterministic reviewed-topic examples. Teacher and document generation, saved resources, the whiteboard and the durable video pipeline follow that checkpoint. The requirements for Phases 3K through 3M remain in the authoritative continuation brief.

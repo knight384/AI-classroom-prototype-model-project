@@ -51,3 +51,29 @@ PDF parsing runs in a subprocess with the existing 15-second deadline, a bounded
 ### Development without a model service
 
 With the database migrated, run `uv run --locked python -m classroom.worker --documents-only` from the API working directory. This mode processes accepted uploads without opening a model provider or a graph checkpointer. It uses the same database admission lock as the normal worker. Stop it before starting the normal classroom worker, which also processes document jobs and requires the existing model configuration. Queued classroom jobs stay queued in document-only mode.
+
+## Durable tutor turns
+
+The Ask Anything workspace now records an owner-scoped tutor command and its queue job in one transaction. It follows persisted queued and running states, and reopening a conversation resumes monitoring its active turn. A replacement worker can resume a command after its lease expires. Publication saves the turn and marks the job succeeded in one transaction. The worker uses the existing provider deadline and citation validation, and tutor turns remain outside the assessment evidence pipeline.
+
+Conversation or source deletion invalidates pending jobs and clears their payloads. A bounded receipt is retained to prevent a deleted request from being accepted again. Existing published source answers still follow source-withdrawal rules. One active turn per conversation is allowed.
+
+## Durable study-note generation
+
+The Notes workspace now submits owner-scoped commands to the existing leased worker. The receipt identifies the new note, and the note becomes readable only when the validated output and successful job state commit together. Replaying the command returns the same receipt. Reopening the workspace exposes pending work for checking or cancellation. Cancelling a pending job or deleting its source fences the worker and clears its stored request. Deleting a completed note also invalidates its receipt. Existing generated sections, learner edits, revision checks and export semantics remain in place.
+
+## Office document support
+
+Study Materials accepts text-based DOCX and PPTX along with plain text and PDF. Office packages use the existing private upload and worker pipeline. Word body text is one logical preview page. That reference does not represent print pagination. PowerPoint pages follow the internal presentation slide order.
+
+The isolated extractor reads only the required XML members. It rejects encrypted entries, traversal paths, macros, XML DTDs and entities, external slide targets, oversized ZIP members, high compression ratios, and packages with more than 32 presentation slides. It does not unpack to disk, follow external relationships, run active content, or extract images. JPEG and PNG remain pending because there is no verified OCR or vision adapter in this workspace.
+
+## Private originals, quotas and retention
+
+Original file bytes live behind a transactional storage interface. Both local SQLite and PostgreSQL use the database adapter, which stores bytes in a separate private table. A composite foreign key ties the binary to its document and owner. Metadata, the original and the extraction command commit together. A deletion removes the blob and invalidates dependent generation jobs in the same transaction. The original never appears in a public download endpoint or filesystem path.
+
+Use STUDY_OWNER_MAX_DOCUMENTS, STUDY_OWNER_MAX_BYTES and STUDY_OWNER_MAX_UPLOAD_RECEIPTS to lower each learner's document, aggregate original-byte and upload receipt allowances. STUDY_OWNER_MAX_GENERATION_RECEIPTS caps tutor and note receipts separately. Configuration cannot raise these limits above the existing hard caps.
+
+STUDY_DOCUMENT_RETENTION_DAYS defaults to zero. When explicitly enabled, the admitted worker removes aged documents in batches of up to 20 during idle checks, including their original bytes, extracted text and pending jobs. The worker follows the same source withdrawal rules as manual deletion and retains minimal command receipts. Broader conversation, note, receipt and backup retention still requires its own policy and verification.
+
+Conversation and note expiry are also opt-in. STUDY_CONVERSATION_RETENTION_DAYS and STUDY_NOTE_RETENTION_DAYS measure age since the last edit. STUDY_PENDING_GENERATION_RETENTION_HOURS measures age since acceptance and applies only to queued or running tutor and note jobs. Zero disables a policy. The worker rechecks age and status after taking the owner lock. It retains the bounded, redacted idempotency receipts so old requests cannot recreate deleted data. No removal from backups or external provider systems is implied.

@@ -1,6 +1,7 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
+from datetime import timedelta
 from io import BytesIO
 from uuid import UUID, uuid4
 
@@ -8,11 +9,12 @@ import httpx
 import pytest
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
-from sqlalchemy import update
+from sqlalchemy import select, update
 from test_auth import ORIGIN
 from test_auth import signer as signer
 from test_persistence import business_db as business_db
 from test_persistence import run_case
+from test_study_office import manifest, ns, package
 from workflow_support import WorkflowProvider
 
 from classroom.auth import SupabaseVerifier
@@ -25,8 +27,10 @@ from classroom.storage.fencing import active_lease
 from classroom.storage.jobs import JobRepository
 from classroom.storage.models import Job
 from classroom.storage.repository import now
-from classroom.storage.study import StudyRepository
+from classroom.storage.study import StudyDocument, StudyRepository
+from classroom.storage.study_originals import StudyOriginal
 from classroom.study_extract import MAX_BYTES
+from classroom.study_office import DOCX, WORD_NS
 from classroom.study_retrieval import retrieve
 
 
@@ -65,6 +69,7 @@ def test_private_study_intake(business_db, signer):
         owner, other = uuid4(), uuid4()
         settings = Settings(
             supabase_url=ORIGIN,
+            study_owner_max_bytes=40000,
             database_url=business_db[1].render_as_string(hide_password=False),
         )
         started, release = asyncio.Event(), asyncio.Event()
@@ -122,6 +127,11 @@ def test_private_study_intake(business_db, signer):
             ):
                 headers = {"Authorization": "Bearer " + sign(sub=str(owner))}
                 foreign = {"Authorization": "Bearer " + sign(sub=str(other))}
+                visual = "/v1/study/visuals/ohms-law"
+                assert (await client.get(visual)).status_code == 401
+                reviewed = await client.get(visual, headers=headers)
+                assert reviewed.status_code == 200
+                assert reviewed.json()["steps"][1]["blocks"][0]["kind"] == "graph"
 
                 async def upload(
                     data, name="circuits.txt", media="text/plain", auth=headers, key=None
@@ -186,6 +196,26 @@ def test_private_study_intake(business_db, signer):
                 finally:
                     active_lease.reset(marker)
                 assert (await upload(b"discarded material", key=cancelled_key)).status_code == 404
+                word = package(
+                    {
+                        "[Content_Types].xml": manifest("word/document.xml", DOCX),
+                        "word/document.xml": (
+                            f'<document xmlns="{ns(WORD_NS)}"><body>'
+                            "<p><r><t>Private Word study text</t></r></p></body></document>"
+                        ),
+                    }
+                )
+                assert (await upload(b"not a package", "study.docx", DOCX)).status_code == 422
+                office = await upload(word, "study.docx", DOCX)
+                assert office.status_code == 202
+                assert office.json()["media_type"] == DOCX
+                await process()
+                office_path = route + "/" + office.json()["id"]
+                assert (await client.get(office_path + "/pages/1", headers=headers)).json() == {
+                    "number": 1,
+                    "text": "Private Word study text",
+                }
+                assert (await client.delete(office_path, headers=headers)).status_code == 204
                 one, two = await asyncio.gather(
                     upload(b"current " * 3000), upload(b"current " * 3000)
                 )
@@ -203,6 +233,8 @@ def test_private_study_intake(business_db, signer):
                     "status",
                 }
                 assert one.headers["cache-control"] == "private, no-store"
+                assert (await upload(b"x" * 20000, "over-quota.txt")).status_code == 409
+
                 pdf_key = uuid4()
                 pdf_data = synthetic_pdf()
                 pdf = await upload(pdf_data, "circuits.pdf", "application/pdf", key=pdf_key)
@@ -348,5 +380,28 @@ def test_private_study_intake(business_db, signer):
                 assert (
                     await upload(pdf_data, "circuits.pdf", "application/pdf", key=pdf_key)
                 ).status_code == 404
+
+                original_id = UUID(doc["id"])
+                cutoff = now() - timedelta(days=2)
+                assert await repo.expire(cutoff) == 0
+                async with app.state.classroom_sessions.begin() as session:
+                    assert (
+                        await session.scalar(
+                            select(StudyOriginal.document_id).where(
+                                StudyOriginal.document_id == original_id,
+                                StudyOriginal.owner_id == other,
+                            )
+                        )
+                        is None
+                    )
+                    await session.execute(
+                        update(StudyDocument)
+                        .where(StudyDocument.id == original_id)
+                        .values(created_at=cutoff - timedelta(days=1))
+                    )
+                assert await repo.expire(cutoff) == 1
+                async with app.state.classroom_sessions() as session:
+                    assert (await session.get(StudyOriginal, original_id)) is None
+                assert await repo.expire(cutoff) == 0
 
     run_case(business_db, run)

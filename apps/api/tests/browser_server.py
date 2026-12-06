@@ -76,12 +76,12 @@ async def serve(root: Path, port: int, settings: Settings) -> None:
     ):
         await engine.bootstrap_synthetic(UUID("96c289d7-76ef-4e17-aa2a-81260ec864eb"))
         stop = asyncio.Event()
-        worker = Worker(JobRepository(sessions), engine, settings, probe)
 
         @asynccontextmanager
         async def tutor_provider():
             yield BrowserProvider()
 
+        worker = Worker(JobRepository(sessions), engine, settings, probe, tutor_provider)
         service = create_app(
             settings, verifier=SupabaseVerifier(settings, auth), tutor_provider=tutor_provider
         )

@@ -79,11 +79,21 @@ class TutorRepository(Repository):
             row.updated_at = now()
             return summary(row)
 
-    async def delete(self, owner: UUID, identifier: UUID) -> None:
+    async def delete(
+        self, owner: UUID, identifier: UUID, *, expired_before: datetime | None = None
+    ) -> None:
         async with self._owned_write(owner) as (session, learner):
             row, _ = await owned_turns(session, owner, identifier)
-            if learner.account_status != "active":
+            if (
+                expired_before is None
+                and learner.account_status != "active"
+                or expired_before is not None
+                and as_utc(row.updated_at) > expired_before
+            ):
                 raise StorageError(StorageCode.NOT_FOUND)
+            from classroom.storage.tutor_jobs import invalidate_commands
+
+            await invalidate_commands(session, owner, conversation=identifier)
             await session.delete(row)
 
 
