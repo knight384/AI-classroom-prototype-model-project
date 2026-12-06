@@ -133,3 +133,5 @@ The local feature branch and origin/main aligned at 7c98215eb36d66f75764f5334765
 The manual flashcard checkpoint adds migration 0018, private versioned cards and the authenticated Flashcards workspace. Resume with durable draft generation, source validation and acceptance or rejection before extending to scheduler reviews. The [Phase 3L report](PHASE_3L_REPORT.md) records the current boundary.
 
 Manual flashcard persistence and workspace are committed. Targeted SQLite and PostgreSQL cases and both deck browser scenarios passed. The wider local integrated suite reported six passes and one account-readiness timeout. Standalone Windows and full PostgreSQL-enabled regression were interrupted without final passing summaries. Finish full regression on an isolated host, then continue with durable card generation drafts. Phase 3L and Phase 3M remain open.
+
+The two Linux Foundation workflows passed at manual-card checkpoint 4950ef1 with 243 backend, 23 Chromium and seven integrated cases each. The bounded trace review and isolated classroom rerun preserve the earlier local failures. The earlier root cause remains unconfirmed.
