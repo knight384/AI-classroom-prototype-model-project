@@ -11,9 +11,9 @@ The current authorization covers milestones 3I through 3M. The [authoritative co
 | 3G | Core local verification complete | [Report](PHASE_3G_REPORT.md). 22 Chromium regressions and the real-worker Chromium scenario passed. Full accessibility and production performance reviews remain open. |
 | 3H | Prepared; runtime verification blocked | [Report](PHASE_3H_REPORT.md). Compose topology passed. Docker Desktop could not start because the launcher registry key and Linux engine pipe were unavailable. |
 | 3I | Stable local implementation boundary | [Phase 3I report](PHASE_3I_REPORT.md). JPEG and PNG OCR and the release-acceptance gates remain open. |
-| 3J | In progress | [Phase 3J report](PHASE_3J_REPORT.md). Reviewed scenes, private saved visuals, leased source-bound generation, whiteboard navigation and storyboards are implemented. Next add safe annotations, browser animation and diagram enhancements. Video generation is owner-deferred. |
-| 3K | Pending | Voice tutoring and original AI characters first. Educational podcasts follow core voice work. |
-| 3L | Pending | Flashcards, spaced repetition, study planning and mock exams. |
+| 3J | Implementation complete | Hosted checks passed. Standalone Windows assessment verification remains open. |
+| 3K | Core implementation verified | Physical device acceptance and podcast scope remain open. |
+| 3L | In progress | Private deck persistence and API. Cards, review scheduling, planning and mock exams follow. |
 | 3M | Pending | Advanced integration, security, performance and final verification. |
 
 Live Gemini and Supabase, independent educational accuracy review, formal Phase 2 acceptance, full accessibility review, distributed checkpoint fencing, production privacy and retention approval, and real student enrollment remain open. Keep one graph worker per database. Public deployment, paid-service purchases, destructive operations, enrollment, automatic merges and Phase 4 are outside this authorization.
@@ -111,3 +111,17 @@ GitHub confirmed the [post-merge Foundation workflow](https://github.com/knight3
 The whiteboard checkpoint adds plain-text step drafts, deterministic graph tracing, reduced-motion handling, and vector and geometry diagrams. The signed integrated visual walkthrough passed. Phase 3J remains in verification. Next finish Windows assessment investigation and the remaining full regression and diagram accessibility checks before starting Phase 3K voice tutoring. Keep all existing release gates open and one graph worker per database.
 
 The focused standalone Windows rerun reproduced all three assessment failures (exit 1) with original assertions and deadlines. The traces confirm specific missing transitions and do not establish their cause. Resume by comparing timestamped browser actions and gateway request starts on the same build and fixture across Windows and hosted Linux.
+
+## PR #20 merge and revised Phase 3J boundary
+
+Merge 92677f59b67ae79701c4bb85e60904918b4b98fa matches local main and origin/main. The [post-merge Foundation run](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47626981273) passed with 239 backend tests, 23 Chromium tests, five integrated scenarios and successful frontend verification. The revised visual implementation is complete. The three Windows assessment cases remain an open verification issue after bounded trace comparison. Existing release gates and the one-graph-worker restriction remain open. Start Phase 3K with provider-neutral local voice and transcript confirmation.
+
+## Phase 3K local voice checkpoint
+
+Opt-in on-device tutor dictation with transcript review and local narration for answers and whiteboard steps is implemented. The production build and signed browser scenario passed using synthetic speech events. Resume with verified audio playback and microphone permissions on supported devices, and original Teacher, Classmate, Quiz Master and Tracker character states. Keep podcasts behind core voice work. Phase 3L and 3M remain pending. See the [Phase 3K report](PHASE_3K_REPORT.md).
+
+The original role portraits are implemented. The Teacher portrait uses the actual browser utterance start event during whiteboard narration and respects reduced motion. All five signed integration scenarios passed. Next verify device-level microphone and speaker operation, then close out the provider and remaining Phase 3K voice acceptance requirements. The headless browser had zero local voices and its optional language-pack query crashed. Podcast work, Phase 3L and Phase 3M remain pending.
+
+Phase 3K core voice resilience passed the complete signed integration suite with synthetic speech events. Physical Windows device acceptance follows the [voice and audio guide](VOICE_AND_AUDIO_GUIDE.md). The [Phase 3K report](PHASE_3K_REPORT.md) records the podcast scope proposal for owner review. Start the first Phase 3L flashcard slice while retaining the open device, podcast and existing release gates.
+
+The Phase 3K Windows standalone Chromium run passed all 23 cases with the original deadlines. The prior assessment failure cause remains unresolved. See the [Phase 3L report](PHASE_3L_REPORT.md) for the first private deck API checkpoint and next implementation slice.

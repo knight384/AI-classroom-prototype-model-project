@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { VoiceNarration } from "@/components/workspace/voice-controls";
 import { useEffect, useRef, useState } from "react";
 
 import { LoadingPanel } from "@/components/workspace/states";
@@ -321,6 +322,7 @@ export function VisualWorkspace() {
     {scene && active && <section className="surface grid gap-4 p-5 sm:p-7" aria-labelledby="visual-step-title">
       <h2 id="visual-step-title" className="text-2xl font-bold">{active.title}</h2>
       <p>{active.description}</p>
+      <VoiceNarration key={(opened?.id ?? topic) + ":" + step} text={active.title + ". " + active.description} label="Read whiteboard step" role="teacher" />
       <nav className="flex flex-wrap items-center gap-2" aria-label="Whiteboard view">
         <button className="control" disabled={zoom === 100} onClick={() => setZoom(zoom - 25)}>Zoom out</button>
         <output aria-label="Whiteboard zoom">{zoom}%</output>

@@ -65,3 +65,11 @@ On the revised build, the three previously failing standalone Windows assessment
 The complete current integrated Chromium suite passed all five scenarios in 1.5 minutes (exit 0), including a synthetic vector and geometry scene carried through the real signed gateway, durable worker and scene renderer. The visual scenario verified coordinate alternatives and desktop keyboard focus. [Desktop diagram screenshot](phase-3j-screenshots/whiteboard-diagrams-desktop.png)
 
 GitHub job logs for the PR #19 merge independently confirmed 239 backend cases, 23 Chromium regression cases and five integrated scenarios passed. Those results cover the merge baseline. Phase 3J closeout still requires resolving or isolating the reproducible Windows assessment failures on an equivalent build and completing the outstanding regression checks.
+
+## Revised implementation boundary at PR #20
+
+Post-merge Foundation run 47626981273 passed at 92677f59b67ae79701c4bb85e60904918b4b98fa. The logs show 239 backend tests in 59.25 seconds, 23 standalone Chromium tests in 40.7 seconds, and five integrated scenarios in 34.7 seconds. Frontend and contract checks passed. The signed diagram scenario verifies coordinate alternatives, desktop focus and mobile reflow. Full accessibility and educational reviews remain open.
+
+The bounded Windows trace comparison used the existing focused runner evidence. Successful lesson reads in the completed-first-poll trace arrived about two seconds apart, consistent with the client's default pending poll delay and the fixture's queued-to-awaiting-answers read transition. The later submission was missing from that trace; the uncertain case captured the fixture-injected 503 but lacked its expected retry. The lost-acknowledgment case recorded catalog success but lacked the later creation request. These observations locate different missing transitions and leave their cause unresolved. No test assertion or deadline changed.
+
+Revised Phase 3J implementation is complete. Hosted automated verification passed on the merge. Windows standalone verification remains open, alongside the existing release gates.
