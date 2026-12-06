@@ -51,3 +51,11 @@ The correctly isolated standalone Windows run emitted all 23 test outcomes: 20 p
 ## Revised acceptance scope
 
 The owner moved production rendering, jobs, storage and playback to [future feature expansion](FUTURE_FEATURE_EXPANSION.md). Earlier checkpoints record historical scope. Current acceptance covers the interactive whiteboard, annotations, deterministic browser animation, diagrams, accessibility and regression verification.
+
+## Interactive whiteboard checkpoint
+
+The whiteboard now supports step-specific plain-text annotation drafts, an opt-in graph trace, and rendered vector and geometry diagrams paired with coordinate text. Annotation drafts are in memory and clear on visual switch or page exit. The first integrated run caught the existing button display rule overriding the reduced-motion utility. Applying the utility to the trace control container resolved it. The graph also cancels an in-progress trace if reduced motion is enabled.
+
+The rerun passed the signed visual scenario in 28.2 seconds (exit 0). It exercised literal annotation text, per-step draft restoration, clearing on visual switch, animation timing, reduced-motion visibility, mobile reflow and the existing private visual and source-withdrawal checks. [Mobile whiteboard screenshot](phase-3j-screenshots/whiteboard-annotation-mobile.png)
+
+Ruff passed. Targeted backend visual verification passed 10 cases and skipped two PostgreSQL-only cases in 30.30 seconds (exit 0). ESLint and the Next.js production build with TypeScript passed. Changed-document relative links and Git whitespace checks passed. Astryx Core could not be downloaded from its registry. The UI uses the existing project design system.

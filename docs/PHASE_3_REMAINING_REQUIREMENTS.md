@@ -993,6 +993,8 @@ Update the execution tracker and continue to Phase 3M.
 
 # 6. Phase 3M — Advanced platform integration and final verification
 
+Integrate and verify the active Phase 3 capabilities. Educational video generation, rendering, storage, playback, and their release checks are in the [future expansion backlog](FUTURE_FEATURE_EXPANSION.md).
+
 ## 6.1 Unified navigation
 
 Integrate all implemented capabilities into one application.

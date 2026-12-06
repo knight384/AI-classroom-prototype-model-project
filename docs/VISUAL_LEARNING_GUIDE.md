@@ -17,3 +17,9 @@ Choose **Completed classroom lesson** or **Private study document** in Visual le
 Use the zoom and pan controls to inspect a scene, or focus the scroll region to pan with the keyboard. The scene remains available as labeled text and data tables. The signed storyboard endpoint derives timed descriptions, a transcript and WebVTT for a saved visual.
 
 Educational video generation is in [future feature expansion](FUTURE_FEATURE_EXPANSION.md).
+
+## Whiteboard annotations and motion
+
+Each step has a plain-text annotation field for up to 500 characters. Annotations stay in the open board while you move between its steps. Switching visuals or leaving the page discards these drafts. Saving a visual saves the scene snapshot.
+
+Use **Trace graph** to follow how the line connects its points. The graph and data table are available throughout. With reduced motion enabled, the graph stays static. Physics vectors and geometry diagrams include coordinate lists so their values are available to keyboard and screen-reader users.

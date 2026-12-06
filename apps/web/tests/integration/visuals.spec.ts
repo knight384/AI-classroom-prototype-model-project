@@ -15,11 +15,27 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   await expect(page.getByRole("columnheader", { name: "Current (A)" })).toBeVisible();
   await expect(page.getByRole("table").getByRole("row").last()).toHaveText(/3\s*6/);
   await expect(page.getByRole("button", { name: "Next step" })).toBeDisabled();
+  const annotation = page.getByLabel("Your step annotation");
+  await annotation.fill("<script>My gradient note</script>");
+  await page.getByRole("button", { name: "Previous step" }).click();
+  await expect(annotation).toHaveValue("");
+  await page.getByRole("button", { name: "Next step" }).click();
+  await expect(annotation).toHaveValue("<script>My gradient note</script>");
+  const graph = page.getByRole("button", { name: "Trace graph" });
+  await expect(graph).toBeVisible();
+  expect(await graph.evaluate((button: HTMLButtonElement) => {
+    button.click();
+    return button.closest("figure")?.querySelector("polyline")?.getAnimations()[0]?.effect?.getTiming().duration;
+  })).toBe(900);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(graph).toBeHidden();
+  await expect(page.getByRole("table")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   if (process.env.VISUAL_SCREENSHOTS) {
-    await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/reviewed-visual-mobile.png", fullPage: true });
+    await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/whiteboard-annotation-mobile.png", fullPage: true });
   }
   await page.getByLabel("Reviewed topic").selectOption("electric-power");
+  await expect(annotation).toHaveValue("");
   await expect(page.getByRole("heading", { name: "Calculate electrical power" })).toBeVisible();
   await expect(page.getByText("Step 1 of 2", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Save visual" }).click();
