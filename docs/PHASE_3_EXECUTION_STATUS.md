@@ -109,3 +109,5 @@ The owner deferred educational video generation and video-specific Phase 3M chec
 GitHub confirmed the [post-merge Foundation workflow](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47613892880) succeeded for the PR #19 merge. This run precedes the revised whiteboard changes.
 
 The whiteboard checkpoint adds plain-text step drafts, deterministic graph tracing, reduced-motion handling, and vector and geometry diagrams. The signed integrated visual walkthrough passed. Phase 3J remains in verification. Next finish Windows assessment investigation and the remaining full regression and diagram accessibility checks before starting Phase 3K voice tutoring. Keep all existing release gates open and one graph worker per database.
+
+The focused standalone Windows rerun reproduced all three assessment failures (exit 1) with original assertions and deadlines. The traces confirm specific missing transitions and do not establish their cause. Resume by comparing timestamped browser actions and gateway request starts on the same build and fixture across Windows and hosted Linux.

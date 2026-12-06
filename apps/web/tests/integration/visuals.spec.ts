@@ -71,6 +71,10 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   expect((await accepted).status()).toBe(202);
   await expect(page.getByRole("heading", { name: "Understand voltage" })).toBeVisible();
   await expect(page.getByText("<script>inert visual fixture</script>", { exact: true })).toBeVisible();
+  await expect(page.getByText("Physics vectors", { exact: true })).toBeVisible();
+  await expect(page.getByText("Electric field from (0, 0) to (3, 1)", { exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Geometry vertices" }).getByRole("listitem")).toHaveCount(3);
+  await expect(page.getByText("Geometry diagram", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Visual-source.txt, page or slide 1" })).toBeVisible();
   await page.getByRole("button", { name: "Zoom in" }).click();
   await expect(page.getByLabel("Whiteboard zoom")).toHaveText("125%");
@@ -83,6 +87,10 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
 
   if (process.env.VISUAL_SCREENSHOTS) {
     await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/generated-visual-mobile.png", fullPage: true });
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.getByRole("region", { name: "Visual whiteboard" }).focus();
+    await expect(page.getByRole("region", { name: "Visual whiteboard" })).toBeFocused();
+    await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/whiteboard-diagrams-desktop.png", fullPage: true });
   }
   expect((await page.request.delete("/api/classroom/study/documents/" + document.id,
     { headers: { Origin: origin } })).status()).toBe(204);

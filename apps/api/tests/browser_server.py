@@ -53,7 +53,21 @@ class BrowserProvider(WorkflowProvider):
                                     {
                                         "kind": "text",
                                         "text": "<script>inert visual fixture</script>",
-                                    }
+                                    },
+                                    {
+                                        "kind": "physics",
+                                        "vectors": [
+                                            {
+                                                "label": "Electric field",
+                                                "start": [0, 0],
+                                                "end": [3, 1],
+                                            }
+                                        ],
+                                    },
+                                    {
+                                        "kind": "geometry",
+                                        "vertices": [[0, 0], [3, 0], [3, 2]],
+                                    },
                                 ],
                             }
                         ],
