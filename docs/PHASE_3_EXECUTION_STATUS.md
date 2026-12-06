@@ -85,3 +85,7 @@ Phase 3J starts with an authenticated, validated visual-scene contract and deter
 ## PR #18 merge and hosted verification
 
 PR #18 merged into main at be134fbc39615be3fe803341c670492d36d2208e. The development branch was fast-forwarded from 66fb6a0 to that merge after fetching and confirming ancestry. Post-merge [Foundation run 47599497432](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47599497432) succeeded with 234 backend tests in 63.83 seconds, 23 Chromium regression cases in 41.4 seconds, five integrated browser scenarios in 33.7 seconds, and successful frontend verification. The existing OCR and release-acceptance gates remain open.
+
+## Phase 3J saved visuals checkpoint
+
+The authenticated visual workspace can save, reopen and delete private reviewed-topic snapshots. The signed SQLite and PostgreSQL replay, ownership and deletion checks passed. Next extend the saved-resource contract with source provenance for completed owned lessons, then authorized private documents. Use the existing leased queue and transactional publication for generation, and invalidate commands and saved outputs when a source is removed. Continue with whiteboard controls and durable deterministic video rendering after that.

@@ -22,4 +22,16 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   await page.getByLabel("Reviewed topic").selectOption("electric-power");
   await expect(page.getByRole("heading", { name: "Calculate electrical power" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Step 1 of 2");
+  await page.getByRole("button", { name: "Save visual" }).click();
+  await expect(page.getByText("Visual saved.")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Electric power", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Calculate electrical power" })).toBeVisible();
+  if (process.env.VISUAL_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/saved-visual-mobile.png", fullPage: true });
+  }
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete saved Electric power" }).click();
+  await expect(page.getByText("No saved visuals yet.")).toBeVisible();
+
 });
