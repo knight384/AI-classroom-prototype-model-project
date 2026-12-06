@@ -122,3 +122,6 @@ class DeckRepository(Repository):
             row = await owned_deck(session, owner, identifier)
             row.title = None
             await clear_deck_cards(session, identifier)
+            from classroom.storage.card_generation import invalidate_batches
+
+            await invalidate_batches(session, owner, deck=identifier)

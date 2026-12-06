@@ -35,6 +35,25 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
         fail_feedback = False
 
         async def generate_structured(self, request, response_model):
+            if response_model.__name__ == "GeneratedCards":
+                assert set(json.loads(request.prompt)) == {"count", "excerpts"}
+                assert list(json.loads(request.prompt)["excerpts"]) == ["1"]
+                return self.response(
+                    response_model.model_validate(
+                        {
+                            "cards": [
+                                {
+                                    "content": {
+                                        "kind": "question",
+                                        "prompt": "Which rule connects voltage and current?",
+                                        "answer": "Ohm's law.",
+                                    },
+                                    "evidence": 1,
+                                }
+                            ],
+                        }
+                    )
+                )
             if response_model.__name__ == "GeneratedVisual":
                 assert set(json.loads(request.prompt)) == {"explanation"}
                 return self.response(
@@ -249,6 +268,33 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert saved.json()["source"] == visual_body
                 assert saved.json()["title"] == "Lesson visual"
 
+                deck = (
+                    await send(
+                        "POST",
+                        "/v1/study/decks",
+                        command="lesson-cards",
+                        body={"title": "Revision"},
+                    )
+                ).json()
+                deck_path = "/v1/study/decks/" + deck["id"]
+                batch_path = deck_path + "/card-jobs"
+                queued = await send(
+                    "POST", batch_path, command="lesson-card-job", body={"source": visual_body}
+                )
+                assert queued.status_code == 202, queued.text
+                await worker.execute(await jobs.claim(worker.identity, 60))
+                batch = (await send("GET", batch_path)).json()[0]
+                assert batch["state"] == "succeeded" and batch["source"] == visual_body
+                assert (await send("GET", deck_path + "/cards")).json() == []
+                review_path = batch_path + "/" + batch["id"] + "/drafts/0/accept"
+                accepted_card = await send("POST", review_path, body=batch["cards"][0]["content"])
+                assert accepted_card.status_code == 200
+                assert accepted_card.json()["provenance"] == {
+                    "source_kind": "lesson",
+                    "source_id": first_id,
+                    "evidence": 1,
+                }
+
                 provider.quiz = power_quiz
                 related = await send(
                     "POST", "/v1/lessons", command="related", body={"topic_id": "electric-power"}
@@ -302,6 +348,8 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 pending_path = third.headers["location"]
                 clear = await send("DELETE", "/v1/me/memory", command="clear")
                 assert clear.status_code == 202
+                assert (await send("GET", deck_path + "/cards")).json() == []
+                assert (await send("GET", batch_path)).json() == []
                 assert (
                     await send("DELETE", "/v1/me/memory", command="clear")
                 ).json() == clear.json()

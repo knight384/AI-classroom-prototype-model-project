@@ -26,6 +26,10 @@ from classroom.providers.contracts import Outcome, ProviderError
 from classroom.providers.factory import open_provider
 from classroom.runtime import _admit_worker, open_admitted_classroom
 from classroom.storage.api_reads import ClassroomReads, ClassroomSigner
+from classroom.storage.card_generation import (
+    CardGenerationRepository,
+    generate_cards,
+)
 from classroom.storage.catalog import CatalogRepository
 from classroom.storage.contracts import StorageError
 from classroom.storage.database import open_business_database
@@ -116,6 +120,20 @@ class Worker:
                 document, media, data = await self.study.begin_processing(lease)
                 pages = await extract_document(media, data)
                 await self.study.publish(lease, document, pages)
+                return
+            if lease.kind == JobKind.FLASHCARD:
+                card_jobs = CardGenerationRepository(self.jobs.sessions)
+                source = await card_jobs.work(lease)
+                key = self.config.classroom_signing_key
+                reads = (
+                    ClassroomReads(
+                        self.jobs.sessions, ClassroomSigner(bytes.fromhex(key.get_secret_value()))
+                    )
+                    if key is not None
+                    else None
+                )
+                cards = await generate_cards(source, lease.owner_id, self.tutor_provider, reads)
+                await card_jobs.publish(lease, cards)
                 return
             if lease.kind in (JobKind.NOTE, JobKind.VISUAL):
                 repository = VisualRepository(self.jobs.sessions)
@@ -241,7 +259,13 @@ class Worker:
                     return
             try:
                 action.result()
-                if lease.kind in (JobKind.DOCUMENT, JobKind.TUTOR, JobKind.NOTE, JobKind.VISUAL):
+                if lease.kind in (
+                    JobKind.DOCUMENT,
+                    JobKind.TUTOR,
+                    JobKind.NOTE,
+                    JobKind.VISUAL,
+                    JobKind.FLASHCARD,
+                ):
                     return
             except (ApplicationError, StorageError, JobError, ProviderError) as exc:
                 code = str(exc.outcome if isinstance(exc, ProviderError) else exc.code)

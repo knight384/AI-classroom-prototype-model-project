@@ -13,3 +13,7 @@ The current workspace is for manual flashcards. Due dates, recall ratings and re
 Persist immutable review events alongside versioned scheduling state. Compute learner-local due-day views separately from UTC scheduling. A substantive content edit must reset the current schedule while preserving the distinction between historical recall and current content. Self-rated recall stays separate from authoritative classroom assessment and misconception evidence.
 
 The isolated installation probe for fsrs 6.3.4 failed because this Windows environment could not resolve pypi.org (DNS error 11001). The project dependency lock is unchanged and scheduler execution is unverified.
+
+## Review generated drafts
+
+Choose **Generate flashcard drafts** in a private deck, then select a supported reviewed topic or a completed lesson you own. Drafts are stored privately and remain outside the deck until acceptance. Edit the draft fields before accepting. Use **Reject draft** to discard it. Accepted cards show the origin type and excerpt number. Learner self-ratings and scheduler state remain future work.

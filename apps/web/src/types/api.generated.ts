@@ -333,6 +333,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/decks/{identifier}/card-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Card Jobs */
+        get: operations["list_card_jobs_v1_study_decks__identifier__card_jobs_get"];
+        put?: never;
+        /** Generate Deck Cards */
+        post: operations["generate_deck_cards_v1_study_decks__identifier__card_jobs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/decks/{identifier}/card-jobs/{job}/drafts/{index}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Card Draft */
+        post: operations["accept_card_draft_v1_study_decks__identifier__card_jobs__job__drafts__index__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/decks/{identifier}/card-jobs/{job}/drafts/{index}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Card Draft */
+        post: operations["reject_card_draft_v1_study_decks__identifier__card_jobs__job__drafts__index__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/decks/{identifier}/cards": {
         parameters: {
             query?: never;
@@ -694,6 +746,41 @@ export interface components {
              */
             version: 1;
         };
+        /** CardGenerationRequest */
+        CardGenerationRequest: {
+            /**
+             * Count
+             * @default 3
+             */
+            count: number;
+            /** Source */
+            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"];
+        };
+        /** CardGenerationView */
+        CardGenerationView: {
+            /** Cards */
+            cards: components["schemas"]["ReviewCard"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Source */
+            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"];
+            state: components["schemas"]["JobState"];
+        };
+        /** CardProvenance */
+        CardProvenance: {
+            /** Evidence */
+            evidence: number;
+            /** Source Id */
+            source_id: string;
+            /**
+             * Source Kind
+             * @enum {string}
+             */
+            source_kind: "topic" | "lesson";
+        };
         /** CardRevision */
         CardRevision: {
             /** Revision */
@@ -707,6 +794,7 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            provenance?: components["schemas"]["CardProvenance"] | null;
             /** Revision */
             revision: number;
         };
@@ -1205,6 +1293,21 @@ export interface components {
              * Format: uuid
              */
             question_id: string;
+        };
+        /** ReviewCard */
+        ReviewCard: {
+            /** Card Id */
+            card_id?: string | null;
+            content: components["schemas"]["CardContent"] | null;
+            /** Evidence */
+            evidence: number;
+            /** Index */
+            index: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "draft" | "accepted" | "rejected";
         };
         /** ReviewedVisual */
         ReviewedVisual: {
@@ -2786,6 +2889,142 @@ export interface operations {
             header?: never;
             path: {
                 identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_card_jobs_v1_study_decks__identifier__card_jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardGenerationView"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_deck_cards_v1_study_decks__identifier__card_jobs_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardGenerationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardGenerationView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_card_draft_v1_study_decks__identifier__card_jobs__job__drafts__index__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+                job: string;
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardContent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_card_draft_v1_study_decks__identifier__card_jobs__job__drafts__index__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+                job: string;
+                index: number;
             };
             cookie?: never;
         };

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { CardGeneration } from "@/components/workspace/card-generation";
 import { studyRequest, StudyRequestError } from "@/lib/study-api";
 import type { components } from "@/types/api.generated";
 
@@ -205,6 +206,10 @@ export function FlashcardWorkspace() {
               onClick={() => { setEditing(undefined); setDraft(blank); }}>Cancel edit</button>}
           </section>
         </form>
+        <CardGeneration key={selected} path={deckPath + "/card-jobs"} disabled={busy || !cards}
+          onAccepted={(row) => setCardList((previous) => previous?.deck === selected
+            ? { deck: selected, cards: [row, ...previous.cards.filter((item) => item.id !== row.id)] }
+            : previous)} />
         <section className="grid min-w-0 gap-3" aria-labelledby="deck-cards">
           <h3 id="deck-cards" className="text-lg font-semibold">Cards</h3>
           <label htmlFor="card-search">Search cards</label>
@@ -216,6 +221,9 @@ export function FlashcardWorkspace() {
             {matches?.map((card) => <li key={card.id} className="grid min-w-0 gap-2 rounded-xl border border-border p-4">
               <p className="text-sm text-muted-foreground">{kinds[card.content.kind]}</p>
               <p className="whitespace-pre-wrap font-semibold [overflow-wrap:anywhere]">{card.content.prompt}</p>
+              {card.provenance && <p className="text-sm text-muted-foreground">
+                From a {card.provenance.source_kind === "lesson" ? "completed lesson" : "reviewed topic"} · Source excerpt {card.provenance.evidence}
+              </p>}
               <details>
                 <summary className="cursor-pointer">Reveal answer</summary>
                 <p className="mt-2 whitespace-pre-wrap [overflow-wrap:anywhere]">{card.content.answer}</p>

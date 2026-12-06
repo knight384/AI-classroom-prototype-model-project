@@ -59,6 +59,117 @@
         "title": "CardContent",
         "type": "object"
       },
+      "CardGenerationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 3,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "lesson": "#/components/schemas/LessonNoteSource",
+                "topic": "#/components/schemas/TopicNoteSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LessonNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/TopicNoteSource"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "CardGenerationRequest",
+        "type": "object"
+      },
+      "CardGenerationView": {
+        "additionalProperties": false,
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewCard"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "lesson": "#/components/schemas/LessonNoteSource",
+                "topic": "#/components/schemas/TopicNoteSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LessonNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/TopicNoteSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "state": {
+            "$ref": "#/components/schemas/JobState"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "state",
+          "cards"
+        ],
+        "title": "CardGenerationView",
+        "type": "object"
+      },
+      "CardProvenance": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence": {
+            "maximum": 16.0,
+            "minimum": 1.0,
+            "title": "Evidence",
+            "type": "integer"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "topic",
+              "lesson"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_kind",
+          "source_id",
+          "evidence"
+        ],
+        "title": "CardProvenance",
+        "type": "object"
+      },
       "CardRevision": {
         "additionalProperties": false,
         "properties": {
@@ -84,6 +195,16 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "revision": {
             "minimum": 1.0,
@@ -1408,6 +1529,60 @@
           "options"
         ],
         "title": "QuestionView",
+        "type": "object"
+      },
+      "ReviewCard": {
+        "additionalProperties": false,
+        "properties": {
+          "card_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Id"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardContent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "title": "Evidence",
+            "type": "integer"
+          },
+          "index": {
+            "exclusiveMaximum": 6.0,
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "accepted",
+              "rejected"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "evidence",
+          "state",
+          "content"
+        ],
+        "title": "ReviewCard",
         "type": "object"
       },
       "ReviewedVisual": {
@@ -4012,6 +4187,249 @@
           }
         ],
         "summary": "Delete Deck"
+      }
+    },
+    "/v1/study/decks/{identifier}/card-jobs": {
+      "get": {
+        "operationId": "list_card_jobs_v1_study_decks__identifier__card_jobs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CardGenerationView"
+                  },
+                  "title": "Response List Card Jobs V1 Study Decks  Identifier  Card Jobs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Card Jobs"
+      },
+      "post": {
+        "operationId": "generate_deck_cards_v1_study_decks__identifier__card_jobs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardGenerationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardGenerationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Generate Deck Cards"
+      }
+    },
+    "/v1/study/decks/{identifier}/card-jobs/{job}/drafts/{index}/accept": {
+      "post": {
+        "operationId": "accept_card_draft_v1_study_decks__identifier__card_jobs__job__drafts__index__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "job",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Card Draft"
+      }
+    },
+    "/v1/study/decks/{identifier}/card-jobs/{job}/drafts/{index}/reject": {
+      "post": {
+        "operationId": "reject_card_draft_v1_study_decks__identifier__card_jobs__job__drafts__index__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "job",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Card Draft"
       }
     },
     "/v1/study/decks/{identifier}/cards": {

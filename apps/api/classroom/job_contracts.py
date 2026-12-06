@@ -14,6 +14,7 @@ class JobKind(StrEnum):
     TUTOR = "tutor"
     NOTE = "note"
     VISUAL = "visual"
+    FLASHCARD = "flashcard"
 
 
 class JobState(StrEnum):

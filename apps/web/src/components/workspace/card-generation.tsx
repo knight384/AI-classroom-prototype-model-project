@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+import { classroomApi } from "@/lib/classroom-api";
+import { studyRequest } from "@/lib/study-api";
+import type { components } from "@/types/api.generated";
+
+type Batch = components["schemas"]["CardGenerationView"];
+type Draft = components["schemas"]["ReviewCard"];
+type Card = components["schemas"]["CardView"];
+type Content = components["schemas"]["CardContent"];
+type Lesson = components["schemas"]["LessonSummary"];
+
+const topics = [
+  ["electric-circuits", "Electric circuits"],
+  ["ohms-law", "Ohm's law"],
+  ["electric-power", "Electric power"],
+] as const;
+
+function CardDraft({ draft, busy, decide }: {
+  draft: Draft;
+  busy: boolean;
+  decide: (content?: Content) => void;
+}) {
+  const [content, setContent] = useState(draft.content);
+  if (!content || draft.state !== "draft") return null;
+  return <form className="grid min-w-0 gap-2 rounded-lg border border-border p-3"
+    onSubmit={(event) => { event.preventDefault(); decide(content); }}>
+    <p className="text-sm text-muted-foreground">Draft {draft.index + 1} · Source excerpt {draft.evidence}</p>
+    <label className="grid gap-1">Draft prompt
+      <textarea className="field w-full" required maxLength={500} value={content.prompt}
+        onChange={(event) => setContent({ ...content, prompt: event.target.value })} />
+    </label>
+    <label className="grid gap-1">Draft answer
+      <textarea className="field w-full" required maxLength={1800} value={content.answer}
+        onChange={(event) => setContent({ ...content, answer: event.target.value })} />
+    </label>
+    <section className="flex flex-wrap gap-2">
+      <button className="control" disabled={busy || !content.prompt.trim() || !content.answer.trim()
+        || (content.kind === "cloze" && content.prompt.split("[...]").length !== 2)}>
+        Accept draft
+      </button>
+      <button type="button" className="control" disabled={busy} onClick={() => decide()}>Reject draft</button>
+    </section>
+  </form>;
+}
+
+export function CardGeneration({ path, disabled, onAccepted }: {
+  path: string;
+  disabled: boolean;
+  onAccepted: (card: Card) => void;
+}) {
+  const [batches, setBatches] = useState<Batch[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [lessonError, setLessonError] = useState(false);
+  const [kind, setKind] = useState<"topic" | "lesson">("topic");
+  const [source, setSource] = useState<string>(topics[0][0]);
+  const [count, setCount] = useState(3);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  const operation = useRef<AbortController>(null);
+  const receipt = useRef<{ body: string; key: string }>(null);
+  const pending = batches.some((batch) => batch.state === "queued" || batch.state === "running");
+
+  useEffect(() => {
+    const abort = new AbortController();
+    void classroomApi.history({ limit: 50 }, abort.signal).then(
+      ({ items }) => { if (!abort.signal.aborted) setLessons(items.filter((item) => item.status === "completed")); },
+      () => { if (!abort.signal.aborted) setLessonError(true); },
+    );
+    return () => { abort.abort(); operation.current?.abort(); };
+  }, []);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function load() {
+      try {
+        const rows = await studyRequest<Batch[]>(path, { signal: abort.signal });
+        if (abort.signal.aborted) return;
+        setBatches(rows);
+        if (rows.some((row) => row.state === "queued" || row.state === "running")) {
+          timer = setTimeout(() => void load(), 2000);
+        }
+      } catch {
+        if (!abort.signal.aborted) setError("Could not load flashcard drafts.");
+      }
+    }
+    void load();
+    return () => { abort.abort(); clearTimeout(timer); };
+  }, [path, refresh]);
+
+  async function run<T>(url: string, value: object, finished: (result: T) => void) {
+    if (operation.current) return;
+    const abort = new AbortController();
+    operation.current = abort;
+    setError("");
+    setNotice("");
+    setBusy(true);
+    const body = JSON.stringify(value);
+    const signature = url + body;
+    if (receipt.current?.body !== signature) receipt.current = { body: signature, key: crypto.randomUUID() };
+    try {
+      const result = await studyRequest<T>(url, {
+        method: "POST", body, signal: abort.signal,
+        headers: { "Content-Type": "application/json", "Idempotency-Key": receipt.current.key },
+      });
+      if (!abort.signal.aborted) {
+        receipt.current = null;
+        finished(result);
+        setRefresh((version) => version + 1);
+      }
+    } catch (failure) {
+      if (!abort.signal.aborted) setError(failure instanceof Error ? failure.message : "Could not update drafts.");
+    } finally {
+      operation.current = null;
+      if (!abort.signal.aborted) setBusy(false);
+    }
+  }
+
+  return <section className="grid min-w-0 gap-3 border-t border-border pt-4" aria-labelledby="card-generation">
+    <h3 id="card-generation" className="text-lg font-semibold">Generate flashcard drafts</h3>
+    <form className="grid gap-2" onSubmit={(event) => {
+      event.preventDefault();
+      const input = kind === "topic" ? { kind, topic: source } : { kind, lesson: source };
+      void run<Batch>(path, { source: input, count }, (batch) => {
+        setBatches((rows) => [batch, ...rows.filter((row) => row.id !== batch.id)]);
+        setNotice("Flashcard generation queued.");
+      });
+    }}>
+      <label htmlFor="generation-kind">Source type</label>
+      <select id="generation-kind" className="field" value={kind}
+        onChange={(event) => {
+          const next = event.target.value as typeof kind;
+          setKind(next);
+          setSource(next === "topic" ? topics[0][0] : "");
+        }}>
+        <option value="topic">Reviewed topic</option>
+        <option value="lesson">Completed lesson</option>
+      </select>
+      {kind === "lesson" && lessonError && <p role="status">Could not load completed lessons.</p>}
+      <label htmlFor="generation-source">Source</label>
+      <select id="generation-source" className="field" required value={source}
+        onChange={(event) => setSource(event.target.value)}>
+        {kind === "lesson" && <option value="">Choose a completed lesson</option>}
+        {kind === "topic" ? topics.map(([id, label]) => <option key={id} value={id}>{label}</option>)
+          : lessons.map((lesson) => <option key={lesson.lesson_id} value={lesson.lesson_id}>
+            {lesson.topic_id} ({lesson.created_at.slice(0, 10)})
+          </option>)}
+      </select>
+      <label htmlFor="generation-count">Maximum cards</label>
+      <input id="generation-count" className="field w-24" type="number" min={1} max={6} required
+        value={count || ""} onChange={(event) => setCount(Number(event.target.value))} />
+      <button className="action justify-self-start" disabled={disabled || busy || pending || !source}>
+        Generate drafts
+      </button>
+    </form>
+    {pending && <p role="status">Flashcard drafts are processing.</p>}
+    {notice && <p role="status">{notice}</p>}
+    {error && <section className="grid gap-2">
+      <p role="alert">{error}</p>
+      <button type="button" className="control justify-self-start" disabled={busy}
+        onClick={() => { setError(""); setRefresh((version) => version + 1); }}>Refresh drafts</button>
+    </section>}
+    {batches.map((batch) => {
+      const source = batch.source;
+      const drafts = batch.cards.filter((card) => card.state === "draft");
+      if (drafts.length === 0 && batch.state !== "failed" && batch.state !== "recovery_required") return null;
+      return <section key={batch.id} className="grid min-w-0 gap-2">
+        {source.kind === "lesson" ? <Link className="underline" href={"/classroom/" + source.lesson}>Source lesson</Link>
+          : <p>Reviewed source · {topics.find(([id]) => id === source.topic)?.[1]}</p>}
+        {(batch.state === "failed" || batch.state === "recovery_required") && <p role="status">Draft generation could not finish.</p>}
+        {drafts.map((draft) => <CardDraft key={draft.index} draft={draft} busy={disabled || busy}
+          decide={(content) => {
+            const target = path + "/" + batch.id + "/drafts/" + draft.index;
+            if (content) {
+              void run<Card>(target + "/accept", content, (row) => { onAccepted(row); setNotice("Draft accepted."); });
+            } else {
+              void run<void>(target + "/reject", {}, () => setNotice("Draft rejected."));
+            }
+          }} />)}
+      </section>;
+    })}
+  </section>;
+}

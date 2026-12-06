@@ -31,7 +31,8 @@ class Job(Base):
             name="fk_job_owned_lesson",
         ),
         CheckConstraint(
-            "(kind IN ('cleanup','document','tutor','note','visual') AND lesson_id IS NULL) OR "
+            "(kind IN ('cleanup','document','tutor','note','visual','flashcard') "
+            "AND lesson_id IS NULL) OR "
             "(kind IN ('prepare','resume') AND lesson_id IS NOT NULL)",
             name="ck_job_kind_lesson",
         ),

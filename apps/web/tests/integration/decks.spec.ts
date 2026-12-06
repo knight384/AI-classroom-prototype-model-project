@@ -81,3 +81,36 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
   await page.getByRole("button", { name: "Delete deck" }).click();
   await expect(page.getByText("No decks yet.")).toBeVisible();
 });
+
+
+test("generated flashcards stay private drafts until an explicit decision", async ({ page }) => {
+  await page.goto("/auth/login");
+  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Your learner account is active.")).toBeVisible();
+  await page.goto("/flashcards");
+  await page.getByLabel("New deck name").fill("Generated practice");
+  await page.getByRole("button", { name: "Create deck" }).click();
+  await page.getByLabel("Source", { exact: true }).selectOption("ohms-law");
+  await page.getByRole("button", { name: "Generate drafts" }).click();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(2);
+  await expect(page.getByText("No cards in this deck yet.")).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(2);
+  if (process.env.FLASHCARD_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.FLASHCARD_SCREENSHOTS + "/draft-review-mobile.png", fullPage: true });
+  }
+  await page.getByLabel("Draft prompt").first().fill("Define potential difference.");
+  await page.getByRole("button", { name: "Accept draft" }).first().click();
+  await expect(page.getByText("Define potential difference.", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(1);
+  await page.getByRole("button", { name: "Reject draft" }).click();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(0);
+  await expect(page.getByText("State Ohm's law.", { exact: true })).toHaveCount(0);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete deck" }).click();
+  await expect(page.getByRole("button", { name: "Generated practice", exact: true })).toHaveCount(0);
+});

@@ -135,3 +135,7 @@ The manual flashcard checkpoint adds migration 0018, private versioned cards and
 Manual flashcard persistence and workspace are committed. Targeted SQLite and PostgreSQL cases and both deck browser scenarios passed. The wider local integrated suite reported six passes and one account-readiness timeout. Standalone Windows and full PostgreSQL-enabled regression were interrupted without final passing summaries. Finish full regression on an isolated host, then continue with durable card generation drafts. Phase 3L and Phase 3M remain open.
 
 The two Linux Foundation workflows passed at manual-card checkpoint 4950ef1 with 243 backend, 23 Chromium and seven integrated cases each. The bounded trace review and isolated classroom rerun preserve the earlier local failures. The earlier root cause remains unconfirmed.
+
+The bounded isolated investigation passed the classroom scenario and all six previously failing assessment cases. The exact-checkpoint hosted suites also passed. The earlier Windows root cause remains open.
+
+Migration 0019 and the authenticated review controls support durable drafts from reviewed topics and completed owned lessons. Targeted PostgreSQL and SQLite tests and the signed deck walkthrough passed. Next implement private document passage citations and withdrawal, then notes, mistake and misconception adapters. FSRS installation and the remaining Phase 3L and Phase 3M milestones remain open.

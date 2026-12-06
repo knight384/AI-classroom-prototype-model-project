@@ -39,6 +39,33 @@ class BrowserProvider(WorkflowProvider):
                 if topic == "Electric power"
                 else quiz_payload.__wrapped__()
             )
+        if response_model.__name__ == "GeneratedCards":
+            excerpts = json.loads(request.prompt)["excerpts"]
+            assert excerpts and "correct_choice" not in json.dumps(excerpts)
+            return self.response(
+                response_model.model_validate(
+                    {
+                        "cards": [
+                            {
+                                "content": {
+                                    "kind": "question",
+                                    "prompt": "What does voltage measure?",
+                                    "answer": "Potential difference.",
+                                },
+                                "evidence": 1,
+                            },
+                            {
+                                "content": {
+                                    "kind": "formula",
+                                    "prompt": "State Ohm's law.",
+                                    "answer": "V = I × R",
+                                },
+                                "evidence": 1,
+                            },
+                        ],
+                    }
+                )
+            )
         if response_model.__name__ == "GeneratedVisual":
             excerpts = json.loads(request.prompt).get("excerpts", [])
             return self.response(
