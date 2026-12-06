@@ -8,6 +8,11 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
       private local = false;
       start() {
         if (!this.local) throw Error("Dictation must remain local");
+        const failure = document.documentElement.dataset.voiceFailure;
+        if (failure) {
+          this.dispatchEvent(Object.assign(new Event("error"), { error: failure }));
+          return;
+        }
         this.dispatchEvent(new Event("audiostart"));
       }
       stop() {
@@ -22,14 +27,17 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
     }
     Object.defineProperty(window, "SpeechRecognition", { value: LocalRecognition, configurable: true });
     const synth = Object.assign(new EventTarget(), {
-      getVoices: () => [
+      getVoices: () => document.documentElement.dataset.noLocalVoice ? [] : [
         { lang: "en-US", localService: false }, { lang: "en-US", localService: true },
       ],
       speak: (utterance: FakeUtterance) => {
         if (!utterance.voice?.localService) throw Error("Narration must use a local voice");
         window.addEventListener("test-speech-start", () => utterance.onstart?.(), { once: true });
       },
-      cancel: () => {},
+      cancel: () => {
+        const root = document.documentElement;
+        root.dataset.cancelledAudio = String(Number(root.dataset.cancelledAudio ?? 0) + 1);
+      },
     });
     class FakeUtterance {
       voice?: { localService: boolean };
@@ -69,6 +77,19 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
   await expect(page.getByRole("heading", { name: "Circuit review" })).toBeVisible();
   await page.getByRole("checkbox", { name: "Voltage.txt" }).check();
   await expect(page.getByText("Microphone listening.")).toHaveCount(0);
+  for (const [failure, message] of [
+    ["not-allowed", /Microphone permission was denied/],
+    ["language-not-supported", /on-device language pack is unavailable/],
+    ["no-speech", /No speech was recognized/],
+    ["audio-capture", /Dictation failed/],
+  ] as const) {
+    await page.evaluate((error) => { document.documentElement.dataset.voiceFailure = error; }, failure);
+    await page.getByRole("button", { name: "Start microphone" }).click();
+    await expect(page.getByRole("status").filter({ hasText: message })).toBeVisible();
+    await expect(page.getByLabel("Review transcript")).toHaveCount(0);
+    await expect(page.getByLabel("Your question")).toBeEditable();
+  }
+  await page.evaluate(() => { delete document.documentElement.dataset.voiceFailure; });
   await page.getByRole("button", { name: "Start microphone" }).click();
   await expect(page.getByText("Microphone listening.")).toBeVisible();
   await page.getByRole("button", { name: "Cancel recording" }).click();
@@ -98,7 +119,10 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
   await expect(page.getByText("Speaking.")).toHaveCount(0);
   await page.evaluate(() => window.dispatchEvent(new Event("test-speech-start")));
   await expect(page.getByText("Speaking.")).toBeVisible();
-  await page.getByRole("button", { name: "Stop narration" }).click();
+  await page.getByRole("button", { name: "Start microphone" }).click();
+  await expect(page.getByText("Microphone listening.")).toBeVisible();
+  expect(await page.locator("html").getAttribute("data-cancelled-audio")).toBe("1");
+  await page.getByRole("button", { name: "Cancel recording" }).click();
   await expect(page.getByText("Speaking.")).toHaveCount(0);
   const captures = process.env.TUTOR_SCREENSHOTS;
   if (captures) await page.screenshot({ path: captures + "/tutor-cited-answer-mobile.png", fullPage: true });
@@ -115,4 +139,43 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
   await page.getByRole("button", { name: "Delete conversation", exact: true }).click();
   await page.getByRole("button", { name: "Delete conversation permanently" }).click();
   await expect(page.getByText("No conversations yet.")).toBeVisible();
+
+  await page.evaluate(() => {
+    Object.defineProperty(window, "SpeechRecognition", { value: undefined, configurable: true });
+    Object.defineProperty(window, "webkitSpeechRecognition", { value: undefined, configurable: true });
+  });
+  await page.getByLabel("Conversation title").fill("Text fallback");
+  await page.getByRole("button", { name: "Create conversation" }).click();
+  await expect(page.getByText(/On-device dictation is unavailable/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start microphone" })).toHaveCount(0);
+  await expect(page.getByLabel("Your question")).toBeEditable();
+
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await page.getByRole("link", { name: "Visual learning" }).click();
+  const narration = page.getByRole("region", { name: "Read whiteboard step" });
+  await page.evaluate(() => {
+    document.documentElement.dataset.noLocalVoice = "1";
+    window.speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+  });
+  await expect(narration.getByText(/No compatible on-device voice/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Relate voltage, current and resistance" })).toBeVisible();
+  await page.evaluate(() => {
+    delete document.documentElement.dataset.noLocalVoice;
+    window.speechSynthesis.dispatchEvent(new Event("voiceschanged"));
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await narration.getByRole("button", { name: "Read whiteboard step" }).click();
+  await expect(narration.getByText("Preparing narration…")).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("test-speech-start")));
+  await expect(narration.getByText("Speaking.")).toBeVisible();
+  expect(await narration.locator("svg").evaluate((svg) => getComputedStyle(svg).animationName)).toBe("none");
+  await page.getByRole("button", { name: "Next step" }).click();
+  await expect(narration.getByText("Speaking.")).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("data-cancelled-audio", "1");
+
+  await narration.getByRole("button", { name: "Read whiteboard step" }).click();
+  await expect(narration.getByText("Preparing narration…")).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await expect(narration.getByText("Preparing narration…")).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("data-cancelled-audio", "2");
 });

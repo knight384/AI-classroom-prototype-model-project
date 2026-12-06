@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { AgentPortrait, type AgentRole } from "@/components/workspace/content";
-import { browserVoice, transcriptLimit, type VoiceProvider } from "@/lib/voice";
+import { browserVoice, transcriptLimit, type VoiceEvent, type VoiceProvider } from "@/lib/voice";
 
-type Status = Parameters<Parameters<VoiceProvider["narrate"]>[1]>[0];
+
 
 const noVoiceOnServer = () => false;
 const noCapabilityChanges = () => () => {};
@@ -18,17 +18,22 @@ function subscribeVoices(update: () => void) {
 
 function useVoiceSession() {
   const current = useRef<ReturnType<VoiceProvider["narrate"]>>(null);
-  const [status, setStatus] = useState<Status>("finished");
+  const [status, setStatus] = useState<VoiceEvent>("finished");
   const mounted = useRef(false);
   const cancel = useCallback(() => current.current?.cancel(), []);
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; cancel(); };
+    window.addEventListener("pagehide", cancel);
+    return () => {
+      mounted.current = false;
+      window.removeEventListener("pagehide", cancel);
+      cancel();
+    };
   }, [cancel]);
   return {
     cancel,
     finish: () => current.current?.finish(),
-    connect: (open: (observe: (event: Status) => void) => NonNullable<typeof current.current>) => {
+    connect: (open: (observe: (event: VoiceEvent) => void) => NonNullable<typeof current.current>) => {
       try { current.current = open((event) => { if (mounted.current) setStatus(event); }); }
       catch { if (mounted.current) setStatus("unavailable"); }
     },
@@ -62,7 +67,10 @@ export function VoiceDictation({ disabled, onConfirm }: { disabled: boolean; onC
       </>}
     </section>}
     {voice.busy && <p role="status">{voice.status === "active" ? "Microphone listening." : "Starting microphone…"}</p>}
-    {voice.status === "unavailable" && <p role="status">Dictation could not start or finish. Check microphone and language settings or type your question.</p>}
+    {voice.status === "permission-denied" && <p role="status">Microphone permission was denied. Check this site’s permissions or type your question.</p>}
+    {voice.status === "language-unavailable" && <p role="status">The on-device language pack is unavailable. Check your browser language settings or type your question.</p>}
+    {voice.status === "no-speech" && <p role="status">No speech was recognized. Try again or type your question.</p>}
+    {voice.status === "unavailable" && <p role="status">Dictation failed. Check your microphone or type your question.</p>}
     {draft && !voice.busy && <section className="grid gap-2">
       <label htmlFor="voice-transcript">Review transcript</label>
       <textarea id="voice-transcript" className="field w-full" value={draft} maxLength={transcriptLimit}
@@ -80,7 +88,8 @@ export function VoiceNarration({ text, label, role }: { text: string; label: str
   const voice = useVoiceSession();
   const supported = useSyncExternalStore(subscribeVoices, browserVoice.canNarrate, noVoiceOnServer);
   return <section className="flex flex-wrap items-center gap-2" aria-label={label}>
-    {supported && text.trim() && text.length <= 6000 && <button type="button" className="control"
+    {!supported && !voice.busy && <p className="text-sm text-muted-foreground">No compatible on-device voice is available. The text is still available.</p>}
+    {(voice.busy || (supported && text.trim() && text.length <= 6000)) && <button type="button" className="control"
       onClick={() => {
         if (voice.busy) { voice.cancel(); return; }
         voice.connect((observe) => browserVoice.narrate(text, observe));

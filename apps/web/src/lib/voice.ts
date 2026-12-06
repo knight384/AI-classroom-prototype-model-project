@@ -1,6 +1,7 @@
 export const transcriptLimit = 500;
 
-type VoiceEvent = "starting" | "active" | "finished" | "unavailable";
+type Failure = "unavailable" | "permission-denied" | "language-unavailable" | "no-speech";
+export type VoiceEvent = "starting" | "active" | "finished" | Failure;
 type Observe = (event: VoiceEvent) => void;
 type Session = { finish(): void; cancel(): void };
 
@@ -13,6 +14,7 @@ export interface VoiceProvider {
 
 interface LocalRecognition extends EventTarget {
   processLocally: boolean;
+  lang: string;
   continuous: boolean;
   interimResults: boolean;
   start(): void;
@@ -42,12 +44,12 @@ let cancelCurrent: (() => void) | undefined;
 function session(observe: Observe, abort: () => void, finish: () => void, seconds: number) {
   cancelCurrent?.();
   let live = true;
-  function complete(event: "finished" | "unavailable", notify = true) {
+  function complete(event: "finished" | Failure) {
     if (!live) return;
     live = false;
     clearTimeout(deadline);
     if (cancelCurrent === cancel) cancelCurrent = undefined;
-    if (notify) observe(event);
+    observe(event);
   }
   function cancel() {
     if (!live) return;
@@ -63,7 +65,7 @@ function session(observe: Observe, abort: () => void, finish: () => void, second
   return {
     complete,
     isLive: () => live,
-    fail: () => { if (live) { complete("unavailable"); abort(); } },
+    fail: (reason: Failure = "unavailable") => { if (live) { complete(reason); abort(); } },
     handle: { finish: () => { if (live) finish(); }, cancel },
   };
 }
@@ -76,20 +78,32 @@ export const browserVoice: VoiceProvider = {
     if (!Engine) throw new Error("Local dictation unavailable");
     const engine = new Engine();
     engine.processLocally = true;
+    engine.lang = document.documentElement.lang || "en-US";
     engine.continuous = false;
     engine.interimResults = false;
     const state = session(observe, () => engine.abort(), () => {
       try { engine.stop(); } catch { state.fail(); }
     }, 30);
     engine.addEventListener("audiostart", () => { if (state.isLive()) observe("active"); });
-    engine.addEventListener("end", () => state.complete("finished"));
-    engine.addEventListener("error", () => state.complete("unavailable"));
+    let resultText = "";
+    engine.addEventListener("end", () => {
+      if (!state.isLive()) return;
+      if (resultText) transcript(resultText);
+      state.complete(resultText ? "finished" : "no-speech");
+    });
+    engine.addEventListener("error", (event) => {
+      const { error } = event as Event & { error?: string };
+      if (error === "not-allowed" || error === "service-not-allowed") state.fail("permission-denied");
+      else if (error === "language-not-supported") state.fail("language-unavailable");
+      else if (error === "no-speech") state.fail("no-speech");
+      else state.fail();
+    });
     engine.addEventListener("result", (event) => {
       if (!state.isLive()) return;
       const result = (event as Event & {
         results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }>;
       }).results[0];
-      if (result?.isFinal) transcript(result[0].transcript.trim().slice(0, transcriptLimit));
+      if (result?.isFinal) resultText = result[0].transcript.trim().slice(0, transcriptLimit);
     });
     try { engine.start(); } catch { state.fail(); }
     return state.handle;

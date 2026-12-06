@@ -23,3 +23,17 @@ Original SVG portraits provide distinct shapes for the Teacher, Classmate, Quiz 
 The unmocked headless Chromium capability probe exposed the local-recognition flag and reported zero local voices. A separate optional language-pack availability probe crashed the headless target before returning a result. The application does not call that optional method. This environment supplied no physical microphone or speaker confirmation. Test speech events verify application control flow.
 
 ESLint and the Next.js production build including TypeScript passed after the portrait change. All five signed Chromium integration scenarios passed in 1.2 minutes, exit 0. The classroom scenario checked role labels and decorative portrait semantics across lesson, practice and results. [Classroom portraits](phase-3k-screenshots/classroom-portraits.png)
+
+## Voice resilience and physical-device verification
+
+Permission denial, unavailable on-device language data, no detected speech and other capture errors now expose distinct text fallbacks. A draft only becomes reviewable after a clean end event. Cancelled or failed sessions discard late results. Voice controls cancel on navigation and page hide. The narration stop action remains available during playback if the local voice inventory changes.
+
+The [Windows Chrome and Edge guide](VOICE_AND_AUDIO_GUIDE.md) uses loopback fixtures and unmodified browser speech APIs. It separates synthetic browser-event verification from results that require a real microphone, installed speech components and audible output.
+
+Proposed scope reduction for owner review: keep the core device-local voice experience as the initial release boundary and schedule the complete educational podcast workflow as a later feature increment. Device playback does not produce the persistable audio required for that workflow. The existing podcast requirements remain open pending a scope decision. Educational video remains deferred.
+
+## Regression checkpoint
+
+The corrected run passed all five signed Chromium scenarios in 1.2 minutes (exit 0). It exercised unsupported recognition, permission denial, missing language pack and voices, no speech, capture failure, cancellation, edited confirmation, playback interruption, single-session arbitration, step change cleanup, page hide and reduced motion. The first run reported four passes and one fixture-counter failure (exit 1). The corrected expectation accounts for a full-page reload resetting the synthetic event counter. Product assertions and deadlines were preserved.
+
+SQLite backend regression passed 191 tests, with 48 PostgreSQL cases skipped (102.20 seconds, exit 0). Ruff lint and formatting, ESLint, explicit TypeScript check, production Next.js build and both API-contract consistency checks passed. This is the core implementation boundary. Device acceptance and the recommended podcast scope decision remain open.
