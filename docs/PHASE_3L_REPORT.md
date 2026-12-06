@@ -23,3 +23,9 @@ SQLite and PostgreSQL passed all seven targeted deck, card and migration cases i
 The next implementation slice is durable card generation with owner-scoped review drafts from completed lessons and reviewed topics. Extend it to private documents, notes and misconception evidence with source-deletion fencing. Review scheduling, the revision centre, study plans, mock examinations and Phase 3M remain open. Existing acceptance gates and the one-worker restriction remain open.
 
 The corrected frontend passed ESLint, explicit TypeScript checking and the Next.js production build. The signed deck gateway and mobile card scenarios passed in 57.7 and 51.7 seconds within the wider integration run. The mobile case exercised card creation and reopening after reload, keyboard answer reveal, 390-pixel reflow, search, formula editing, and removal. [Mobile cloze workspace](phase-3l-screenshots/cloze-deck-mobile.png) · [Examination preparation guide](EXAM_PREPARATION_GUIDE.md)
+
+## Full regression status
+
+The current integrated suite completed with six passes and one failure in 6.5 minutes (exit 1). Both deck cases passed. The classroom scenario timed out waiting for the active-account message during its first sign-in. The Windows standalone regression was interrupted after six assessment failures (shell exit 1). The other 17 standalone cases have no result from this run. These results leave local full-browser verification open. The current PostgreSQL-enabled full suite was interrupted before pytest emitted a final count (shell exit 1). The seven targeted backend cases completed successfully before that full run. Original assertions and deadlines were preserved.
+
+Resume full regression using isolated services and run the standalone and integrated exercises sequentially on a responsive host. Use the saved Windows traces to compare sign-in readiness and assessment polling with hosted CI. The earlier hosted PR #21 results apply to its merge baseline.
