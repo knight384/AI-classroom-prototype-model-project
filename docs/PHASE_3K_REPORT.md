@@ -41,3 +41,5 @@ SQLite backend regression passed 191 tests, with 48 PostgreSQL cases skipped (10
 The standalone Windows Chromium suite passed all 23 cases in 2.5 minutes (exit 0), including the three previously failing assessment cases. The original deadlines and assertions were unchanged. This confirms the current run. The underlying cause of the earlier failures remains unresolved.
 
 The full backend regression with the disposable PostgreSQL instance passed 239 tests (433.92 seconds, exit 0). That run started before Phase 3L tests were added. The deck migration and signed API are verified separately in the Phase 3L report.
+
+The PR #21 post-merge Foundation workflow passed 241 backend tests, 23 Chromium regressions and six integration scenarios with successful frontend and contract verification. This adds hosted automated evidence. Physical voice acceptance and the podcast proposal remain open. [Foundation run](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47673427302)
