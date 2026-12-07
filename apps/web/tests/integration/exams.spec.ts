@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test";
+
+test("private examination goals survive reload and support versioned edits", async ({ page }) => {
+  await page.goto("/auth/login");
+  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Your learner account is active.")).toBeVisible();
+  await page.goto("/exams");
+  await page.getByLabel("Exam title").fill("Circuit theory practice exam");
+  const date = new Date();
+  date.setDate(date.getDate() + 15);
+  await page.getByLabel("Exam date").fill(date.toISOString().slice(0, 10));
+  await page.getByLabel("Daily study minutes").fill("45");
+  await page.getByLabel("Ohm's law", { exact: true }).check();
+  await page.getByLabel("Prioritize Ohm's law", { exact: true }).check();
+  await page.getByRole("button", { name: "Save goal" }).click();
+  await expect(page.getByText("Goal saved.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Circuit theory practice exam" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const screenshots = process.env.EXAM_SCREENSHOTS;
+  if (screenshots) await page.screenshot({ path: screenshots + "/exam-goals-mobile.png", fullPage: true });
+  await page.getByRole("button", { name: "Edit goal" }).click();
+  await expect(page.getByLabel("Exam title")).toBeFocused();
+  await page.getByLabel("Daily study minutes").fill("60");
+  await page.getByRole("button", { name: "Save goal" }).click();
+  await expect(page.getByText(/60 minutes per study day/)).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete goal" }).click();
+  await expect(page.getByText("No examination goals yet.")).toBeVisible();
+});

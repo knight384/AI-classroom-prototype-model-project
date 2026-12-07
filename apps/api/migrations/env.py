@@ -10,6 +10,7 @@ from classroom.storage import decks, note_jobs, notes, study, tutor, tutor_jobs 
 from classroom.storage.card_generation import FlashcardGeneration  # noqa: F401
 from classroom.storage.card_reviews import FlashcardReview  # noqa: F401
 from classroom.storage.database import create_business_engine
+from classroom.storage.exam_goals import ExamGoal  # noqa: F401
 from classroom.storage.models import Base
 from classroom.storage.visuals import SavedVisual  # noqa: F401 (register mapped table)
 

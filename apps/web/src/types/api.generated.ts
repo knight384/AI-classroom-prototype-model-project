@@ -557,6 +557,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/exam-goals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Exam Goals */
+        get: operations["list_exam_goals_v1_study_exam_goals_get"];
+        put?: never;
+        /** Create Exam Goal */
+        post: operations["create_exam_goal_v1_study_exam_goals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/exam-goals/{identifier}/edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Edit Exam Goal */
+        post: operations["edit_exam_goal_v1_study_exam_goals__identifier__edit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/exam-goals/{identifier}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remove Exam Goal */
+        post: operations["remove_exam_goal_v1_study_exam_goals__identifier__remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/notes": {
         parameters: {
             query?: never;
@@ -1030,6 +1082,46 @@ export interface components {
             /** Request Id */
             request_id: string;
         };
+        /** ExamGoalBody */
+        ExamGoalBody: {
+            /** Daily Minutes */
+            daily_minutes: number;
+            /**
+             * Exam Date
+             * Format: date
+             */
+            exam_date: string;
+            /**
+             * Priority Topics
+             * @default []
+             */
+            priority_topics: string[];
+            /** Study Days */
+            study_days: number[];
+            /** Timezone */
+            timezone: string;
+            /** Title */
+            title: string;
+            /** Topics */
+            topics: string[];
+        };
+        /** ExamGoalChange */
+        ExamGoalChange: {
+            goal: components["schemas"]["ExamGoalBody"];
+            /** Revision */
+            revision: number;
+        };
+        /** ExamGoalView */
+        ExamGoalView: {
+            goal: components["schemas"]["ExamGoalBody"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Revision */
+            revision: number;
+        };
         /** Flowchart */
         Flowchart: {
             /**
@@ -1086,6 +1178,11 @@ export interface components {
                 number,
                 number
             ][];
+        };
+        /** GoalRevision */
+        GoalRevision: {
+            /** Revision */
+            revision: number;
         };
         /** Graph */
         Graph: {
@@ -3978,6 +4075,129 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_exam_goals_v1_study_exam_goals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamGoalView"][];
+                };
+            };
+        };
+    };
+    create_exam_goal_v1_study_exam_goals_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamGoalBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamGoalView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_exam_goal_v1_study_exam_goals__identifier__edit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamGoalChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamGoalView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_exam_goal_v1_study_exam_goals__identifier__remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalRevision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

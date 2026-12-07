@@ -100,3 +100,9 @@ The first full signed browser run reported six passes and two failures (exit 1).
 
 The full scheduler backend run passed 252 cases and failed two migration assertions (483.53 seconds, exit 1). Both failures expected the previous migration revision even though both databases reached 0020. The migration tests now compare the installed revision with the repository head.
 The final focused run passed all 12 cases across SQLite and PostgreSQL (35.82 seconds, exit 0), including migration verification, deterministic scheduler cases, private revision totals and previous-revision history.
+
+## Private examination goals
+
+Migration 0021 adds private, versioned examination goals. The authenticated workspace and signed API support reviewed topics, priority topics, a date and IANA time zone, available minutes and study weekdays. Create retries are idempotent, edits and deletion reject stale revisions, and deleted goal payloads are cleared.
+
+The signed API, migration and application run passed 15 tests across SQLite and PostgreSQL (61.11 seconds, exit 0). The integrated mobile goal scenario passed in 15.6 seconds (exit 0), including reload, edit and delete. ESLint, the Next.js production build with TypeScript and API contract generation passed. [Mobile examination goals](phase-3l-screenshots/exam-goals-mobile.png)

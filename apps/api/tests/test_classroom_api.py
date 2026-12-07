@@ -348,6 +348,58 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                     assert accepted.json()["provenance"]["source_id"] == wrong["question_id"]
                     replay = await send("POST", accept_path, body=draft["content"])
                     assert replay.json()["id"] == accepted.json()["id"]
+                goal_path = "/v1/study/exam-goals"
+                goal = {
+                    "title": "Physics review",
+                    "exam_date": (now().date() + timedelta(days=15)).isoformat(),
+                    "timezone": "UTC",
+                    "topics": ["ohms-law", "electric-power"],
+                    "priority_topics": ["ohms-law"],
+                    "study_days": [0, 2, 4],
+                    "daily_minutes": 60,
+                }
+                for invalid_goal in (
+                    {**goal, "topics": ["unreviewed"]},
+                    {**goal, "priority_topics": ["electric-circuits"]},
+                    {**goal, "study_days": [0, 0]},
+                    {**goal, "daily_minutes": 5},
+                    {**goal, "exam_date": "2000-01-01"},
+                ):
+                    response = await send(
+                        "POST", goal_path, command="invalid-goal", body=invalid_goal
+                    )
+                    assert response.status_code == 422
+                first_goal = await send("POST", goal_path, command="first-goal", body=goal)
+                assert first_goal.status_code == 201, first_goal.text
+                saved_goal = first_goal.json()
+                assert (
+                    await send("POST", goal_path, command="first-goal", body=goal)
+                ).json() == saved_goal
+                assert (await send("GET", goal_path, user=other)).json() == []
+                edit_goal = goal_path + "/" + saved_goal["id"] + "/edit"
+                assert (
+                    await send("POST", edit_goal, user=other, body={"goal": goal, "revision": 1})
+                ).status_code == 404
+                revisions = await asyncio.gather(
+                    send(
+                        "POST",
+                        edit_goal,
+                        body={"goal": {**goal, "daily_minutes": 90}, "revision": 1},
+                    ),
+                    send(
+                        "POST",
+                        edit_goal,
+                        body={"goal": {**goal, "daily_minutes": 45}, "revision": 1},
+                    ),
+                )
+                assert sorted(response.status_code for response in revisions) == [200, 409]
+                remove_goal = edit_goal.removesuffix("edit") + "remove"
+                assert (await send("POST", remove_goal, body={"revision": 1})).status_code == 409
+                assert (await send("POST", remove_goal, body={"revision": 2})).status_code == 204
+                assert (await send("GET", goal_path)).json() == []
+                assert (
+                    await send("POST", goal_path, command="first-goal", body=goal)
+                ).status_code == 404
                 provider.quiz = power_quiz
                 related = await send(
                     "POST", "/v1/lessons", command="related", body={"topic_id": "electric-power"}
