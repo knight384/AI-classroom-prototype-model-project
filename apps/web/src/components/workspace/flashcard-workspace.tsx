@@ -223,7 +223,7 @@ export function FlashcardWorkspace() {
               <p className="text-sm text-muted-foreground">{kinds[card.content.kind]}</p>
               <p className="whitespace-pre-wrap font-semibold [overflow-wrap:anywhere]">{card.content.prompt}</p>
               {card.provenance?.citation ? <Link className="underline text-sm" href={`/study?document=${card.provenance.citation.document_id}&page=${card.provenance.citation.page}`}>Source page {card.provenance.citation.page}</Link> : card.provenance && <p className="text-sm text-muted-foreground">
-                From a {card.provenance.source_kind === "lesson" ? "completed lesson" : card.provenance.source_kind === "note" ? "study note" : "reviewed topic"} · Source excerpt {card.provenance.evidence}
+                From a {card.provenance.source_kind === "lesson" ? "completed lesson" : card.provenance.source_kind === "note" ? "study note" : card.provenance.source_kind === "mistake" ? "verified assessment mistake" : card.provenance.source_kind === "misconception" ? "tentative misconception" : "reviewed topic"} · Source excerpt {card.provenance.evidence}
               </p>}
               <details>
                 <summary className="cursor-pointer">Reveal answer</summary>

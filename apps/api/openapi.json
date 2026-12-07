@@ -74,6 +74,8 @@
               "mapping": {
                 "documents": "#/components/schemas/DocumentNoteSource",
                 "lesson": "#/components/schemas/LessonNoteSource",
+                "misconception": "#/components/schemas/MisconceptionCardSource",
+                "mistake": "#/components/schemas/MistakeCardSource",
                 "note": "#/components/schemas/StudyNoteCardSource",
                 "topic": "#/components/schemas/TopicNoteSource"
               },
@@ -91,6 +93,12 @@
               },
               {
                 "$ref": "#/components/schemas/StudyNoteCardSource"
+              },
+              {
+                "$ref": "#/components/schemas/MistakeCardSource"
+              },
+              {
+                "$ref": "#/components/schemas/MisconceptionCardSource"
               }
             ],
             "title": "Source"
@@ -122,6 +130,8 @@
               "mapping": {
                 "documents": "#/components/schemas/DocumentNoteSource",
                 "lesson": "#/components/schemas/LessonNoteSource",
+                "misconception": "#/components/schemas/MisconceptionCardSource",
+                "mistake": "#/components/schemas/MistakeCardSource",
                 "note": "#/components/schemas/StudyNoteCardSource",
                 "topic": "#/components/schemas/TopicNoteSource"
               },
@@ -139,6 +149,12 @@
               },
               {
                 "$ref": "#/components/schemas/StudyNoteCardSource"
+              },
+              {
+                "$ref": "#/components/schemas/MistakeCardSource"
+              },
+              {
+                "$ref": "#/components/schemas/MisconceptionCardSource"
               }
             ],
             "title": "Source"
@@ -184,7 +200,9 @@
               "topic",
               "lesson",
               "documents",
-              "note"
+              "note",
+              "mistake",
+              "misconception"
             ],
             "title": "Source Kind",
             "type": "string"
@@ -1280,6 +1298,60 @@
           "resolved_at"
         ],
         "title": "MemoryItem",
+        "type": "object"
+      },
+      "MisconceptionCardSource": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "misconception",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lesson": {
+            "format": "uuid",
+            "title": "Lesson",
+            "type": "string"
+          },
+          "question": {
+            "format": "uuid",
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "lesson",
+          "question"
+        ],
+        "title": "MisconceptionCardSource",
+        "type": "object"
+      },
+      "MistakeCardSource": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "mistake",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lesson": {
+            "format": "uuid",
+            "title": "Lesson",
+            "type": "string"
+          },
+          "question": {
+            "format": "uuid",
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "lesson",
+          "question"
+        ],
+        "title": "MistakeCardSource",
         "type": "object"
       },
       "NoteEdit": {

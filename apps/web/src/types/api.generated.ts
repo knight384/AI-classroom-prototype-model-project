@@ -754,7 +754,7 @@ export interface components {
              */
             count: number;
             /** Source */
-            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"] | components["schemas"]["StudyNoteCardSource"];
+            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"] | components["schemas"]["StudyNoteCardSource"] | components["schemas"]["MistakeCardSource"] | components["schemas"]["MisconceptionCardSource"];
         };
         /** CardGenerationView */
         CardGenerationView: {
@@ -766,7 +766,7 @@ export interface components {
              */
             id: string;
             /** Source */
-            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"] | components["schemas"]["StudyNoteCardSource"];
+            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"] | components["schemas"]["StudyNoteCardSource"] | components["schemas"]["MistakeCardSource"] | components["schemas"]["MisconceptionCardSource"];
             state: components["schemas"]["JobState"];
         };
         /** CardProvenance */
@@ -780,7 +780,7 @@ export interface components {
              * Source Kind
              * @enum {string}
              */
-            source_kind: "topic" | "lesson" | "documents" | "note";
+            source_kind: "topic" | "lesson" | "documents" | "note" | "mistake" | "misconception";
         };
         /** CardRevision */
         CardRevision: {
@@ -1203,6 +1203,42 @@ export interface components {
             status: "unresolved" | "resolved";
             /** Tentative Note */
             tentative_note: string;
+        };
+        /** MisconceptionCardSource */
+        MisconceptionCardSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "misconception";
+            /**
+             * Lesson
+             * Format: uuid
+             */
+            lesson: string;
+            /**
+             * Question
+             * Format: uuid
+             */
+            question: string;
+        };
+        /** MistakeCardSource */
+        MistakeCardSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "mistake";
+            /**
+             * Lesson
+             * Format: uuid
+             */
+            lesson: string;
+            /**
+             * Question
+             * Format: uuid
+             */
+            question: string;
         };
         /** NoteEdit */
         NoteEdit: {

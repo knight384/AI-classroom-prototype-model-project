@@ -73,3 +73,13 @@ Flashcard generation can use an owned note at its saved revision. The worker rec
 Eight targeted SQLite and PostgreSQL cases passed in 52.76 seconds, exit 0. Ruff, ESLint, the Next.js production build and API contract generation passed. The updated signed Chromium scenario explicitly exercised note selection, generation, acceptance, note deletion and withdrawal (one passed in 29.0 seconds, exit 0).
 
 Next add verified mistake and tentative misconception source adapters with current memory-epoch validation. FSRS package resolution remains blocked by DNS. The scheduler, revision centre, planner, exams and Phase 3M remain pending.
+
+## Assessment mistakes and tentative misconceptions
+
+The signed deck workflow accepts a completed lesson and incorrect question. It loads the owned persisted assessment and verifies the current memory epoch. The mistake source uses the stored selected and correct answer. The misconception source also requires an unresolved tentative observation tied to the same submission and question. Prompts identify these evidence types separately. Generated content remains a private draft until acceptance and provenance records the original question ID. Memory clearing withdraws affected drafts and accepted cards and leaves hand-authored cards available.
+
+The signed Chromium classroom scenario passed in 40.8 seconds (exit 0) with the synthetic provider, including both evidence types, draft acceptance and rejection, and withdrawal on memory clearing. ESLint and the Next.js production build with TypeScript checks passed. OpenAPI and the frontend contract were regenerated. [Mobile draft review screenshot](phase-3l-screenshots/assessment-source-mobile.png)
+
+PR #22 post-merge Foundation passed on `26fcaf9` with 243 backend tests, 23 standalone Chromium cases, seven integrated cases, frontend verification and API contract verification. [Foundation run 47677579024](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47677579024)
+
+The final targeted run passed 10 cases across SQLite and real PostgreSQL in 51.14 seconds (exit 0). It covered cross-account rejection, correctly answered questions, generation and acceptance replays, manual card preservation, and memory clearing while a generation lease was outstanding. Ruff and git diff checks passed.

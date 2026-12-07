@@ -21,3 +21,5 @@ Choose **Generate flashcard drafts** in a private deck, then select a supported 
 Choose **Private study document** and enter search terms to generate from matching extracted passages. Drafts and accepted cards link to the cited document page. Removing the selected document withdraws generated cards and drafts from future visits. Cards you created by hand remain available.
 
 At the document-generation checkpoint, an independent Windows DNS probe for pypi.org again returned "No such host is known" (exit 1). FSRS 6.3.4 remains a candidate. No dependency or scheduler was added.
+
+Choose **Verified assessment mistake** to review an actual incorrect answer from a completed owned lesson. **Tentative misconception** also uses an unresolved Tracker observation tied to that question. Tracker observations are inferences from stored assessment evidence. Accepted cards label the source type. Clearing learning memory withdraws these cards and their drafts. Cards you created by hand remain available.

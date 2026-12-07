@@ -64,8 +64,17 @@ export function CardGeneration({ path, disabled, onAccepted }: {
   const [focus, setFocus] = useState("");
   const [documentError, setDocumentError] = useState(false);
   const [lessonError, setLessonError] = useState(false);
-  const [kind, setKind] = useState<"topic" | "lesson" | "documents" | "note">("topic");
+  const [kind, setKind] = useState<"topic" | "lesson" | "documents" | "note" | "mistake" | "misconception">("topic");
   const [source, setSource] = useState<string>(topics[0][0]);
+  const [question, setQuestion] = useState("");
+  const [assessment, setAssessment] = useState<components["schemas"]["LessonDetail"]>();
+  const [assessmentError, setAssessmentError] = useState(false);
+  const assessmentSource = kind === "mistake" || kind === "misconception";
+  const eligible = assessment?.lesson_id === source
+    ? assessment.score?.questions?.filter((item) =>
+      !item.is_correct && (kind === "mistake" || item.possible_misconception)) ?? []
+    : [];
+  const selectedQuestion = eligible.some((item) => item.question_id === question);
   const [count, setCount] = useState(3);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -121,6 +130,16 @@ export function CardGeneration({ path, disabled, onAccepted }: {
     return () => abort.abort();
   }, [kind, source, refresh]);
 
+  useEffect(() => {
+    if (!assessmentSource || !source) return;
+    const abort = new AbortController();
+    void classroomApi.lesson(source, abort.signal).then(
+      (row) => { if (!abort.signal.aborted) setAssessment(row); },
+      () => { if (!abort.signal.aborted) setAssessmentError(true); },
+    );
+    return () => abort.abort();
+  }, [assessmentSource, source]);
+
   async function run<T>(url: string, value: object, finished: (result: T) => void) {
     if (operation.current) return;
     const abort = new AbortController();
@@ -154,7 +173,9 @@ export function CardGeneration({ path, disabled, onAccepted }: {
     <form className="grid gap-2" onSubmit={(event) => {
       event.preventDefault();
       if (kind === "note" && note?.id !== source) return;
-      const input = kind === "topic" ? { kind, topic: source }
+      if (assessmentSource && !selectedQuestion) return;
+      const input = assessmentSource ? { kind, lesson: source, question }
+        : kind === "topic" ? { kind, topic: source }
         : kind === "lesson" ? { kind, lesson: source } : kind === "note" ? { kind, note: source, revision: note?.revision } : { kind, documents: [source], focus };
       void run<Batch>(path, { source: input, count }, (batch) => {
         setBatches((rows) => [batch, ...rows.filter((row) => row.id !== batch.id)]);
@@ -166,25 +187,53 @@ export function CardGeneration({ path, disabled, onAccepted }: {
         onChange={(event) => {
           const next = event.target.value as typeof kind;
           setKind(next);
+          setAssessment(undefined);
+          setAssessmentError(false);
+          setQuestion("");
           setSource(next === "topic" ? topics[0][0] : "");
         }}>
         <option value="topic">Reviewed topic</option>
         <option value="lesson">Completed lesson</option>
         <option value="documents">Private study document</option>
         <option value="note">Owned study note</option>
+        <option value="mistake">Verified assessment mistake</option>
+        <option value="misconception">Tentative misconception</option>
       </select>
-      {kind === "lesson" && lessonError && <p role="status">Could not load completed lessons.</p>}
+      {(kind === "lesson" || assessmentSource) && lessonError && <p role="status">Could not load completed lessons.</p>}
       {kind === "documents" && documentError && <p role="status">Could not load study documents.</p>}
       <label htmlFor="generation-source">Source</label>
       <select id="generation-source" className="field" required value={source}
-        onChange={(event) => setSource(event.target.value)}>
+        onChange={(event) => {
+          setSource(event.target.value);
+          setAssessment(undefined);
+          setAssessmentError(false);
+          setQuestion("");
+        }}>
         {kind !== "topic" && <option value="">Choose a source</option>}
         {kind === "topic" ? topics.map(([id, label]) => <option key={id} value={id}>{label}</option>)
-          : kind === "lesson" ? lessons.map((lesson) => <option key={lesson.lesson_id} value={lesson.lesson_id}>
+          : kind === "lesson" || assessmentSource ? lessons.map((lesson) => <option key={lesson.lesson_id} value={lesson.lesson_id}>
             {lesson.topic_id} ({lesson.created_at.slice(0, 10)})
           </option>) : kind === "note" ? notes.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)
           : documents.map((document) => <option key={document.id} value={document.id}>{document.name}</option>)}
       </select>
+      {assessmentSource && source && <>
+        {assessmentError ? <p role="alert">Could not load assessment evidence.</p>
+          : assessment?.lesson_id !== source ? <p role="status">Loading assessment evidence.</p>
+          : eligible.length === 0 ? <p role="status">No eligible assessment evidence.</p>
+          : <>
+            <label htmlFor="generation-question">Incorrect question</label>
+            <select id="generation-question" className="field" required value={question}
+              onChange={(event) => setQuestion(event.target.value)}>
+              <option value="">Choose a question</option>
+              {eligible.map((item) => <option key={item.question_id} value={item.question_id}>
+                {assessment.content?.questions.find((row) => row.question_id === item.question_id)?.prompt}
+              </option>)}
+            </select>
+          </>}
+        {kind === "misconception" && <p className="text-sm text-muted-foreground">
+          A possible misconception is an inference from an incorrect answer.
+        </p>}
+      </>}
       {kind === "documents" && <>
         <label htmlFor="generation-focus">Passage search terms</label>
         <input id="generation-focus" className="field" required maxLength={500} value={focus}
@@ -193,7 +242,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
       <label htmlFor="generation-count">Maximum cards</label>
       <input id="generation-count" className="field w-24" type="number" min={1} max={6} required
         value={count || ""} onChange={(event) => setCount(Number(event.target.value))} />
-      <button className="action justify-self-start" disabled={disabled || busy || pending || !source || (kind === "note" && note?.id !== source)}>
+      <button className="action justify-self-start" disabled={disabled || busy || pending || !source || (assessmentSource && !selectedQuestion) || (kind === "note" && note?.id !== source)}>
         Generate drafts
       </button>
     </form>
@@ -209,7 +258,11 @@ export function CardGeneration({ path, disabled, onAccepted }: {
       const drafts = batch.cards.filter((card) => card.state === "draft");
       if (drafts.length === 0 && batch.state !== "failed" && batch.state !== "recovery_required") return null;
       return <section key={batch.id} className="grid min-w-0 gap-2">
-        {source.kind === "lesson" ? <Link className="underline" href={"/classroom/" + source.lesson}>Source lesson</Link>
+        {source.kind === "lesson" || source.kind === "mistake" || source.kind === "misconception"
+          ? <Link className="underline" href={"/classroom/" + source.lesson}>
+            {source.kind === "mistake" ? "Source assessment mistake" : source.kind === "misconception"
+              ? "Source assessment with a tentative misconception" : "Source lesson"}
+          </Link>
           : source.kind === "topic" ? <p>Reviewed source · {topics.find(([id]) => id === source.topic)?.[1]}</p> : source.kind === "note" ? <p>Private study note source</p> : <p>Private document source</p>}
         {(batch.state === "failed" || batch.state === "recovery_required") && <p role="status">Draft generation could not finish.</p>}
         {drafts.map((draft) => <CardDraft key={draft.index} draft={draft} busy={disabled || busy}

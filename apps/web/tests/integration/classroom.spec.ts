@@ -56,6 +56,31 @@ test("real worker scores, adapts and clears memory while preserving owned histor
   await expect(page.getByText("Possible misconception", { exact: true })).toBeVisible();
   await expect(page.getByText("Tracker", { exact: true }).first().locator("svg")).toHaveAttribute("aria-hidden", "true");
 
+  await page.goto("/flashcards");
+  await page.getByLabel("New deck name").fill("Assessment corrections");
+  await page.getByRole("button", { name: "Create deck" }).click();
+  for (const kind of ["misconception", "mistake"]) {
+    await page.getByLabel("Source type").selectOption(kind);
+    await page.getByLabel("Source", { exact: true }).selectOption(lessonId!);
+    await page.getByLabel("Incorrect question").selectOption({ index: 1 });
+    await page.getByRole("button", { name: "Generate drafts" }).click();
+    await expect(page.getByLabel("Draft prompt")).toHaveCount(2);
+    if (kind === "mistake") {
+      await page.getByRole("button", { name: "Accept draft" }).first().click();
+      await expect(page.getByText(/From a verified assessment mistake/)).toBeVisible();
+    } else {
+      await expect(page.getByRole("link", { name: "Source assessment with a tentative misconception" })).toBeVisible();
+      const screenshots = process.env.FLASHCARD_SCREENSHOTS;
+      if (screenshots) await page.screenshot({ path: screenshots + "/assessment-source-mobile.png", fullPage: true });
+    }
+    while (await page.getByRole("button", { name: "Reject draft" }).count()) {
+      const count = await page.getByLabel("Draft prompt").count();
+      await page.getByRole("button", { name: "Reject draft" }).first().click();
+      await expect(page.getByLabel("Draft prompt")).toHaveCount(count - 1);
+    }
+  }
+  await page.goto(firstLesson);
+
   await context.clearCookies();
   expect((await page.request.get(gatewayLesson)).status()).toBe(401);
   await page.goto(firstLesson);
@@ -77,6 +102,9 @@ test("real worker scores, adapts and clears memory while preserving owned histor
   await page.getByRole("button", { name: "Clear memory", exact: true }).click();
   await expect(page.getByText("Memory clearing and checkpoint cleanup are complete.")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText("No saved observations.")).toBeVisible();
+  await page.goto("/flashcards");
+  await page.getByRole("button", { name: "Assessment corrections" }).click();
+  await expect(page.getByText("No cards in this deck yet.")).toBeVisible();
   await page.goto("/history");
   await expect(page.getByRole("link", { name: "View lesson" })).toHaveCount(2);
   await page.goto(firstLesson);

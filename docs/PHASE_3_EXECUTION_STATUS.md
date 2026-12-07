@@ -143,3 +143,11 @@ Migration 0019 and the authenticated review controls support durable drafts from
 Private document flashcard generation is verified with page and passage citations and race-safe withdrawal. Resume with the owned study-note adapter and its revision and source invalidation checks. Then add verified mistake and tentative misconception sources before scheduler integration.
 
 Owned study notes are now a revision-bound flashcard source. Targeted database and signed browser checks passed. Resume with owned assessment mistake and tentative misconception evidence, keeping self-rated recall separate from authoritative assessment. The full private-document checkpoint passed 247 backend tests, 23 standalone browser regressions and eight integrated scenarios before the note extension.
+
+### PR #22 synchronization and assessment-evidence checkpoint
+
+The development branch merged `origin/main` at `e2aeeff` and preserved the six prior development commits, including `7429ece`. Local `main` and `origin/main` both pointed to `26fcaf90030515ccc923ad2cedc95a8fe021f76d`. Divergence from `origin/main` was 0 behind and 7 ahead, with a clean checkout. The backup branch `backup/phase-3-before-sync-7429ece` still points to `7429ece`.
+
+PR #22 post-merge Foundation passed 243 backend tests (63.59 seconds), 23 standalone Chromium tests (40.1 seconds), seven integrated browser scenarios (38.7 seconds), frontend checks and API contract verification. This run covers the merge commit on main. [Foundation run 47677579024](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47677579024)
+
+Private flashcard drafts now support verified incorrect assessment answers and separately labeled tentative misconceptions. Both use completed stored assessment evidence in the current memory epoch. The existing worker, review, ownership and invalidation rules apply. The signed classroom browser scenario passed with the synthetic provider. See the [Phase 3L report](PHASE_3L_REPORT.md).

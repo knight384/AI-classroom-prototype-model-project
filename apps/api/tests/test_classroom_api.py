@@ -37,7 +37,18 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
         async def generate_structured(self, request, response_model):
             if response_model.__name__ == "GeneratedCards":
                 assert set(json.loads(request.prompt)) == {"count", "excerpts"}
-                assert list(json.loads(request.prompt)["excerpts"]) == ["1"]
+                excerpts = json.loads(request.prompt)["excerpts"]
+                assert list(excerpts) == ["1"]
+                excerpt = excerpts["1"]
+                card_prompt = "Which rule connects voltage and current?"
+                if isinstance(excerpt, dict) and "evidence_type" in excerpt:
+                    assert excerpt["selected_answer"] != excerpt["correct_answer"]
+                    if excerpt["evidence_type"] == "verified incorrect answer":
+                        assert "tentative_inference" not in excerpt
+                        card_prompt = "Which answer corrects the recorded mistake?"
+                    else:
+                        assert excerpt["tentative_inference"]
+                        card_prompt = "Which practice question explores the possible misconception?"
                 return self.response(
                     response_model.model_validate(
                         {
@@ -45,7 +56,7 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                                 {
                                     "content": {
                                         "kind": "question",
-                                        "prompt": "Which rule connects voltage and current?",
+                                        "prompt": card_prompt,
                                         "answer": "Ohm's law.",
                                     },
                                     "evidence": 1,
@@ -296,6 +307,47 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                     "evidence": 1,
                 }
 
+                wrong = next(
+                    item for item in outcome["score"]["questions"] if not item["is_correct"]
+                )
+                correct = next(item for item in outcome["score"]["questions"] if item["is_correct"])
+                assert wrong["possible_misconception"]
+                for kind in ("mistake", "misconception"):
+                    source = {"kind": kind, "lesson": first_id, "question": wrong["question_id"]}
+                    command = f"{kind}-card-job"
+                    body = {"source": source, "count": 1}
+                    assert (
+                        await send("POST", batch_path, command=command, body=body, user=other)
+                    ).status_code == 404
+                    assert (
+                        await send(
+                            "POST",
+                            batch_path,
+                            command=command + "-correct",
+                            body={**body, "source": {**source, "question": correct["question_id"]}},
+                        )
+                    ).status_code == 404
+                    queued = await send("POST", batch_path, command=command, body=body)
+                    assert queued.status_code == 202, queued.text
+                    assert (await send("POST", batch_path, command=command, body=body)).json()[
+                        "id"
+                    ] == queued.json()["id"]
+                    await worker.execute(await jobs.claim(worker.identity, 60))
+                    evidence_batch = next(
+                        row
+                        for row in (await send("GET", batch_path)).json()
+                        if row["source"] == source
+                    )
+                    assert evidence_batch["state"] == "succeeded"
+                    draft = evidence_batch["cards"][0]
+                    assert draft["state"] == "draft" and draft["evidence"] == 1
+                    accept_path = batch_path + "/" + evidence_batch["id"] + "/drafts/0/accept"
+                    accepted = await send("POST", accept_path, body=draft["content"])
+                    assert accepted.status_code == 200, accepted.text
+                    assert accepted.json()["provenance"]["source_kind"] == kind
+                    assert accepted.json()["provenance"]["source_id"] == wrong["question_id"]
+                    replay = await send("POST", accept_path, body=draft["content"])
+                    assert replay.json()["id"] == accepted.json()["id"]
                 provider.quiz = power_quiz
                 related = await send(
                     "POST", "/v1/lessons", command="related", body={"topic_id": "electric-power"}
@@ -345,12 +397,48 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert related_result["score"]["feedback_status"] == "unavailable"
                 memory = await send("GET", "/v1/me/memory?limit=1")
                 assert memory.status_code == 200 and "submission_id" not in memory.text
+                manual = await send(
+                    "POST",
+                    deck_path + "/cards",
+                    command="manual-card",
+                    body={"kind": "question", "prompt": "A personal reminder", "answer": "Review."},
+                )
+                assert manual.status_code == 201, manual.text
+                prior_lease = await send(
+                    "POST",
+                    batch_path,
+                    command="mistake-before-clear",
+                    body={
+                        "source": {
+                            "kind": "mistake",
+                            "lesson": first_id,
+                            "question": wrong["question_id"],
+                        }
+                    },
+                )
+                assert prior_lease.status_code == 202, prior_lease.text
+                stale = await jobs.claim(worker.identity, 60)
+                assert str(stale.job_id) == prior_lease.json()["id"]
                 third = await send("POST", "/v1/lessons", command="new-before-clear", body=create)
                 pending_path = third.headers["location"]
                 clear = await send("DELETE", "/v1/me/memory", command="clear")
                 assert clear.status_code == 202
-                assert (await send("GET", deck_path + "/cards")).json() == []
+                assert (await send("GET", deck_path + "/cards")).json() == [manual.json()]
+                await worker.execute(stale)
                 assert (await send("GET", batch_path)).json() == []
+                stale_source = {
+                    "kind": "mistake",
+                    "lesson": first_id,
+                    "question": wrong["question_id"],
+                }
+                assert (
+                    await send(
+                        "POST",
+                        batch_path,
+                        command="mistake-after-clear",
+                        body={"source": stale_source},
+                    )
+                ).status_code == 404
                 assert (
                     await send("DELETE", "/v1/me/memory", command="clear")
                 ).json() == clear.json()
