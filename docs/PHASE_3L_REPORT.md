@@ -65,3 +65,11 @@ Next add owned study notes with note revision and source liveness checks, then t
 The full signed Chromium integration suite passed all eight scenarios in 1.4 minutes, exit 0. The first complete SQLite and PostgreSQL regression had 245 passes and two Alembic drift failures, exit 1. The metadata declared the generated-card index under a different name than migration 0019. A focused check then caught missing table registration when the application tests ran without importing the worker. The ORM index name now matches the migration, and Alembic explicitly registers the generation table. Isolated drift checks passed on both databases in 6.46 seconds, exit 0.
 
 The complete backend rerun after the Alembic fix passed 247 cases on SQLite and PostgreSQL in 248.98 seconds (exit 0). The complete standalone Windows Chromium suite passed 23 cases in 2.2 minutes (exit 0). These results cover the private document checkpoint and preserve the earlier failed and interrupted evidence.
+
+## Owned study-note source
+
+Flashcard generation can use an owned note at its saved revision. The worker receives bounded note text. Publication and acceptance recheck ownership and revision. Note edits, deletion and withdrawal of a referenced document invalidate related drafts and remove their accepted cards under the same owner transaction. Manually authored cards remain independent.
+
+Eight targeted SQLite and PostgreSQL cases passed in 52.76 seconds, exit 0. Ruff, ESLint, the Next.js production build and API contract generation passed. The updated signed Chromium scenario explicitly exercised note selection, generation, acceptance, note deletion and withdrawal (one passed in 29.0 seconds, exit 0).
+
+Next add verified mistake and tentative misconception source adapters with current memory-epoch validation. FSRS package resolution remains blocked by DNS. The scheduler, revision centre, planner, exams and Phase 3M remain pending.

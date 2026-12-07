@@ -33,8 +33,16 @@ from classroom.study_retrieval import retrieve
 from classroom.tutor import ProviderFactory
 from classroom.visuals import reviewed_visual
 
+
+class StudyNoteCardSource(DomainModel):
+    kind: Literal["note"]
+    note: UUID
+    revision: Annotated[int, Field(ge=1)]
+
+
 Source = Annotated[
-    LessonNoteSource | TopicNoteSource | DocumentNoteSource, Field(discriminator="kind")
+    LessonNoteSource | TopicNoteSource | DocumentNoteSource | StudyNoteCardSource,
+    Field(discriminator="kind"),
 ]
 
 
@@ -83,9 +91,32 @@ class FlashcardGeneration(Base):
     review: Mapped[list | None] = mapped_column(JSON(none_as_null=True))
 
 
+async def note_excerpt(session: AsyncSession, owner: UUID, source: StudyNoteCardSource) -> str:
+    from classroom.storage.notes import StudyNote
+
+    row = await session.scalar(
+        select(StudyNote).where(
+            StudyNote.id == source.note,
+            StudyNote.owner_id == owner,
+            StudyNote.deleted.is_(False),
+            StudyNote.revision == source.revision,
+        )
+    )
+    if row is None:
+        raise StorageError(StorageCode.NOT_FOUND)
+    text = row.learner_text.strip()
+    if row.generated is not None:
+        text += "\n" + json.dumps(row.generated, ensure_ascii=False)
+    if not text.strip():
+        raise StorageError(StorageCode.NOT_READY)
+    return text[:6000]
+
+
 async def check_source(session: AsyncSession, owner: UUID, source: Source) -> None:
     if isinstance(source, TopicNoteSource):
         reviewed_visual(source.topic)
+    elif isinstance(source, StudyNoteCardSource):
+        await note_excerpt(session, owner, source)
     elif isinstance(source, DocumentNoteSource):
         from classroom.storage.study import StudyDocument
 
@@ -318,6 +349,8 @@ class CardGenerationRepository(Repository):
                     if item.citation is None or item.citation.document_id not in source.documents:
                         raise StorageError(StorageCode.INCONSISTENT)
                     source_id = str(item.citation.document_id)
+                elif isinstance(source, StudyNoteCardSource):
+                    source_id = str(source.note)
                 elif isinstance(source, LessonNoteSource):
                     source_id = str(source.lesson)
                 else:
@@ -347,7 +380,12 @@ class CardGenerationRepository(Repository):
 
 
 async def invalidate_batches(
-    session: AsyncSession, owner: UUID, *, deck: UUID | None = None, document: UUID | None = None
+    session: AsyncSession,
+    owner: UUID,
+    *,
+    deck: UUID | None = None,
+    document: UUID | None = None,
+    note: UUID | None = None,
 ) -> None:
     statement = select(FlashcardGeneration).where(
         FlashcardGeneration.owner_id == owner,
@@ -361,7 +399,11 @@ async def invalidate_batches(
         documents = source.get("documents", [])
         if document is not None and str(document) not in documents:
             continue
-        if deck is None and (document is not None or source["kind"] == "lesson"):
+        if note is not None and source.get("note") != str(note):
+            continue
+        if deck is None and (
+            document is not None or note is not None or source["kind"] in ("lesson", "note")
+        ):
             await session.execute(
                 update(ManualCard)
                 .where(
@@ -414,6 +456,9 @@ async def generate_cards(
     if isinstance(source, TopicNoteSource):
         scene = reviewed_visual(source.topic)
         excerpts = [step.model_dump(mode="json") for step in scene.steps]
+    elif isinstance(source, StudyNoteCardSource):
+        async with sessions() as session:
+            excerpts = [await note_excerpt(session, owner, source)]
     elif isinstance(source, DocumentNoteSource):
         from classroom.storage.study import StudyRepository
 

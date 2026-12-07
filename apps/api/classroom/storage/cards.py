@@ -47,7 +47,7 @@ class DocumentCardCitation(DomainModel):
 
 
 class CardProvenance(DomainModel):
-    source_kind: Literal["topic", "lesson", "documents"]
+    source_kind: Literal["topic", "lesson", "documents", "note"]
     source_id: str
     citation: DocumentCardCitation | None = None
     evidence: Annotated[int, Field(ge=1, le=16)]

@@ -243,3 +243,94 @@ def test_document_card_citations_withdraw_only_derived_content(business_db):
                 await repository.accept(owner, deck.id, "pending", request, 3)
 
     run_case(business_db, scenario)
+
+
+def test_note_card_generation_is_revision_bound(business_db):
+    from classroom.note_contracts import NoteEdit
+    from classroom.storage.card_generation import StudyNoteCardSource
+    from classroom.storage.notes import NoteRepository, StudyNote
+
+    async def scenario():
+        owner, note_id = uuid4(), uuid4()
+        content = CardContent(kind="formula", prompt="Voltage equation?", answer="V = I × R")
+
+        class Provider(WorkflowProvider):
+            async def generate_structured(self, request, response_model):
+                assert "Voltage equals current times resistance" in request.prompt
+                return self.response(
+                    GeneratedCards(
+                        cards=(SuggestedCard(content=content, evidence=1),),
+                    )
+                )
+
+        @asynccontextmanager
+        async def provider():
+            yield Provider()
+
+        async def probe():
+            pass
+
+        async with open_business_database(business_db[1]) as sessions:
+            await CatalogRepository(sessions).create_learner(owner)
+            async with sessions.begin() as session:
+                session.add(
+                    StudyNote(
+                        id=note_id,
+                        owner_id=owner,
+                        command="note",
+                        source={"fingerprint": "fixture"},
+                        title="Ohm's law",
+                        learner_text="Voltage equals current times resistance",
+                        generated=None,
+                        sources=[],
+                        revision=1,
+                        deleted=False,
+                        updated_at=now(),
+                    )
+                )
+            decks, cards = DeckRepository(sessions), CardRepository(sessions)
+            repository, jobs = CardGenerationRepository(sessions), JobRepository(sessions)
+            notes = NoteRepository(sessions)
+            worker = Worker(jobs, None, Settings(), probe, provider)
+            deck = await decks.create(owner, "study", DeckName(title="Electricity"))
+            request = CardGenerationRequest(
+                source=StudyNoteCardSource(
+                    kind="note",
+                    note=note_id,
+                    revision=1,
+                )
+            )
+            batch = await repository.accept(owner, deck.id, "first", request, 3)
+            lease = await jobs.claim(worker.identity, 60, kind=JobKind.FLASHCARD)
+            assert lease is not None
+            await worker.execute(lease)
+            assert (await repository.list(owner, deck.id))[0].state == JobState.SUCCEEDED
+            accepted = await repository.decide(owner, deck.id, batch.id, 0, content)
+            assert (
+                accepted and accepted.provenance and accepted.provenance.source_id == str(note_id)
+            )
+            await notes.edit(
+                owner,
+                note_id,
+                NoteEdit(
+                    revision=1,
+                    title="Revised",
+                    learner_text="Voltage equals current times resistance.",
+                ),
+            )
+            assert await cards.list(owner, deck.id) == ()
+            with pytest.raises(StorageError):
+                await repository.accept(owner, deck.id, "stale", request, 3)
+            fresh = CardGenerationRequest(
+                source=StudyNoteCardSource(
+                    kind="note",
+                    note=note_id,
+                    revision=2,
+                )
+            )
+            await repository.accept(owner, deck.id, "next", fresh, 3)
+            await notes.delete(owner, note_id)
+            assert await repository.list(owner, deck.id) == ()
+            assert await jobs.claim(worker.identity, 60, kind=JobKind.FLASHCARD) is None
+
+    run_case(business_db, scenario)

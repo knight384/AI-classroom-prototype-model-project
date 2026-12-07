@@ -754,7 +754,7 @@ export interface components {
              */
             count: number;
             /** Source */
-            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"];
+            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"] | components["schemas"]["StudyNoteCardSource"];
         };
         /** CardGenerationView */
         CardGenerationView: {
@@ -766,7 +766,7 @@ export interface components {
              */
             id: string;
             /** Source */
-            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"];
+            source: components["schemas"]["LessonNoteSource"] | components["schemas"]["TopicNoteSource"] | components["schemas"]["DocumentNoteSource"] | components["schemas"]["StudyNoteCardSource"];
             state: components["schemas"]["JobState"];
         };
         /** CardProvenance */
@@ -780,7 +780,7 @@ export interface components {
              * Source Kind
              * @enum {string}
              */
-            source_kind: "topic" | "lesson" | "documents";
+            source_kind: "topic" | "lesson" | "documents" | "note";
         };
         /** CardRevision */
         CardRevision: {
@@ -1439,6 +1439,21 @@ export interface components {
              * @enum {string}
              */
             status: "queued" | "processing" | "ready" | "failed";
+        };
+        /** StudyNoteCardSource */
+        StudyNoteCardSource: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "note";
+            /**
+             * Note
+             * Format: uuid
+             */
+            note: string;
+            /** Revision */
+            revision: number;
         };
         /** StudyPage */
         StudyPage: {

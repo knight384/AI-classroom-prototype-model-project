@@ -139,6 +139,28 @@ test("generated flashcards stay private drafts until an explicit decision", asyn
   await page.getByRole("button", { name: "Generated practice", exact: true }).click();
   await expect(page.getByText("Define potential difference.", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Source page 1", exact: true })).toHaveCount(0);
+
+  const note = await page.request.post("/api/classroom/study/notes", {
+    headers: { Origin: origin, "Idempotency-Key": crypto.randomUUID() },
+    data: { kind: "topic", topic: "ohms-law" },
+  });
+  expect(note.ok()).toBe(true);
+  const studyNote = await note.json();
+  await page.reload();
+  await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await page.getByLabel("Source type").selectOption("note");
+  await page.getByLabel("Source", { exact: true }).selectOption(studyNote.id);
+  await page.getByRole("button", { name: "Generate drafts" }).click();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(2);
+  await page.getByRole("button", { name: "Accept draft" }).first().click();
+  await expect(page.getByText(/From a study note/)).toBeVisible();
+  expect((await page.request.delete("/api/classroom/study/notes/" + studyNote.id, {
+    headers: { Origin: origin },
+  })).status()).toBe(204);
+  await page.reload();
+  await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await expect(page.getByText("Define potential difference.", { exact: true })).toBeVisible();
+  await expect(page.getByText(/From a study note/)).toHaveCount(0);
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete deck" }).click();
   await expect(page.getByRole("button", { name: "Generated practice", exact: true })).toHaveCount(0);

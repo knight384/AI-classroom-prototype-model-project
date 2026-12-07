@@ -74,6 +74,7 @@
               "mapping": {
                 "documents": "#/components/schemas/DocumentNoteSource",
                 "lesson": "#/components/schemas/LessonNoteSource",
+                "note": "#/components/schemas/StudyNoteCardSource",
                 "topic": "#/components/schemas/TopicNoteSource"
               },
               "propertyName": "kind"
@@ -87,6 +88,9 @@
               },
               {
                 "$ref": "#/components/schemas/DocumentNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/StudyNoteCardSource"
               }
             ],
             "title": "Source"
@@ -118,6 +122,7 @@
               "mapping": {
                 "documents": "#/components/schemas/DocumentNoteSource",
                 "lesson": "#/components/schemas/LessonNoteSource",
+                "note": "#/components/schemas/StudyNoteCardSource",
                 "topic": "#/components/schemas/TopicNoteSource"
               },
               "propertyName": "kind"
@@ -131,6 +136,9 @@
               },
               {
                 "$ref": "#/components/schemas/DocumentNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/StudyNoteCardSource"
               }
             ],
             "title": "Source"
@@ -175,7 +183,8 @@
             "enum": [
               "topic",
               "lesson",
-              "documents"
+              "documents",
+              "note"
             ],
             "title": "Source Kind",
             "type": "string"
@@ -1949,6 +1958,33 @@
           "status"
         ],
         "title": "StudyDocumentView",
+        "type": "object"
+      },
+      "StudyNoteCardSource": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "note",
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "format": "uuid",
+            "title": "Note",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "note",
+          "revision"
+        ],
+        "title": "StudyNoteCardSource",
         "type": "object"
       },
       "StudyPage": {

@@ -59,10 +59,12 @@ export function CardGeneration({ path, disabled, onAccepted }: {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [documents, setDocuments] = useState<StudyDocument[]>([]);
+  const [notes, setNotes] = useState<components["schemas"]["NoteSummary"][]>([]);
+  const [note, setNote] = useState<components["schemas"]["NoteView"]>();
   const [focus, setFocus] = useState("");
   const [documentError, setDocumentError] = useState(false);
   const [lessonError, setLessonError] = useState(false);
-  const [kind, setKind] = useState<"topic" | "lesson" | "documents">("topic");
+  const [kind, setKind] = useState<"topic" | "lesson" | "documents" | "note">("topic");
   const [source, setSource] = useState<string>(topics[0][0]);
   const [count, setCount] = useState(3);
   const [busy, setBusy] = useState(false);
@@ -83,6 +85,10 @@ export function CardGeneration({ path, disabled, onAccepted }: {
       (rows) => { if (!abort.signal.aborted) setDocuments(rows.filter((row) => row.status === "ready")); },
       () => { if (!abort.signal.aborted) setDocumentError(true); },
     );
+    void studyRequest<components["schemas"]["NoteSummary"][]>("/api/classroom/study/notes", { signal: abort.signal })
+      .then((rows) => { if (!abort.signal.aborted) setNotes(rows); }, () => {
+        if (!abort.signal.aborted) setError("Could not load study notes.");
+      });
     return () => { abort.abort(); operation.current?.abort(); };
   }, []);
 
@@ -104,6 +110,16 @@ export function CardGeneration({ path, disabled, onAccepted }: {
     void load();
     return () => { abort.abort(); clearTimeout(timer); };
   }, [path, refresh]);
+
+  useEffect(() => {
+    if (kind !== "note" || !source) return;
+    const abort = new AbortController();
+    void studyRequest<components["schemas"]["NoteView"]>("/api/classroom/study/notes/" + source, { signal: abort.signal })
+      .then((row) => { if (!abort.signal.aborted) setNote(row); }, () => {
+        if (!abort.signal.aborted) setError("Could not open the selected note.");
+      });
+    return () => abort.abort();
+  }, [kind, source, refresh]);
 
   async function run<T>(url: string, value: object, finished: (result: T) => void) {
     if (operation.current) return;
@@ -137,8 +153,9 @@ export function CardGeneration({ path, disabled, onAccepted }: {
     <h3 id="card-generation" className="text-lg font-semibold">Generate flashcard drafts</h3>
     <form className="grid gap-2" onSubmit={(event) => {
       event.preventDefault();
+      if (kind === "note" && note?.id !== source) return;
       const input = kind === "topic" ? { kind, topic: source }
-        : kind === "lesson" ? { kind, lesson: source } : { kind, documents: [source], focus };
+        : kind === "lesson" ? { kind, lesson: source } : kind === "note" ? { kind, note: source, revision: note?.revision } : { kind, documents: [source], focus };
       void run<Batch>(path, { source: input, count }, (batch) => {
         setBatches((rows) => [batch, ...rows.filter((row) => row.id !== batch.id)]);
         setNotice("Flashcard generation queued.");
@@ -154,6 +171,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
         <option value="topic">Reviewed topic</option>
         <option value="lesson">Completed lesson</option>
         <option value="documents">Private study document</option>
+        <option value="note">Owned study note</option>
       </select>
       {kind === "lesson" && lessonError && <p role="status">Could not load completed lessons.</p>}
       {kind === "documents" && documentError && <p role="status">Could not load study documents.</p>}
@@ -164,7 +182,8 @@ export function CardGeneration({ path, disabled, onAccepted }: {
         {kind === "topic" ? topics.map(([id, label]) => <option key={id} value={id}>{label}</option>)
           : kind === "lesson" ? lessons.map((lesson) => <option key={lesson.lesson_id} value={lesson.lesson_id}>
             {lesson.topic_id} ({lesson.created_at.slice(0, 10)})
-          </option>) : documents.map((document) => <option key={document.id} value={document.id}>{document.name}</option>)}
+          </option>) : kind === "note" ? notes.map((row) => <option key={row.id} value={row.id}>{row.title}</option>)
+          : documents.map((document) => <option key={document.id} value={document.id}>{document.name}</option>)}
       </select>
       {kind === "documents" && <>
         <label htmlFor="generation-focus">Passage search terms</label>
@@ -174,7 +193,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
       <label htmlFor="generation-count">Maximum cards</label>
       <input id="generation-count" className="field w-24" type="number" min={1} max={6} required
         value={count || ""} onChange={(event) => setCount(Number(event.target.value))} />
-      <button className="action justify-self-start" disabled={disabled || busy || pending || !source}>
+      <button className="action justify-self-start" disabled={disabled || busy || pending || !source || (kind === "note" && note?.id !== source)}>
         Generate drafts
       </button>
     </form>
@@ -191,7 +210,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
       if (drafts.length === 0 && batch.state !== "failed" && batch.state !== "recovery_required") return null;
       return <section key={batch.id} className="grid min-w-0 gap-2">
         {source.kind === "lesson" ? <Link className="underline" href={"/classroom/" + source.lesson}>Source lesson</Link>
-          : source.kind === "topic" ? <p>Reviewed source · {topics.find(([id]) => id === source.topic)?.[1]}</p> : <p>Private document source</p>}
+          : source.kind === "topic" ? <p>Reviewed source · {topics.find(([id]) => id === source.topic)?.[1]}</p> : source.kind === "note" ? <p>Private study note source</p> : <p>Private document source</p>}
         {(batch.state === "failed" || batch.state === "recovery_required") && <p role="status">Draft generation could not finish.</p>}
         {drafts.map((draft) => <CardDraft key={draft.index} draft={draft} busy={disabled || busy}
           decide={(content) => {
