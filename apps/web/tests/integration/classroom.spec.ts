@@ -105,6 +105,9 @@ test("real worker scores, adapts and clears memory while preserving owned histor
   await page.goto("/flashcards");
   await page.getByRole("button", { name: "Assessment corrections" }).click();
   await expect(page.getByText("No cards in this deck yet.")).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete deck" }).click();
+  await expect(page.getByText("Deck and cards deleted.")).toBeVisible();
   await page.goto("/history");
   await expect(page.getByRole("link", { name: "View lesson" })).toHaveCount(2);
   await page.goto(firstLesson);
