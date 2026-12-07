@@ -91,3 +91,12 @@ Migration 0020 stores append-only review events with versioned FSRS state. The s
 The MIT-licensed FSRS 6.3.4 package installed with `uv sync --locked` after network access was granted. All five deterministic scheduling tests passed (1.62 seconds, exit 0) after correcting an incorrect expected interval in the test fixture. The signed API, flashcard and application run passed 18 cases on SQLite and PostgreSQL (77.82 seconds, exit 0) before review-event erasure was added. The complete backend run includes erasure. The three signed deck scenarios passed (41.3 seconds, exit 0), including a rating and schedule recovery after browser reload. ESLint and production build with TypeScript checking passed. [Mobile review screenshot](phase-3l-screenshots/spaced-review-mobile.png)
 
 Next build the cross-deck revision centre with queue totals, history, weak concepts and lesson recommendations. Examination goals, study planning, mock examinations and Phase 3M remain open.
+
+## Cross-deck revision centre
+
+The private revision endpoint aggregates real schedules across active decks. The browser shows due-now, scheduled-today, overdue, new-card and review-event counts, plus the 20 latest reviews. Historical reviews identify earlier card revisions. Each due deck opens its focused review workflow. The dashboard draws weak concepts from recent unresolved classroom observations and suggests reviewed lessons whose focus concepts match. No mastery or estimated-retention value is displayed in this checkpoint.
+
+The first full signed browser run reported six passes and two failures (exit 1). The new assessment scenario left its deck in the shared synthetic learner's account, so two later deck scenarios could not verify the empty state. The scenario now deletes its own fixture. After the correction, all eight signed Chromium scenarios passed in 1.8 minutes (exit 0). ESLint and the Next.js production build with TypeScript checking passed. [Mobile revision centre](phase-3l-screenshots/revision-centre-mobile.png)
+
+The full scheduler backend run passed 252 cases and failed two migration assertions (483.53 seconds, exit 1). Both failures expected the previous migration revision even though both databases reached 0020. The migration tests now compare the installed revision with the repository head.
+The final focused run passed all 12 cases across SQLite and PostgreSQL (35.82 seconds, exit 0), including migration verification, deterministic scheduler cases, private revision totals and previous-revision history.

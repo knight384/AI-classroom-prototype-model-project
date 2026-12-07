@@ -17,12 +17,23 @@ from classroom.storage.card_reviews import (
 )
 from classroom.storage.cards import CardChange, CardContent, CardRepository, CardRevision, CardView
 from classroom.storage.decks import DeckName, DeckRepository, DeckView
+from classroom.storage.revision import RevisionRepository, RevisionSnapshot
 
 router = APIRouter(prefix="/v1/study/decks")
 
 
 def repository(request: Request) -> DeckRepository:
     return DeckRepository(request.app.state.classroom_sessions)
+
+
+@router.get("/revision")
+async def revision_snapshot(
+    request: Request,
+    owner: Owner,
+    timezone: Annotated[str, Query(min_length=1, max_length=80)] = "UTC",
+) -> RevisionSnapshot:
+    revisions = RevisionRepository(request.app.state.classroom_sessions)
+    return await revisions.summary(owner.learner_id, timezone)
 
 
 @router.post("", status_code=201)

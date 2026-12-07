@@ -316,6 +316,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/decks/revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Revision Snapshot */
+        get: operations["revision_snapshot_v1_study_decks_revision_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/decks/{identifier}": {
         parameters: {
             query?: never;
@@ -1382,6 +1399,14 @@ export interface components {
              */
             question_id: string;
         };
+        /** RecentReview */
+        RecentReview: {
+            /** Current Revision */
+            current_revision: boolean;
+            /** Deck Title */
+            deck_title: string;
+            review: components["schemas"]["ReviewView"];
+        };
         /** ReviewCard */
         ReviewCard: {
             /** Card Id */
@@ -1449,6 +1474,33 @@ export interface components {
             title: string;
             /** Topic Id */
             topic_id: string;
+        };
+        /** RevisionDeck */
+        RevisionDeck: {
+            /** Due Now */
+            due_now: number;
+            /** Due Today */
+            due_today: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** New Cards */
+            new_cards: number;
+            /** Overdue */
+            overdue: number;
+            /** Title */
+            title: string;
+        };
+        /** RevisionSnapshot */
+        RevisionSnapshot: {
+            /** Decks */
+            decks: components["schemas"]["RevisionDeck"][];
+            /** History */
+            history: components["schemas"]["RecentReview"][];
+            /** Reviewed Today */
+            reviewed_today: number;
         };
         /** SaveReviewedVisual */
         SaveReviewedVisual: {
@@ -3024,6 +3076,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeckView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revision_snapshot_v1_study_decks_revision_get: {
+        parameters: {
+            query?: {
+                timezone?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisionSnapshot"];
                 };
             };
             /** @description Validation Error */

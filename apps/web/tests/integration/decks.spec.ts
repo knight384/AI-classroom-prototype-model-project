@@ -66,6 +66,12 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
   await page.reload();
   await page.getByRole("button", { name: "Ohm's law practice", exact: true }).click();
   await expect(page.getByText("0 cards due now")).toBeVisible();
+  const revision = page.getByRole("region", { name: "Revision centre" });
+  await revision.getByText("Review history", { exact: true }).click();
+  await expect(revision.getByText("Good", { exact: false })).toBeVisible();
+  if (process.env.FLASHCARD_SCREENSHOTS) {
+    await revision.screenshot({ path: process.env.FLASHCARD_SCREENSHOTS + "/revision-centre-mobile.png" });
+  }
   const reveal = page.getByText("Reveal answer", { exact: true });
   await expect(page.getByText("potential difference", { exact: true })).toBeHidden();
   await reveal.focus();
@@ -85,6 +91,7 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
   await page.getByLabel("Formula or explanation").fill("V = I × R");
   await page.getByRole("button", { name: "Save card" }).click();
   await expect(page.getByText("Card updated.")).toBeVisible();
+  await expect(revision.getByText(/Previous card version/)).toBeVisible();
   await expect(page.getByText("Ohm's law formula", { exact: true })).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete card" }).click();

@@ -407,6 +407,12 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 card = manual.json()
                 review_path = deck_path + "/cards/" + card["id"] + "/review"
                 queue_path = deck_path + "/review-queue?timezone=Asia%2FKolkata"
+                summary_path = "/v1/study/decks/revision?timezone=Asia%2FKolkata"
+                assert (await send("GET", summary_path, user=other)).json() == {
+                    "decks": [],
+                    "reviewed_today": 0,
+                    "history": [],
+                }
                 body = {"revision": card["revision"], "previous_review": None, "rating": "good"}
                 assert (await send("GET", queue_path, user=other)).status_code == 404
                 assert [
@@ -460,6 +466,24 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                     },
                 )
                 assert edited.status_code == 200, edited.text
+                summary = await send("GET", summary_path)
+                assert summary.status_code == 200, summary.text
+                assert summary.json() == {
+                    "decks": [
+                        {
+                            "id": deck["id"],
+                            "title": "Revision",
+                            "new_cards": 4,
+                            "due_now": 4,
+                            "due_today": 0,
+                            "overdue": 0,
+                        }
+                    ],
+                    "reviewed_today": 1,
+                    "history": [
+                        {"deck_title": "Revision", "current_revision": False, "review": review}
+                    ],
+                }
                 assert [
                     item
                     for item in (await send("GET", queue_path)).json()

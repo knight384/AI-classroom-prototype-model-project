@@ -1664,6 +1664,29 @@
         "title": "QuestionView",
         "type": "object"
       },
+      "RecentReview": {
+        "additionalProperties": false,
+        "properties": {
+          "current_revision": {
+            "title": "Current Revision",
+            "type": "boolean"
+          },
+          "deck_title": {
+            "title": "Deck Title",
+            "type": "string"
+          },
+          "review": {
+            "$ref": "#/components/schemas/ReviewView"
+          }
+        },
+        "required": [
+          "deck_title",
+          "current_revision",
+          "review"
+        ],
+        "title": "RecentReview",
+        "type": "object"
+      },
       "ReviewCard": {
         "additionalProperties": false,
         "properties": {
@@ -1866,6 +1889,76 @@
           "steps"
         ],
         "title": "ReviewedVisual",
+        "type": "object"
+      },
+      "RevisionDeck": {
+        "additionalProperties": false,
+        "properties": {
+          "due_now": {
+            "title": "Due Now",
+            "type": "integer"
+          },
+          "due_today": {
+            "title": "Due Today",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_cards": {
+            "title": "New Cards",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "new_cards",
+          "due_now",
+          "due_today",
+          "overdue"
+        ],
+        "title": "RevisionDeck",
+        "type": "object"
+      },
+      "RevisionSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "decks": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionDeck"
+            },
+            "title": "Decks",
+            "type": "array"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/RecentReview"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "reviewed_today": {
+            "title": "Reviewed Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decks",
+          "reviewed_today",
+          "history"
+        ],
+        "title": "RevisionSnapshot",
         "type": "object"
       },
       "SaveReviewedVisual": {
@@ -4460,6 +4553,53 @@
           }
         ],
         "summary": "Create Deck"
+      }
+    },
+    "/v1/study/decks/revision": {
+      "get": {
+        "operationId": "revision_snapshot_v1_study_decks_revision_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "timezone",
+            "required": false,
+            "schema": {
+              "default": "UTC",
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Timezone",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionSnapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revision Snapshot"
       }
     },
     "/v1/study/decks/{identifier}": {

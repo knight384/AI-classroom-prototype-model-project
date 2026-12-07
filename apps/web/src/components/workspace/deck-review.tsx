@@ -9,7 +9,7 @@ type Entry = components["schemas"]["ScheduledCard"];
 type Review = components["schemas"]["ReviewView"];
 const ratings = ["again", "hard", "good", "easy"] as const;
 
-export function DeckReview({ path }: { path: string }) {
+export function DeckReview({ path, onReview }: { path: string; onReview: () => void }) {
   const [rows, setRows] = useState<Entry[]>();
   const [open, setOpen] = useState(false);
   const [revealed, setRevealed] = useState(false);
@@ -59,6 +59,7 @@ export function DeckReview({ path }: { path: string }) {
         ? { ...row, review, due_now: false } : row));
       setRevealed(false);
       command.current = null;
+      onReview();
       heading.current?.focus();
     } catch {
       if (!controller.signal.aborted) setError("Could not confirm the review. Retry the same rating or reload the queue.");

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { DeckReview } from "@/components/workspace/deck-review";
 import { useEffect, useRef, useState } from "react";
 
 import { CardGeneration } from "@/components/workspace/card-generation";
+import { DeckReview } from "@/components/workspace/deck-review";
+import { RevisionSummary } from "@/components/workspace/revision-summary";
 import { studyRequest, StudyRequestError } from "@/lib/study-api";
 import type { components } from "@/types/api.generated";
 
@@ -27,6 +28,7 @@ export function FlashcardWorkspace() {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(0);
+  const [reviewRevision, updateReview] = useState(0);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const active = useRef<AbortController>(null);
@@ -77,7 +79,7 @@ export function FlashcardWorkspace() {
     setNotice("");
     try {
       await action(controller.signal);
-      if (!controller.signal.aborted) setNotice(success);
+      if (!controller.signal.aborted) { setNotice(success); updateReview((value) => value + 1); }
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure instanceof StudyRequestError && failure.status === 409
         ? "This change conflicts with a duplicate, a limit, or a newer version. Reload and check your saved cards."
@@ -117,6 +119,10 @@ export function FlashcardWorkspace() {
       <h1 className="text-4xl font-bold tracking-tight">Flashcards</h1>
       <p className="text-muted-foreground">Organize private decks and practice recalling what you learned.</p>
     </header>
+    <RevisionSummary revision={reviewRevision} openDeck={(id) => {
+      const row = decks?.find((item) => item.id === id);
+      if (row && id !== selected) open(row);
+    }} />
     {error && <section className="surface grid gap-2 p-4">
       <p role="alert">{error}</p>
       <button type="button" className="control justify-self-start" disabled={busy}
@@ -209,11 +215,14 @@ export function FlashcardWorkspace() {
           </section>
         </form>
         <CardGeneration key={selected} path={deckPath + "/card-jobs"} disabled={busy || !cards}
-          onAccepted={(row) => setCardList((previous) => previous?.deck === selected
-            ? { deck: selected, cards: [row, ...previous.cards.filter((item) => item.id !== row.id)] }
-            : previous)} />
+          onAccepted={(row) => {
+            updateReview((value) => value + 1);
+            setCardList((previous) => previous?.deck === selected
+              ? { deck: selected, cards: [row, ...previous.cards.filter((item) => item.id !== row.id)] }
+              : previous);
+          }} />
         {cards && <DeckReview key={selected + ":" + cards.map((card) => card.id + "/" + card.revision).join(",")}
-          path={deckPath} />}
+          path={deckPath} onReview={() => updateReview((value) => value + 1)} />}
         <section className="grid min-w-0 gap-3" aria-labelledby="deck-cards">
           <h3 id="deck-cards" className="text-lg font-semibold">Cards</h3>
           <label htmlFor="card-search">Search cards</label>

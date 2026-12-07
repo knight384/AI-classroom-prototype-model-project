@@ -25,6 +25,7 @@ const decks = "study/decks";
 const deck = new RegExp("^" + decks + "/" + ID + "$");
 const deckCards = new RegExp("^" + decks + "/" + ID + "/cards$");
 const cardCommand = new RegExp("^" + decks + "/" + ID + "/cards/" + ID + "/(edit|remove|review)$");
+const revision = decks + "/revision";
 const reviewQueue = new RegExp("^" + decks + "/" + ID + "/review-queue$");
 const cardJobs = new RegExp("^" + decks + "/" + ID + "/card-jobs$");
 const cardDraftDecision = new RegExp("^" + decks + "/" + ID + "/card-jobs/" + ID + "/drafts/[0-5]/(accept|reject)$");
@@ -88,7 +89,7 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
   const upload = method === "POST" && path === studyCollection;
   const resourceDelete = method === "DELETE" && (studyDocument.test(path) || tutorConversation.test(path) || noteResource.test(path) || noteJob.test(path) || savedVisual.test(path) || deck.test(path));
   const allowed = method === "GET"
-    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || tutorJobs.test(path) || tutorJob.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path) || path === noteJobs || noteJob.test(path) || path === visualJobs || visualJob.test(path) || path === savedVisuals || savedVisual.test(path) || path === decks || deckCards.test(path) || reviewQueue.test(path) || cardJobs.test(path) || /^study\/visuals\/(electric-circuits|ohms-law|electric-power)$/.test(path)
+    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || tutorJobs.test(path) || tutorJob.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path) || path === noteJobs || noteJob.test(path) || path === visualJobs || visualJob.test(path) || path === savedVisuals || savedVisual.test(path) || path === decks || deckCards.test(path) || reviewQueue.test(path) || path === revision || cardJobs.test(path) || /^study\/visuals\/(electric-circuits|ohms-law|electric-power)$/.test(path)
     : method === "POST"
       ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || tutorJobs.test(path) || path === notesCollection || path === noteJobs || noteResource.test(path) || path === savedVisuals || path === visualJobs || path === decks || deckTitle.test(path) || deckCards.test(path) || cardCommand.test(path) || cardJobs.test(path) || cardDraftDecision.test(path)
       : resourceDelete || (method === "DELETE" && path === "me/memory");
@@ -104,7 +105,7 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
   for (const [key, value] of request.nextUrl.searchParams) {
     const pageable = method === "GET" && ["lessons", "me/memory"].includes(path);
     const validPage = pageable && ["limit", "cursor"].includes(key) && value.length <= 512;
-    const validZone = method === "GET" && reviewQueue.test(path) && key === "timezone"
+    const validZone = method === "GET" && (reviewQueue.test(path) || path === revision) && key === "timezone"
       && /^[A-Za-z0-9_+/-]{1,80}$/.test(value);
     if ((!validPage && !validZone) || url.searchParams.has(key)) {
       return resultError(422, "invalid_request", "Invalid query parameters.");
