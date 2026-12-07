@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DeckReview } from "@/components/workspace/deck-review";
 import { useEffect, useRef, useState } from "react";
 
 import { CardGeneration } from "@/components/workspace/card-generation";
@@ -211,6 +212,8 @@ export function FlashcardWorkspace() {
           onAccepted={(row) => setCardList((previous) => previous?.deck === selected
             ? { deck: selected, cards: [row, ...previous.cards.filter((item) => item.id !== row.id)] }
             : previous)} />
+        {cards && <DeckReview key={selected + ":" + cards.map((card) => card.id + "/" + card.revision).join(",")}
+          path={deckPath} />}
         <section className="grid min-w-0 gap-3" aria-labelledby="deck-cards">
           <h3 id="deck-cards" className="text-lg font-semibold">Cards</h3>
           <label htmlFor="card-search">Search cards</label>

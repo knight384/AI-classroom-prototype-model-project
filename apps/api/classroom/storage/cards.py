@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from pydantic import Field, model_validator
-from sqlalchemy import JSON, ForeignKey, Index, String, UniqueConstraint, select, update
+from sqlalchemy import JSON, ForeignKey, Index, String, UniqueConstraint, delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -77,10 +77,18 @@ class ManualCard(Base):
     revision: Mapped[int]
 
 
-async def clear_deck_cards(session: AsyncSession, deck_id: UUID) -> None:
+async def withdraw_cards(session: AsyncSession, *conditions) -> None:
+    from classroom.storage.card_reviews import FlashcardReview
+
+    conditions = (*conditions, ManualCard.content.is_not(None))
+    await session.execute(
+        delete(FlashcardReview).where(
+            FlashcardReview.card_id.in_(select(ManualCard.id).where(*conditions))
+        )
+    )
     await session.execute(
         update(ManualCard)
-        .where(ManualCard.deck_id == deck_id, ManualCard.content.is_not(None))
+        .where(*conditions)
         .values(content=None, fingerprint=None, provenance=None, revision=ManualCard.revision + 1)
     )
 
@@ -192,6 +200,8 @@ class CardRepository(Repository):
             if learner.account_status != "active":
                 raise StorageError(StorageCode.NOT_FOUND)
             row = await self._current(session, owner, deck, card, change.revision)
+            if row.fingerprint == fingerprint(change.content):
+                return card_view(row)
             row.content = change.content.model_dump(mode="json")
             row.fingerprint = fingerprint(change.content)
             row.revision += 1
@@ -202,7 +212,4 @@ class CardRepository(Repository):
             if learner.account_status != "active":
                 raise StorageError(StorageCode.NOT_FOUND)
             row = await self._current(session, owner, deck, card, revision)
-            row.content = None
-            row.provenance = None
-            row.fingerprint = None
-            row.revision += 1
+            await withdraw_cards(session, ManualCard.id == row.id)

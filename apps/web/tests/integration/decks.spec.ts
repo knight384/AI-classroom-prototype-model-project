@@ -54,6 +54,18 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
   await expect(page.getByText("Card added.")).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Ohm's law practice", exact: true }).click();
+  await page.getByRole("button", { name: "Start spaced review" }).click();
+  await page.getByRole("button", { name: "Show review answer" }).click();
+  const ratings = page.getByRole("region", { name: "Recall rating" });
+  await expect(ratings).toBeVisible();
+  if (process.env.FLASHCARD_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.FLASHCARD_SCREENSHOTS + "/spaced-review-mobile.png", fullPage: true });
+  }
+  await ratings.getByRole("button", { name: "Good" }).click();
+  await expect(page.getByText(/Review saved. Next due/)).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Ohm's law practice", exact: true }).click();
+  await expect(page.getByText("0 cards due now")).toBeVisible();
   const reveal = page.getByText("Reveal answer", { exact: true });
   await expect(page.getByText("potential difference", { exact: true })).toBeHidden();
   await reveal.focus();

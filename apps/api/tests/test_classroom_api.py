@@ -404,6 +404,77 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                     body={"kind": "question", "prompt": "A personal reminder", "answer": "Review."},
                 )
                 assert manual.status_code == 201, manual.text
+                card = manual.json()
+                review_path = deck_path + "/cards/" + card["id"] + "/review"
+                queue_path = deck_path + "/review-queue?timezone=Asia%2FKolkata"
+                body = {"revision": card["revision"], "previous_review": None, "rating": "good"}
+                assert (await send("GET", queue_path, user=other)).status_code == 404
+                assert [
+                    item
+                    for item in (await send("GET", queue_path)).json()
+                    if item["card"]["id"] == card["id"]
+                ] == [
+                    {
+                        "card": card,
+                        "review": None,
+                        "due_day": None,
+                        "due_now": True,
+                    }
+                ]
+                reviews = await asyncio.gather(
+                    send("POST", review_path, command="rate-a", body=body),
+                    send("POST", review_path, command="rate-b", body=body),
+                )
+                assert sorted(response.status_code for response in reviews) == [201, 409]
+                index = 0 if reviews[0].status_code == 201 else 1
+                review = reviews[index].json()
+                assert review["scheduler_version"] == "fsrs-6.3.4-defaults-v1"
+                assert (
+                    await send("POST", review_path, command=("rate-a", "rate-b")[index], body=body)
+                ).json() == review
+                assert (
+                    await send(
+                        "POST",
+                        review_path,
+                        command=("rate-a", "rate-b")[index],
+                        body={**body, "rating": "easy"},
+                    )
+                ).status_code == 409
+                assert (
+                    await send("POST", review_path, command="foreign-review", body=body, user=other)
+                ).status_code == 404
+                queue = [
+                    item
+                    for item in (await send("GET", queue_path)).json()
+                    if item["card"]["id"] == card["id"]
+                ]
+                assert queue[0]["review"] == review and queue[0]["due_now"] is False
+                assert queue[0]["due_day"]
+                edited = await send(
+                    "POST",
+                    review_path.removesuffix("/review") + "/edit",
+                    command="edit-while-reviewed",
+                    body={
+                        "revision": card["revision"],
+                        "content": {**card["content"], "answer": "Practice."},
+                    },
+                )
+                assert edited.status_code == 200, edited.text
+                assert [
+                    item
+                    for item in (await send("GET", queue_path)).json()
+                    if item["card"]["id"] == card["id"]
+                ] == [
+                    {
+                        "card": edited.json(),
+                        "review": None,
+                        "due_day": None,
+                        "due_now": True,
+                    }
+                ]
+                assert (
+                    await send("POST", review_path, command="outdated-review", body=body)
+                ).status_code == 409
                 prior_lease = await send(
                     "POST",
                     batch_path,
@@ -423,7 +494,7 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 pending_path = third.headers["location"]
                 clear = await send("DELETE", "/v1/me/memory", command="clear")
                 assert clear.status_code == 202
-                assert (await send("GET", deck_path + "/cards")).json() == [manual.json()]
+                assert (await send("GET", deck_path + "/cards")).json() == [edited.json()]
                 await worker.execute(stale)
                 assert (await send("GET", batch_path)).json() == []
                 stale_source = {

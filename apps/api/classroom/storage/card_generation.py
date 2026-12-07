@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from pydantic import Field, ValidationError
-from sqlalchemy import JSON, ForeignKey, String, UniqueConstraint, delete, select, update
+from sqlalchemy import JSON, ForeignKey, String, UniqueConstraint, delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -28,6 +28,7 @@ from classroom.storage.cards import (
     DocumentCardCitation,
     ManualCard,
     store_card,
+    withdraw_cards,
 )
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.decks import owned_deck
@@ -420,19 +421,10 @@ async def invalidate_batches(
             or note is not None
             or source["kind"] in ("lesson", "note", "mistake", "misconception")
         ):
-            await session.execute(
-                update(ManualCard)
-                .where(
-                    ManualCard.generation_id == batch.id,
-                    ManualCard.deck_id == batch.deck_id,
-                    ManualCard.content.is_not(None),
-                )
-                .values(
-                    content=None,
-                    fingerprint=None,
-                    provenance=None,
-                    revision=ManualCard.revision + 1,
-                )
+            await withdraw_cards(
+                session,
+                ManualCard.generation_id == batch.id,
+                ManualCard.deck_id == batch.deck_id,
             )
         # Preserve source IDs only while accepted document cards still need withdrawal.
         if document is None and deck is None and documents:

@@ -83,3 +83,11 @@ The signed Chromium classroom scenario passed in 40.8 seconds (exit 0) with the 
 PR #22 post-merge Foundation passed on `26fcaf9` with 243 backend tests, 23 standalone Chromium cases, seven integrated cases, frontend verification and API contract verification. [Foundation run 47677579024](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47677579024)
 
 The final targeted run passed 10 cases across SQLite and real PostgreSQL in 51.14 seconds (exit 0). It covered cross-account rejection, correctly answered questions, generation and acceptance replays, manual card preservation, and memory clearing while a generation lease was outstanding. Ruff and git diff checks passed.
+
+## Per-deck FSRS review
+
+Migration 0020 stores append-only review events with versioned FSRS state. The server sets UTC review time and validates both the previous review ID and card revision before rating. It replays an identical command and rejects a changed payload or concurrent second rating. Learner-local dates use IANA time zones. A substantive edit starts a fresh schedule; existing events still identify the previous revision. Card deletion and source withdrawal purge dependent events. Review ratings never update classroom assessment or student memory.
+
+The MIT-licensed FSRS 6.3.4 package installed with `uv sync --locked` after network access was granted. All five deterministic scheduling tests passed (1.62 seconds, exit 0) after correcting an incorrect expected interval in the test fixture. The signed API, flashcard and application run passed 18 cases on SQLite and PostgreSQL (77.82 seconds, exit 0) before review-event erasure was added. The complete backend run includes erasure. The three signed deck scenarios passed (41.3 seconds, exit 0), including a rating and schedule recovery after browser reload. ESLint and production build with TypeScript checking passed. [Mobile review screenshot](phase-3l-screenshots/spaced-review-mobile.png)
+
+Next build the cross-deck revision centre with queue totals, history, weak concepts and lesson recommendations. Examination goals, study planning, mock examinations and Phase 3M remain open.

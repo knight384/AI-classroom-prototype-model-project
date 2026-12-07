@@ -437,6 +437,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/decks/{identifier}/cards/{card}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Deck Card */
+        post: operations["review_deck_card_v1_study_decks__identifier__cards__card__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/decks/{identifier}/review-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Card Review Queue */
+        get: operations["card_review_queue_v1_study_decks__identifier__review_queue_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/decks/{identifier}/title": {
         parameters: {
             query?: never;
@@ -1364,6 +1398,47 @@ export interface components {
              */
             state: "draft" | "accepted" | "rejected";
         };
+        /** ReviewCommand */
+        ReviewCommand: {
+            /** Previous Review */
+            previous_review: string | null;
+            /**
+             * Rating
+             * @enum {string}
+             */
+            rating: "again" | "hard" | "good" | "easy";
+            /** Revision */
+            revision: number;
+        };
+        /** ReviewView */
+        ReviewView: {
+            /** Card Revision */
+            card_revision: number;
+            /**
+             * Due
+             * Format: date-time
+             */
+            due: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Previous Review */
+            previous_review: string | null;
+            /**
+             * Rating
+             * @enum {string}
+             */
+            rating: "again" | "hard" | "good" | "easy";
+            /**
+             * Reviewed At
+             * Format: date-time
+             */
+            reviewed_at: string;
+            /** Scheduler Version */
+            scheduler_version: string;
+        };
         /** ReviewedVisual */
         ReviewedVisual: {
             /** Curriculum Version */
@@ -1422,6 +1497,15 @@ export interface components {
             title: string;
             /** Topic Id */
             topic_id: string;
+        };
+        /** ScheduledCard */
+        ScheduledCard: {
+            card: components["schemas"]["CardView"];
+            /** Due Day */
+            due_day: string | null;
+            /** Due Now */
+            due_now: boolean;
+            review: components["schemas"]["ReviewView"] | null;
         };
         /** ScoreView */
         ScoreView: {
@@ -3244,6 +3328,77 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_deck_card_v1_study_decks__identifier__cards__card__review_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                identifier: string;
+                card: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    card_review_queue_v1_study_decks__identifier__review_queue_get: {
+        parameters: {
+            query?: {
+                timezone?: string;
+            };
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduledCard"][];
+                };
             };
             /** @description Validation Error */
             422: {

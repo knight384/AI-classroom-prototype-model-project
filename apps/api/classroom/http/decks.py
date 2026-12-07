@@ -1,12 +1,19 @@
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Query, Request, Response
 
 from classroom.http.classroom import Key, Owner
 from classroom.storage.card_generation import (
     CardGenerationRepository,
     CardGenerationRequest,
     CardGenerationView,
+)
+from classroom.storage.card_reviews import (
+    ReviewCommand,
+    ReviewRepository,
+    ReviewView,
+    ScheduledCard,
 )
 from classroom.storage.cards import CardChange, CardContent, CardRepository, CardRevision, CardView
 from classroom.storage.decks import DeckName, DeckRepository, DeckView
@@ -109,3 +116,22 @@ async def reject_card_draft(
 ) -> Response:
     await generations(request).decide(owner.learner_id, identifier, job, index, None)
     return Response(status_code=204)
+
+
+@router.get("/{identifier}/review-queue")
+async def card_review_queue(
+    identifier: UUID,
+    request: Request,
+    owner: Owner,
+    timezone: Annotated[str, Query(min_length=1, max_length=80)] = "UTC",
+) -> tuple[ScheduledCard, ...]:
+    reviews = ReviewRepository(request.app.state.classroom_sessions)
+    return await reviews.queue(owner.learner_id, identifier, timezone)
+
+
+@router.post("/{identifier}/cards/{card}/review", status_code=201)
+async def review_deck_card(
+    identifier: UUID, card: UUID, body: ReviewCommand, request: Request, owner: Owner, key: Key
+) -> ReviewView:
+    reviews = ReviewRepository(request.app.state.classroom_sessions)
+    return await reviews.review(owner.learner_id, identifier, card, key, body)
