@@ -5,6 +5,7 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
@@ -19,8 +20,9 @@ def assert_revision(settings_url: str, inspection_url: str, monkeypatch):
     engine = create_engine(inspection_url)
     try:
         with engine.connect() as db:
-            assert db.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == (
-                "0019_flashcard_generation"
+            expected = ScriptDirectory.from_config(config).get_current_head()
+            assert (
+                db.execute(text("SELECT version_num FROM alembic_version")).scalar_one() == expected
             )
     finally:
         engine.dispose()
