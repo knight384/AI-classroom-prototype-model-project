@@ -2699,12 +2699,27 @@
             "title": "Decks",
             "type": "array"
           },
+          "estimated_cards": {
+            "title": "Estimated Cards",
+            "type": "integer"
+          },
           "history": {
             "items": {
               "$ref": "#/components/schemas/RecentReview"
             },
             "title": "History",
             "type": "array"
+          },
+          "recall_estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall Estimate"
           },
           "reviewed_today": {
             "title": "Reviewed Today",
@@ -2714,7 +2729,9 @@
         "required": [
           "decks",
           "reviewed_today",
-          "history"
+          "history",
+          "recall_estimate",
+          "estimated_cards"
         ],
         "title": "RevisionSnapshot",
         "type": "object"

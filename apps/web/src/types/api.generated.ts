@@ -2003,8 +2003,12 @@ export interface components {
         RevisionSnapshot: {
             /** Decks */
             decks: components["schemas"]["RevisionDeck"][];
+            /** Estimated Cards */
+            estimated_cards: number;
             /** History */
             history: components["schemas"]["RecentReview"][];
+            /** Recall Estimate */
+            recall_estimate: number | null;
             /** Reviewed Today */
             reviewed_today: number;
         };

@@ -116,3 +116,9 @@ Plans use saved goals, current classroom observations, assessment history and up
 Migration 0023 persists private attempts with fixed multiple-choice questions and a server deadline. Saved answers survive refresh. Submission and expiry score the stored snapshot, and the active payload excludes correct options and explanations. Results show time spent, question outcomes and topic scores. The initial bank covers three circuit topics with 12 original items. Independent educational review remains open.
 
 Ruff, ESLint, the production build and API type generation passed. The targeted backend run passed 13 cases on SQLite and PostgreSQL (45.23 seconds, exit 0). The first run failed the PostgreSQL exam case because the new test used the default Windows event loop. The rerun uses the repository database test runner. The signed Chromium case passed (12.7 seconds, exit 0). [Mobile timed exam](phase-3l-screenshots/mock-exam-mobile.png)
+
+All 10 signed Chromium integration scenarios passed at the timed-exam checkpoint (1.6 minutes, exit 0).
+
+## Recall estimate
+
+The revision centre now shows the average FSRS recall estimate for cards with reviews on their current revisions. It names the number of cards included, excludes superseded schedules and leaves the estimate absent until a relevant review exists. Targeted signed API and scheduler verification passed nine cases across SQLite and PostgreSQL (41.56 seconds, exit 0).

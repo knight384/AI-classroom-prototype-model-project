@@ -500,6 +500,8 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert (await send("GET", summary_path, user=other)).json() == {
                     "decks": [],
                     "reviewed_today": 0,
+                    "recall_estimate": None,
+                    "estimated_cards": 0,
                     "history": [],
                 }
                 body = {"revision": card["revision"], "previous_review": None, "rating": "good"}
@@ -545,6 +547,9 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 ]
                 assert queue[0]["review"] == review and queue[0]["due_now"] is False
                 assert queue[0]["due_day"]
+                estimate = (await send("GET", summary_path)).json()
+                assert estimate["estimated_cards"] == 1
+                assert 0 < estimate["recall_estimate"] <= 1
                 edited = await send(
                     "POST",
                     review_path.removesuffix("/review") + "/edit",
@@ -569,6 +574,8 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                         }
                     ],
                     "reviewed_today": 1,
+                    "recall_estimate": None,
+                    "estimated_cards": 0,
                     "history": [
                         {"deck_title": "Revision", "current_revision": False, "review": review}
                     ],

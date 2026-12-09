@@ -4,10 +4,18 @@ from datetime import UTC, datetime, time, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from fsrs import Card
 from sqlalchemy import case, func, or_, select
 
 from classroom.domain.lesson import DomainModel
-from classroom.storage.card_reviews import FlashcardReview, ReviewView, newest, review_view
+from classroom.storage.card_reviews import (
+    FSRS_VERSION,
+    SCHEDULER,
+    FlashcardReview,
+    ReviewView,
+    newest,
+    review_view,
+)
 from classroom.storage.cards import ManualCard
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.decks import FlashcardDeck
@@ -33,6 +41,8 @@ class RevisionSnapshot(DomainModel):
     decks: tuple[RevisionDeck, ...]
     reviewed_today: int
     history: tuple[RecentReview, ...]
+    recall_estimate: float | None
+    estimated_cards: int
 
 
 class RevisionRepository(Repository):
@@ -97,7 +107,18 @@ class RevisionRepository(Repository):
                     FlashcardReview.reviewed_at >= day_start, FlashcardReview.reviewed_at < day_end
                 )
             )
+            states = await session.scalars(
+                select(FlashcardReview.state)
+                .select_from(cards)
+                .join(FlashcardReview, FlashcardReview.id == latest)
+                .where(FlashcardReview.scheduler_version == FSRS_VERSION)
+            )
+            probabilities = [
+                SCHEDULER.get_card_retrievability(Card.from_dict(state), stamp) for state in states
+            ]
             return RevisionSnapshot(
+                recall_estimate=sum(probabilities) / len(probabilities) if probabilities else None,
+                estimated_cards=len(probabilities),
                 decks=tuple(RevisionDeck.model_validate(row) for row in scheduled.mappings()),
                 reviewed_today=reviewed_today or 0,
                 history=tuple(

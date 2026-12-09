@@ -161,3 +161,5 @@ Private examination goal management is verified at migration 0021. The next exam
 The personalized study planner and saved checklists are implemented through migration 0022. The signed checklist browser rerun passed. Resume with the timed mock exam gateway, API contract and verification.
 
 Timed mock exams are implemented through migration 0023. The targeted database and signed browser checks passed. Continue Phase 3L with retention analytics, mock mistake review and scoped flashcard import and export before Phase 3M. Independent educational review for the initial mock question bank remains open. Existing release gates remain in effect.
+
+All 10 signed integrated Chromium scenarios passed at the timed-exam checkpoint. FSRS recall estimates are now shown separately from classroom assessment evidence. Resume with mock mistake review and scoped flashcard import and export. Final Phase 3L and Phase 3M verification remain open.

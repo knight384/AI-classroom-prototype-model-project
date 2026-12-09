@@ -66,6 +66,10 @@ export function RevisionSummary({ revision, openDeck }: {
       <div><dt>New cards</dt><dd className="text-lg font-semibold">{totals.new_cards}</dd></div>
       <div><dt>Reviews today</dt><dd className="text-lg font-semibold">{snapshot?.reviewed_today}</dd></div>
     </dl>}
+    {snapshot?.recall_estimate != null && <p className="text-sm text-muted-foreground">
+      FSRS estimates {Math.round(snapshot.recall_estimate * 100)}% average recall across{" "}
+      {snapshot.estimated_cards} reviewed cards at their current revisions. This is a scheduling estimate based on your ratings.
+    </p>}
     {snapshot && <details>
       <summary className="cursor-pointer">Review history</summary>
       {snapshot.history.length ? <ol className="grid gap-1 pt-2">
