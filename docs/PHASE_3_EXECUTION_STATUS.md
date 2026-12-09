@@ -157,3 +157,5 @@ Per-deck FSRS review is implemented through migration 0020. FSRS 6.3.4 is instal
 The cross-deck revision centre now displays real due-card and review totals, recent review history and reviewed-lesson recommendations from tentative classroom observations. All eight signed Chromium scenarios passed after fixing a shared fixture leak. Full scheduler regression initially reported 252 passes and two stale migration-head assertions, which were corrected. Resume with private examination goal persistence, then the deterministic study planner and separate timed mock examinations. Scheduler-derived retention estimates and Phase 3M remain open.
 
 Private examination goal management is verified at migration 0021. The next exam slice is deterministic planning from the saved goal, current classroom evidence and review due dates. Durable planning controls and the separate timed mock examination remain open.
+
+The personalized study planner and saved checklists are implemented through migration 0022. The signed checklist browser rerun passed. Resume with the timed mock exam gateway, API contract and verification.

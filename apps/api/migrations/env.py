@@ -9,6 +9,7 @@ from classroom.db_runtime import run_database_task
 from classroom.storage import decks, note_jobs, notes, study, tutor, tutor_jobs  # noqa: F401 (register mapped tables)
 from classroom.storage.card_generation import FlashcardGeneration  # noqa: F401
 from classroom.storage.card_reviews import FlashcardReview  # noqa: F401
+from classroom.storage.checklists import StudyChecklist  # noqa: F401
 from classroom.storage.database import create_business_engine
 from classroom.storage.exam_goals import ExamGoal  # noqa: F401
 from classroom.storage.models import Base

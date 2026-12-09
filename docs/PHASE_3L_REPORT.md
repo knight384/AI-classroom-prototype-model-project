@@ -106,3 +106,7 @@ The final focused run passed all 12 cases across SQLite and PostgreSQL (35.82 se
 Migration 0021 adds private, versioned examination goals. The authenticated workspace and signed API support reviewed topics, priority topics, a date and IANA time zone, available minutes and study weekdays. Create retries are idempotent, edits and deletion reject stale revisions, and deleted goal payloads are cleared.
 
 The signed API, migration and application run passed 15 tests across SQLite and PostgreSQL (61.11 seconds, exit 0). The integrated mobile goal scenario passed in 15.6 seconds (exit 0), including reload, edit and delete. ESLint, the Next.js production build with TypeScript and API contract generation passed. [Mobile examination goals](phase-3l-screenshots/exam-goals-mobile.png)
+
+## Study planning and saved checklists
+
+Plans use saved goals, current classroom observations, assessment history and upcoming flashcard reviews. The planner respects available study days and minutes and reports unscheduled tasks. Saved checklists support completion, date changes and rescheduling missed tasks. Goal edits and memory clearing withdraw the affected checklist. The signed browser rerun passed after wrapping the empty checklist response in a JSON object that the shared client can read. [Mobile checklist](phase-3l-screenshots/study-checklist-mobile.png)

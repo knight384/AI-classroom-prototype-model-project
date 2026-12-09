@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { ExamPlan } from "@/components/workspace/exam-plan";
 import { classroomApi } from "@/lib/classroom-api";
 import { StudyRequestError, studyRequest } from "@/lib/study-api";
 import type { components } from "@/types/api.generated";
@@ -154,6 +155,7 @@ export function ExamGoals() {
               if (window.confirm("Delete this examination goal?")) void save(row, true);
             }}>Delete goal</button>
           </section>
+          <ExamPlan key={row.revision} path={path + "/" + row.id + "/plan"} revision={row.revision} topics={topics ?? []} />
         </article>)}
       </section>
     </section>

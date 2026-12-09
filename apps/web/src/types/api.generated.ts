@@ -575,6 +575,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/exam-goals/{identifier}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Study Checklist */
+        get: operations["get_study_checklist_v1_study_exam_goals__identifier__checklist_get"];
+        put?: never;
+        /** Activate Study Checklist */
+        post: operations["activate_study_checklist_v1_study_exam_goals__identifier__checklist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/exam-goals/{identifier}/checklist/reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reschedule Missed */
+        post: operations["reschedule_missed_v1_study_exam_goals__identifier__checklist_reschedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/exam-goals/{identifier}/checklist/{task}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Study Task */
+        post: operations["complete_study_task_v1_study_exam_goals__identifier__checklist__task__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/exam-goals/{identifier}/checklist/{task}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Study Task */
+        post: operations["move_study_task_v1_study_exam_goals__identifier__checklist__task__move_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/exam-goals/{identifier}/edit": {
         parameters: {
             query?: never;
@@ -586,6 +655,23 @@ export interface paths {
         put?: never;
         /** Edit Exam Goal */
         post: operations["edit_exam_goal_v1_study_exam_goals__identifier__edit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/exam-goals/{identifier}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Study Plan */
+        get: operations["preview_study_plan_v1_study_exam_goals__identifier__plan_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -902,6 +988,57 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** ChecklistChange */
+        ChecklistChange: {
+            /**
+             * Checklist Id
+             * Format: uuid
+             */
+            checklist_id: string;
+            /** Revision */
+            revision: number;
+        };
+        /** ChecklistResult */
+        ChecklistResult: {
+            checklist: components["schemas"]["ChecklistView"] | null;
+        };
+        /** ChecklistTask */
+        ChecklistTask: {
+            activity: components["schemas"]["PlannedActivity"];
+            /** Completed At */
+            completed_at?: string | null;
+            /** Day */
+            day: string | null;
+            /**
+             * Earliest
+             * Format: date
+             */
+            earliest: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** ChecklistView */
+        ChecklistView: {
+            /**
+             * Checklist Id
+             * Format: uuid
+             */
+            checklist_id: string;
+            /** Goal Revision */
+            goal_revision: number;
+            /** Revision */
+            revision: number;
+            /** Tasks */
+            tasks: components["schemas"]["ChecklistTask"][];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+        };
         /** Choice */
         Choice: {
             choice: components["schemas"]["OptionId"];
@@ -963,6 +1100,21 @@ export interface components {
              */
             status: "pending";
         };
+        /** CompletionChange */
+        CompletionChange: {
+            /**
+             * Checklist Id
+             * Format: uuid
+             */
+            checklist_id: string;
+            /** Revision */
+            revision: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "todo" | "done";
+        };
         /** ConversationDetail */
         ConversationDetail: {
             /**
@@ -1004,6 +1156,21 @@ export interface components {
         CreateLesson: {
             /** Topic Id */
             topic_id: string;
+        };
+        /** DayChange */
+        DayChange: {
+            /**
+             * Checklist Id
+             * Format: uuid
+             */
+            checklist_id: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Revision */
+            revision: number;
         };
         /** DeckName */
         DeckName: {
@@ -1468,6 +1635,32 @@ export interface components {
             /** Vectors */
             vectors: components["schemas"]["Vector"][];
         };
+        /** PlanDay */
+        PlanDay: {
+            /** Activities */
+            activities: components["schemas"]["PlannedActivity"][];
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+        };
+        /** PlannedActivity */
+        PlannedActivity: {
+            /** Cards */
+            cards?: number | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "lesson" | "practice" | "remedial" | "flashcards" | "final_review";
+            /** Minutes */
+            minutes: number;
+            /** Not Before */
+            not_before?: string | null;
+            /** Topic */
+            topic?: string | null;
+        };
         /** QuestionResult */
         QuestionResult: {
             correct_choice: components["schemas"]["OptionId"];
@@ -1730,6 +1923,24 @@ export interface components {
             number: number;
             /** Text */
             text: string;
+        };
+        /** StudyPlanPreview */
+        StudyPlanPreview: {
+            /** Available Minutes */
+            available_minutes: number;
+            /** Days */
+            days: components["schemas"]["PlanDay"][];
+            /**
+             * Flashcard Window Days
+             * @default 14
+             */
+            flashcard_window_days: number;
+            /** Goal Revision */
+            goal_revision: number;
+            /** Scheduled Minutes */
+            scheduled_minutes: number;
+            /** Unscheduled */
+            unscheduled: components["schemas"]["PlannedActivity"][];
         };
         /** SubmissionAck */
         SubmissionAck: {
@@ -4134,6 +4345,179 @@ export interface operations {
             };
         };
     };
+    get_study_checklist_v1_study_exam_goals__identifier__checklist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_study_checklist_v1_study_exam_goals__identifier__checklist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoalRevision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reschedule_missed_v1_study_exam_goals__identifier__checklist_reschedule_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_study_task_v1_study_exam_goals__identifier__checklist__task__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+                task: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompletionChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_study_task_v1_study_exam_goals__identifier__checklist__task__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+                task: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DayChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     edit_exam_goal_v1_study_exam_goals__identifier__edit_post: {
         parameters: {
             query?: never;
@@ -4156,6 +4540,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExamGoalView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_study_plan_v1_study_exam_goals__identifier__plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudyPlanPreview"];
                 };
             };
             /** @description Validation Error */

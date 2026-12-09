@@ -376,6 +376,42 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                     await send("POST", goal_path, command="first-goal", body=goal)
                 ).json() == saved_goal
                 assert (await send("GET", goal_path, user=other)).json() == []
+                plan_path = goal_path + "/" + saved_goal["id"] + "/plan"
+                assert (await send("GET", plan_path, user=other)).status_code == 404
+                first_plan = await send("GET", plan_path)
+                assert first_plan.status_code == 200, first_plan.text
+                detail = first_plan.json()
+                assert detail["goal_revision"] == 1 and detail["available_minutes"] > 0
+                assert any(
+                    task["kind"] == "remedial" and task["topic"] == "ohms-law"
+                    for day in detail["days"]
+                    for task in day["activities"]
+                )
+                assert (await send("GET", plan_path)).json() == detail
+                checklist_path = goal_path + "/" + saved_goal["id"] + "/checklist"
+                assert (await send("GET", checklist_path)).json()["checklist"] is None
+                assert (await send("GET", checklist_path, user=other)).status_code == 404
+                checklist = await send("POST", checklist_path, body={"revision": 1})
+                assert checklist.status_code == 200, checklist.text
+                active = checklist.json()
+                assert (await send("POST", checklist_path, body={"revision": 1})).json() == active
+                mark = {"checklist_id": active["checklist_id"], "revision": 1, "state": "done"}
+                task_path = checklist_path + "/" + active["tasks"][0]["id"]
+                other_task = checklist_path + "/" + active["tasks"][1]["id"]
+                changes = await asyncio.gather(
+                    send("POST", task_path + "/complete", body=mark),
+                    send("POST", other_task + "/complete", body=mark),
+                )
+                assert sorted(response.status_code for response in changes) == [200, 409]
+                active = (await send("GET", checklist_path)).json()["checklist"]
+                assert active["revision"] == 2
+                assert sum(task["completed_at"] is not None for task in active["tasks"]) == 1
+                move = {
+                    "checklist_id": active["checklist_id"],
+                    "revision": 2,
+                    "day": goal["exam_date"],
+                }
+                assert (await send("POST", other_task + "/move", body=move)).status_code == 409
                 edit_goal = goal_path + "/" + saved_goal["id"] + "/edit"
                 assert (
                     await send("POST", edit_goal, user=other, body={"goal": goal, "revision": 1})
@@ -393,6 +429,7 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                     ),
                 )
                 assert sorted(response.status_code for response in revisions) == [200, 409]
+                assert (await send("GET", checklist_path)).json()["checklist"] is None
                 remove_goal = edit_goal.removesuffix("edit") + "remove"
                 assert (await send("POST", remove_goal, body={"revision": 1})).status_code == 409
                 assert (await send("POST", remove_goal, body={"revision": 2})).status_code == 204
@@ -568,8 +605,16 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert str(stale.job_id) == prior_lease.json()["id"]
                 third = await send("POST", "/v1/lessons", command="new-before-clear", body=create)
                 pending_path = third.headers["location"]
+                fresh_goal = await send("POST", goal_path, command="memory-backed-goal", body=goal)
+                assert fresh_goal.status_code == 201, fresh_goal.text
+                fresh_checklist_path = goal_path + "/" + fresh_goal.json()["id"] + "/checklist"
+                assert (
+                    await send("POST", fresh_checklist_path, body={"revision": 1})
+                ).status_code == 200
                 clear = await send("DELETE", "/v1/me/memory", command="clear")
                 assert clear.status_code == 202
+                assert (await send("GET", fresh_checklist_path)).json()["checklist"] is None
+                assert (await send("GET", goal_path)).json() == [fresh_goal.json()]
                 assert (await send("GET", deck_path + "/cards")).json() == [edited.json()]
                 await worker.execute(stale)
                 assert (await send("GET", batch_path)).json() == []

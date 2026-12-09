@@ -143,13 +143,20 @@ class ExamGoalRepository(Repository):
                 raise StorageError(StorageCode.NOT_FOUND)
             if revision != row.revision:
                 raise StorageError(StorageCode.CONFLICT)
+            from classroom.storage.checklists import StudyChecklist
+
+            checklist = await session.get(StudyChecklist, identifier)
             if goal is None:
+                if checklist is not None:
+                    await session.delete(checklist)
                 row.goal = None
                 row.revision += 1
                 return None
             verify_date(goal)
             value = goal.model_dump(mode="json")
             if value != row.goal:
+                if checklist is not None:
+                    await session.delete(checklist)
                 row.goal = value
                 row.revision += 1
             return view(row)

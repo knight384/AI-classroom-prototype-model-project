@@ -31,6 +31,9 @@ const cardJobs = new RegExp("^" + decks + "/" + ID + "/card-jobs$");
 const cardDraftDecision = new RegExp("^" + decks + "/" + ID + "/card-jobs/" + ID + "/drafts/[0-5]/(accept|reject)$");
 const deckTitle = new RegExp("^" + decks + "/" + ID + "/title$");
 const examGoals = "study/exam-goals";
+const examPlan = new RegExp("^" + examGoals + "/" + ID + "/plan$");
+const checklist = new RegExp("^" + examGoals + "/" + ID + "/checklist$");
+const checklistChange = new RegExp("^" + examGoals + "/" + ID + "/checklist/(reschedule|" + ID + "/(complete|move))$");
 const examGoalCommand = new RegExp("^" + examGoals + "/" + ID + "/(edit|remove)$");
 const notesCollection = "study/notes";
 const noteJobs = notesCollection + "/generation-jobs";
@@ -91,9 +94,9 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
   const upload = method === "POST" && path === studyCollection;
   const resourceDelete = method === "DELETE" && (studyDocument.test(path) || tutorConversation.test(path) || noteResource.test(path) || noteJob.test(path) || savedVisual.test(path) || deck.test(path));
   const allowed = method === "GET"
-    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || tutorJobs.test(path) || tutorJob.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path) || path === noteJobs || noteJob.test(path) || path === visualJobs || visualJob.test(path) || path === savedVisuals || savedVisual.test(path) || path === decks || deckCards.test(path) || reviewQueue.test(path) || path === revision || path === examGoals || cardJobs.test(path) || /^study\/visuals\/(electric-circuits|ohms-law|electric-power)$/.test(path)
+    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || tutorJobs.test(path) || tutorJob.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path) || path === noteJobs || noteJob.test(path) || path === visualJobs || visualJob.test(path) || path === savedVisuals || savedVisual.test(path) || path === decks || deckCards.test(path) || reviewQueue.test(path) || path === revision || path === examGoals || examPlan.test(path) || checklist.test(path) || cardJobs.test(path) || /^study\/visuals\/(electric-circuits|ohms-law|electric-power)$/.test(path)
     : method === "POST"
-      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || tutorJobs.test(path) || path === notesCollection || path === noteJobs || noteResource.test(path) || path === savedVisuals || path === visualJobs || path === decks || deckTitle.test(path) || deckCards.test(path) || cardCommand.test(path) || cardJobs.test(path) || cardDraftDecision.test(path) || path === examGoals || examGoalCommand.test(path)
+      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || tutorJobs.test(path) || path === notesCollection || path === noteJobs || noteResource.test(path) || path === savedVisuals || path === visualJobs || path === decks || deckTitle.test(path) || deckCards.test(path) || cardCommand.test(path) || cardJobs.test(path) || cardDraftDecision.test(path) || path === examGoals || examGoalCommand.test(path) || checklist.test(path) || checklistChange.test(path)
       : resourceDelete || (method === "DELETE" && path === "me/memory");
   if (!allowed) return resultError(404, "not_found", "Resource not found.");
 
