@@ -24,6 +24,7 @@ from classroom.http.bounds import ClassroomBodyLimit
 from classroom.http.classroom import router as classroom_router
 from classroom.http.decks import router as deck_router
 from classroom.http.exam_goals import router as exams_router
+from classroom.http.mock_exams import router as mock_exam_router
 from classroom.http.notes import router as note_router
 from classroom.http.study import router as study_router
 from classroom.http.tutor import router as tutor_router
@@ -139,6 +140,7 @@ def create_app(
     app.include_router(visual_router)
     app.include_router(deck_router)
     app.include_router(exams_router)
+    app.include_router(mock_exam_router)
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):

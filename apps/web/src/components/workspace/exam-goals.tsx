@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { ExamPlan } from "@/components/workspace/exam-plan";
@@ -88,6 +89,7 @@ export function ExamGoals() {
     <header className="grid gap-2">
       <h1 className="text-4xl font-bold tracking-tight">Exam preparation</h1>
       <p className="text-muted-foreground">Set goals for the reviewed topics you want to study.</p>
+      <Link className="underline" href="/exams/mock">Open timed mock examinations</Link>
     </header>
     {error && <section className="grid gap-2"><p role="alert">{error}</p>
       <button className="control justify-self-start" disabled={busy}

@@ -110,3 +110,9 @@ The signed API, migration and application run passed 15 tests across SQLite and 
 ## Study planning and saved checklists
 
 Plans use saved goals, current classroom observations, assessment history and upcoming flashcard reviews. The planner respects available study days and minutes and reports unscheduled tasks. Saved checklists support completion, date changes and rescheduling missed tasks. Goal edits and memory clearing withdraw the affected checklist. The signed browser rerun passed after wrapping the empty checklist response in a JSON object that the shared client can read. [Mobile checklist](phase-3l-screenshots/study-checklist-mobile.png)
+
+## Timed mock examinations
+
+Migration 0023 persists private attempts with fixed multiple-choice questions and a server deadline. Saved answers survive refresh. Submission and expiry score the stored snapshot, and the active payload excludes correct options and explanations. Results show time spent, question outcomes and topic scores. The initial bank covers three circuit topics with 12 original items. Independent educational review remains open.
+
+Ruff, ESLint, the production build and API type generation passed. The targeted backend run passed 13 cases on SQLite and PostgreSQL (45.23 seconds, exit 0). The first run failed the PostgreSQL exam case because the new test used the default Windows event loop. The rerun uses the repository database test runner. The signed Chromium case passed (12.7 seconds, exit 0). [Mobile timed exam](phase-3l-screenshots/mock-exam-mobile.png)

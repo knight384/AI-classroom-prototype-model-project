@@ -695,6 +695,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/mock-exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Mock Exams */
+        get: operations["list_mock_exams_v1_study_mock_exams_get"];
+        put?: never;
+        /** Start Mock Exam */
+        post: operations["start_mock_exam_v1_study_mock_exams_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/mock-exams/{identifier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Mock Exam */
+        get: operations["get_mock_exam_v1_study_mock_exams__identifier__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/mock-exams/{identifier}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Mock Answers */
+        post: operations["save_mock_answers_v1_study_mock_exams__identifier__answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/study/mock-exams/{identifier}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Mock Exam */
+        post: operations["submit_mock_exam_v1_study_mock_exams__identifier__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/notes": {
         parameters: {
             query?: never;
@@ -1289,6 +1358,30 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** ExamOption */
+        ExamOption: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Text */
+            text: string;
+        };
+        /** ExamQuestion */
+        ExamQuestion: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Options */
+            options: components["schemas"]["ExamOption"][];
+            /** Prompt */
+            prompt: string;
+            /** Topic */
+            topic: string;
+        };
         /** Flowchart */
         Flowchart: {
             /**
@@ -1554,6 +1647,129 @@ export interface components {
              * Format: uuid
              */
             question: string;
+        };
+        /** MockAnswerCommand */
+        MockAnswerCommand: {
+            /** Answers */
+            answers: {
+                [key: string]: string;
+            };
+            /** Revision */
+            revision: number;
+        };
+        /** MockExamBrief */
+        MockExamBrief: {
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            setup: components["schemas"]["MockExamSetup"];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "submitted" | "expired";
+        };
+        /** MockExamScore */
+        MockExamScore: {
+            /** Correct */
+            correct: number;
+            /** Incorrect */
+            incorrect: number;
+            /** Outcomes */
+            outcomes: components["schemas"]["MockQuestionResult"][];
+            /** Seconds Spent */
+            seconds_spent: number;
+            /** Topics */
+            topics: components["schemas"]["MockTopicResult"][];
+            /** Unanswered */
+            unanswered: number;
+        };
+        /** MockExamSetup */
+        MockExamSetup: {
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "foundation" | "applied" | "mixed";
+            /** Minutes */
+            minutes: number;
+            /** Questions */
+            questions: number;
+            /** Topics */
+            topics: string[];
+        };
+        /** MockExamView */
+        MockExamView: {
+            /** Answers */
+            answers: {
+                [key: string]: string;
+            };
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Questions */
+            questions: components["schemas"]["ExamQuestion"][];
+            /** Revision */
+            revision: number;
+            score: components["schemas"]["MockExamScore"] | null;
+            /** Seconds Remaining */
+            seconds_remaining: number;
+            setup: components["schemas"]["MockExamSetup"];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "submitted" | "expired";
+        };
+        /** MockQuestionResult */
+        MockQuestionResult: {
+            /**
+             * Correct
+             * Format: uuid
+             */
+            correct: string;
+            /** Explanation */
+            explanation: string;
+            /**
+             * Question
+             * Format: uuid
+             */
+            question: string;
+            /** Selected */
+            selected: string | null;
+        };
+        /** MockTopicResult */
+        MockTopicResult: {
+            /** Correct */
+            correct: number;
+            /** Topic */
+            topic: string;
+            /** Total */
+            total: number;
         };
         /** NoteEdit */
         NoteEdit: {
@@ -4605,6 +4821,164 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_mock_exams_v1_study_mock_exams_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockExamBrief"][];
+                };
+            };
+        };
+    };
+    start_mock_exam_v1_study_mock_exams_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockExamSetup"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mock_exam_v1_study_mock_exams__identifier__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_mock_answers_v1_study_mock_exams__identifier__answers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockAnswerCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockExamView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_mock_exam_v1_study_mock_exams__identifier__submit_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                identifier: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MockAnswerCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MockExamView"];
+                };
             };
             /** @description Validation Error */
             422: {

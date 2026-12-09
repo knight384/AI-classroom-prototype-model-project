@@ -159,3 +159,5 @@ The cross-deck revision centre now displays real due-card and review totals, rec
 Private examination goal management is verified at migration 0021. The next exam slice is deterministic planning from the saved goal, current classroom evidence and review due dates. Durable planning controls and the separate timed mock examination remain open.
 
 The personalized study planner and saved checklists are implemented through migration 0022. The signed checklist browser rerun passed. Resume with the timed mock exam gateway, API contract and verification.
+
+Timed mock exams are implemented through migration 0023. The targeted database and signed browser checks passed. Continue Phase 3L with retention analytics, mock mistake review and scoped flashcard import and export before Phase 3M. Independent educational review for the initial mock question bank remains open. Existing release gates remain in effect.
