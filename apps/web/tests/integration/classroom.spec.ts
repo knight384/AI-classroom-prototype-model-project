@@ -136,3 +136,23 @@ test("real worker scores, adapts and clears memory while preserving owned histor
   await expect(page.getByText("2 of 3 correct")).toBeVisible();
   await expect(page.getByText("Additional feedback was cleared.")).toBeVisible();
 });
+test("a completed lesson supplies a private study note and a source-linked whiteboard", async ({ page, learnerEmail }) => {
+  await signIn(page, learnerEmail);
+  await page.goto("/classroom");
+  await page.getByRole("button", { name: "Start Ohm's law" }).click();
+  await expect(page.getByRole("heading", { name: "Practice assessment" })).toBeVisible({ timeout: 15_000 });
+  const lessonPath = new URL(page.url()).pathname;
+  const lesson = lessonPath.split("/").at(-1)!;
+  await answer(page, ["A", "B", "C"]);
+  await expect(page.getByRole("heading", { name: "Assessment results" })).toBeVisible({ timeout: 15_000 });
+  await page.goto("/notes");
+  await page.getByLabel("Source type").selectOption("lesson");
+  await page.getByLabel("Completed lesson", { exact: true }).selectOption(lesson);
+  await page.getByRole("button", { name: "Generate note" }).click();
+  await expect(page.getByRole("heading", { name: "Circuit fundamentals" })).toBeVisible();
+  await page.goto("/visuals");
+  await page.getByLabel("Source type").selectOption("lesson");
+  await page.getByLabel("Source", { exact: true }).selectOption(lesson);
+  await page.getByRole("button", { name: "Generate visual" }).click();
+  await expect(page.getByRole("link", { name: "Open source lesson" })).toHaveAttribute("href", lessonPath);
+});
