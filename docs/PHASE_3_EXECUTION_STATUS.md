@@ -171,3 +171,7 @@ The push workflow failed three integrated scenarios at `f55dd05`. The pull reque
 Resume Phase 3L at mock-exam mistake review and scoped flashcard import and export after regression verification. Release gates, deferred video scope and the one-graph-worker-per-database restriction remain in effect.
 
 Local correction verification passed 259 backend cases, 23 standalone Chromium cases, 11 integrated cases, three classroom repetitions, and the three affected scenarios in sequence. All final checks exited 0. Hosted verification of the correction remains pending.
+
+## PR #23 merge checkpoint
+
+Local main, origin/main and the development branch met at `2f3f56ca9778881cb31dc0c3a2456c1314b30de0` (divergence 0/0). Both pre-merge workflows passed the draft-decision and isolation correction. The independently verified post-merge Foundation run passed 259 backend tests in 85.20 seconds, 23 standalone Chromium cases in 40 seconds, 11 signed integration scenarios in 1.2 minutes, frontend verification and API contract verification. [Foundation run 48723650878](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48723650878)
