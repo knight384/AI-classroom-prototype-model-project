@@ -13,8 +13,8 @@ The current authorization covers milestones 3I through 3M. The [authoritative co
 | 3I | Stable local implementation boundary | [Phase 3I report](PHASE_3I_REPORT.md). JPEG and PNG OCR and the release-acceptance gates remain open. |
 | 3J | Implementation complete | Hosted checks passed. Standalone Windows assessment verification remains open. |
 | 3K | Core implementation verified | Physical device acceptance and podcast scope remain open. |
-| 3L | In progress | Owner-scoped decks, draft generation, FSRS review, study planning and timed mock exams are implemented. See the latest report for mistake review and CSV verification. |
-| 3M | Pending | Advanced integration, security, performance and final verification. |
+| 3L | Core scope verified | Owner-scoped decks, draft generation, FSRS review, study planning and timed mock exams are implemented. See the latest report for mistake review and CSV verification. |
+| 3M | Integrated on main | Hosted regression passed. See the [final report](PHASE_3_FINAL_REPORT.md) for local checks and release blockers. |
 
 Live Gemini and Supabase, independent educational accuracy review, formal Phase 2 acceptance, full accessibility review, distributed checkpoint fencing, production privacy and retention approval, and real student enrollment remain open. Keep one graph worker per database. Public deployment, paid-service purchases, destructive operations, enrollment, automatic merges and Phase 4 are outside this authorization.
 
@@ -183,3 +183,7 @@ At implementation checkpoint f768dda the private manual CSV workflow and post-co
 Phase 3M navigation and dependency review are under verification. See the [Phase 3M report](PHASE_3M_REPORT.md).
 
 Phase 3M browser regression remains open after 23/24 standalone and 11/13 integrated passes. See the Phase 3M report for failure stages and the next isolated trace investigation.
+
+## PR #24 verification
+
+Both pre-merge Foundation workflows passed. The reported post-merge Foundation result on 9c4178ad44e07410ad9b2d0e31ba40ed5cbf3d47 was 259 backend cases in 81.81 seconds, 24 standalone Chromium cases in 42 seconds and 13 integrated cases in 1.3 minutes. Local main and the development branch matched origin/main before this documentation change. [Foundation run 48778853895](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48778853895)
