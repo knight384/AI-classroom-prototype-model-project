@@ -124,7 +124,7 @@ export function FlashcardWorkspace() {
     </header>
     <RevisionSummary revision={reviewRevision} openDeck={(id) => {
       const row = decks?.find((item) => item.id === id);
-      if (row && id !== selected) open(row);
+      if (!active.current && row && id !== selected) open(row);
     }} />
     {error && <section className="surface grid gap-2 p-4">
       <p role="alert">{error}</p>
