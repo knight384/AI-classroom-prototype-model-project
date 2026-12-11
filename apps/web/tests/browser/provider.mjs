@@ -36,14 +36,16 @@ const content = {
   personalized: false, includes_targeted_retest: true, questions,
 };
 
-function session(expired = false) {
+function session(expired = false, loginEmail) {
+  const isolated = integrationDir && /^integration\+([0-9a-f-]{36})@example\.test$/.exec(loginEmail ?? "");
+  const identity = isolated ? { ...user, id: isolated[1], email: loginEmail } : user;
   const iat = Math.floor(Date.now() / 1000);
   const exp = iat + (expired ? -10 : 3600);
-  const payload = encode({ sub: subject, aud: "authenticated", role: "authenticated", iss: issuer, iat, exp });
+  const payload = encode({ sub: identity.id, aud: "authenticated", role: "authenticated", iss: issuer, iat, exp });
   const head = encode({ alg: "ES256", typ: "JWT", kid });
   const body = head + "." + payload;
   const signature = sign("sha256", Buffer.from(body), { key: privateKey, dsaEncoding: "ieee-p1363" });
-  return { user, access_token: body + "." + signature.toString("base64url"), refresh_token: expired ? "synthetic-expired-refresh" : "synthetic-refresh",
+  return { user: identity, access_token: body + "." + signature.toString("base64url"), refresh_token: expired ? "synthetic-expired-refresh" : "synthetic-refresh",
     token_type: "bearer", expires_in: expired ? -10 : 3600, expires_at: exp };
 }
 
@@ -128,7 +130,7 @@ globalThis.fetch = async (input, init) => {
       return Response.json({ msg: "Synthetic session expired", error_code: "refresh_token_not_found" }, { status: 400 });
     }
     if (body.password === "synthetic-success" || body.password === "synthetic-expired") {
-      return Response.json(session(body.password === "synthetic-expired"));
+      return Response.json(session(body.password === "synthetic-expired", body.email));
     }
     return Response.json({ msg: "Synthetic invalid credentials", error_code: "invalid_credentials" }, { status: 400 });
   }

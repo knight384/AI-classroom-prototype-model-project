@@ -6,6 +6,7 @@ dependencies = [
     "aiosqlite>=0.21,<1",
     "alembic==1.20.1",
     "fastapi==0.165.0",
+    "fsrs==6.3.4",
     "google-genai==3.6.1",
     "httpx>=0.28,<1",
     "langgraph==1.2.24",

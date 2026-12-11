@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./learner";
 
-test("Ask Anything saves a private conversation and opens a cited page", async ({ page }) => {
+test("Ask Anything saves a private conversation and opens a cited page", async ({ page, learnerEmail }) => {
   await page.addInitScript(() => {
     class LocalRecognition extends EventTarget {
       get processLocally() { return this.local; }
@@ -50,7 +50,7 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
   await expect(page).toHaveURL(/\/auth\/login$/);
   const path = "/api/classroom/study/conversations";
   expect((await page.request.get(path)).status()).toBe(401);
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();

@@ -1,13 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./learner";
 
 const gateway = "/api/classroom/study/documents";
 const file = { name: "Circuits.txt", mimeType: "text/plain", buffer: Buffer.from("Current flows in a closed circuit.\n<script>unsafe fixture</script>") };
 
-test("private study materials travel through the real gateway and database", async ({ page }) => {
+test("private study materials travel through the real gateway and database", async ({ page, learnerEmail }) => {
   await page.goto("/study");
   await expect(page).toHaveURL(/\/auth\/login$/);
   expect((await page.request.get(gateway)).status()).toBe(401);
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();

@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, signIn, test, withDisposableLearner } from "./learner";
 
-test("flashcard deck commands use the signed same-origin gateway", async ({ page }) => {
+test("flashcard deck commands use the signed same-origin gateway", async ({ page, learnerEmail }) => {
   const collection = "/api/classroom/study/decks";
   await page.goto("/auth/login");
   expect((await page.request.get(collection)).status()).toBe(401);
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();
@@ -37,10 +37,10 @@ test("flashcard deck commands use the signed same-origin gateway", async ({ page
 });
 
 
-test("manual flashcards can be reopened, searched, edited and removed on mobile", async ({ page }) => {
+test("manual flashcards can be reopened, searched, edited and removed on mobile", async ({ page, learnerEmail }) => {
   await page.goto("/flashcards");
   await expect(page).toHaveURL(/\/auth\/login$/);
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();
@@ -54,6 +54,24 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
   await expect(page.getByText("Card added.")).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Ohm's law practice", exact: true }).click();
+  await page.getByRole("button", { name: "Start spaced review" }).click();
+  await page.getByRole("button", { name: "Show review answer" }).click();
+  const ratings = page.getByRole("region", { name: "Recall rating" });
+  await expect(ratings).toBeVisible();
+  if (process.env.FLASHCARD_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.FLASHCARD_SCREENSHOTS + "/spaced-review-mobile.png", fullPage: true });
+  }
+  await ratings.getByRole("button", { name: "Good" }).click();
+  await expect(page.getByText(/Review saved. Next due/)).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Ohm's law practice", exact: true }).click();
+  await expect(page.getByText("0 cards due now")).toBeVisible();
+  const revision = page.getByRole("region", { name: "Revision centre" });
+  await revision.getByText("Review history", { exact: true }).click();
+  await expect(revision.getByText("Good", { exact: false })).toBeVisible();
+  if (process.env.FLASHCARD_SCREENSHOTS) {
+    await revision.screenshot({ path: process.env.FLASHCARD_SCREENSHOTS + "/revision-centre-mobile.png" });
+  }
   const reveal = page.getByText("Reveal answer", { exact: true });
   await expect(page.getByText("potential difference", { exact: true })).toBeHidden();
   await reveal.focus();
@@ -73,6 +91,7 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
   await page.getByLabel("Formula or explanation").fill("V = I × R");
   await page.getByRole("button", { name: "Save card" }).click();
   await expect(page.getByText("Card updated.")).toBeVisible();
+  await expect(revision.getByText(/Previous card version/)).toBeVisible();
   await expect(page.getByText("Ohm's law formula", { exact: true })).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete card" }).click();
@@ -80,4 +99,122 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete deck" }).click();
   await expect(page.getByText("No decks yet.")).toBeVisible();
+});
+
+
+test("generated flashcards stay private drafts until an explicit decision", async ({ page, learnerEmail }) => {
+  await page.goto("/auth/login");
+  await page.getByLabel("Email").fill(learnerEmail);
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Your learner account is active.")).toBeVisible();
+  await page.goto("/flashcards");
+  await page.getByLabel("New deck name").fill("Generated practice");
+  await page.getByRole("button", { name: "Create deck" }).click();
+  await page.getByLabel("Source", { exact: true }).selectOption("ohms-law");
+  await page.getByRole("button", { name: "Generate drafts" }).click();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(2);
+  await expect(page.getByText("No cards in this deck yet.")).toBeVisible();
+
+  await page.reload();
+  await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(2);
+  if (process.env.FLASHCARD_SCREENSHOTS) {
+    await page.screenshot({ path: process.env.FLASHCARD_SCREENSHOTS + "/draft-review-mobile.png", fullPage: true });
+  }
+  await page.getByLabel("Draft prompt").first().fill("Define potential difference.");
+  await page.getByRole("button", { name: "Accept draft" }).first().click();
+  await expect(page.getByText("Define potential difference.", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(1);
+  await page.getByRole("button", { name: "Reject draft" }).click();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(0);
+  await expect(page.getByText("State Ohm's law.", { exact: true })).toHaveCount(0);
+
+  const origin = new URL(page.url()).origin;
+  const upload = await page.request.post("/api/classroom/study/documents", {
+    headers: { Origin: origin, "Idempotency-Key": crypto.randomUUID(),
+      "X-Document-Name": "Voltage.txt", "Content-Type": "text/plain" },
+    data: Buffer.from("Voltage measures potential difference."),
+  });
+  expect(upload.ok()).toBe(true);
+  const document = await upload.json();
+  await expect.poll(async () =>
+    (await page.request.get("/api/classroom/study/documents/" + document.id + "/pages/1")).status(),
+  ).toBe(200);
+  await page.reload();
+  await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await page.getByLabel("Source type").selectOption("documents");
+  await page.getByLabel("Source", { exact: true }).selectOption(document.id);
+  await page.getByLabel("Passage search terms").fill("voltage");
+  await page.getByRole("button", { name: "Generate drafts" }).click();
+  await expect(page.getByRole("link", { name: "Open source page 1" })).toHaveCount(2);
+  await page.getByRole("button", { name: "Accept draft" }).first().click();
+  await expect(page.getByRole("link", { name: "Source page 1", exact: true })).toBeVisible();
+  const removed = await page.request.delete("/api/classroom/study/documents/" + document.id, {
+    headers: { Origin: origin },
+  });
+  expect(removed.status()).toBe(204);
+  await page.reload();
+  await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await expect(page.getByText("Define potential difference.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Source page 1", exact: true })).toHaveCount(0);
+
+  const note = await page.request.post("/api/classroom/study/notes", {
+    headers: { Origin: origin, "Idempotency-Key": crypto.randomUUID() },
+    data: { kind: "topic", topic: "ohms-law" },
+  });
+  expect(note.ok()).toBe(true);
+  const studyNote = await note.json();
+  await page.reload();
+  await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await page.getByLabel("Source type").selectOption("note");
+  await page.getByLabel("Source", { exact: true }).selectOption(studyNote.id);
+  await page.getByRole("button", { name: "Generate drafts" }).click();
+  await expect(page.getByLabel("Draft prompt")).toHaveCount(2);
+  await page.getByRole("button", { name: "Accept draft" }).first().click();
+  await expect(page.getByText(/From a study note/)).toBeVisible();
+  expect((await page.request.delete("/api/classroom/study/notes/" + studyNote.id, {
+    headers: { Origin: origin },
+  })).status()).toBe(204);
+  await page.reload();
+  await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await expect(page.getByText("Define potential difference.", { exact: true })).toBeVisible();
+  await expect(page.getByText(/From a study note/)).toHaveCount(0);
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Delete deck" }).click();
+  await expect(page.getByRole("button", { name: "Generated practice", exact: true })).toHaveCount(0);
+});
+
+test("interrupted deck setup is cleaned up without touching another learner's deck", async ({
+  page, browser, baseURL, learnerEmail,
+}) => {
+  const collection = "/api/classroom/study/decks";
+  await signIn(page, learnerEmail);
+  const headers = { Origin: new URL(page.url()).origin, "Idempotency-Key": crypto.randomUUID() };
+  const kept = await page.request.post(collection, { headers, data: { title: "Keep this deck" } });
+  expect(kept.status()).toBe(201);
+  const interruption = new Error("Intentional scenario interruption");
+  const context = await browser.newContext({ baseURL });
+  try {
+    const interrupted = await context.newPage();
+    await expect(withDisposableLearner(browser, baseURL, async (email) => {
+      await signIn(interrupted, email);
+      const initial = await interrupted.request.get(collection);
+      expect(initial.status()).toBe(200);
+      expect(await initial.json()).toEqual([]);
+      const created = await interrupted.request.post(collection, {
+        headers, data: { title: "Interrupted deck" },
+      });
+      expect(created.status()).toBe(201);
+      throw interruption;
+    })).rejects.toBe(interruption);
+    const cleaned = await interrupted.request.get(collection);
+    expect(cleaned.status()).toBe(200);
+    expect(await cleaned.json()).toEqual([]);
+    const untouched = await page.request.get(collection);
+    expect(untouched.status()).toBe(200);
+    expect(await untouched.json()).toEqual([await kept.json()]);
+  } finally {
+    await context.close();
+  }
 });

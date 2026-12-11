@@ -59,6 +59,163 @@
         "title": "CardContent",
         "type": "object"
       },
+      "CardGenerationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 3,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "documents": "#/components/schemas/DocumentNoteSource",
+                "lesson": "#/components/schemas/LessonNoteSource",
+                "misconception": "#/components/schemas/MisconceptionCardSource",
+                "mistake": "#/components/schemas/MistakeCardSource",
+                "note": "#/components/schemas/StudyNoteCardSource",
+                "topic": "#/components/schemas/TopicNoteSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LessonNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/TopicNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/StudyNoteCardSource"
+              },
+              {
+                "$ref": "#/components/schemas/MistakeCardSource"
+              },
+              {
+                "$ref": "#/components/schemas/MisconceptionCardSource"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "title": "CardGenerationRequest",
+        "type": "object"
+      },
+      "CardGenerationView": {
+        "additionalProperties": false,
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewCard"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "source": {
+            "discriminator": {
+              "mapping": {
+                "documents": "#/components/schemas/DocumentNoteSource",
+                "lesson": "#/components/schemas/LessonNoteSource",
+                "misconception": "#/components/schemas/MisconceptionCardSource",
+                "mistake": "#/components/schemas/MistakeCardSource",
+                "note": "#/components/schemas/StudyNoteCardSource",
+                "topic": "#/components/schemas/TopicNoteSource"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LessonNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/TopicNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentNoteSource"
+              },
+              {
+                "$ref": "#/components/schemas/StudyNoteCardSource"
+              },
+              {
+                "$ref": "#/components/schemas/MistakeCardSource"
+              },
+              {
+                "$ref": "#/components/schemas/MisconceptionCardSource"
+              }
+            ],
+            "title": "Source"
+          },
+          "state": {
+            "$ref": "#/components/schemas/JobState"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "state",
+          "cards"
+        ],
+        "title": "CardGenerationView",
+        "type": "object"
+      },
+      "CardProvenance": {
+        "additionalProperties": false,
+        "properties": {
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentCardCitation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "maximum": 16.0,
+            "minimum": 1.0,
+            "title": "Evidence",
+            "type": "integer"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "enum": [
+              "topic",
+              "lesson",
+              "documents",
+              "note",
+              "mistake",
+              "misconception"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_kind",
+          "source_id",
+          "evidence"
+        ],
+        "title": "CardProvenance",
+        "type": "object"
+      },
       "CardRevision": {
         "additionalProperties": false,
         "properties": {
@@ -85,6 +242,16 @@
             "title": "Id",
             "type": "string"
           },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "revision": {
             "minimum": 1.0,
             "title": "Revision",
@@ -97,6 +264,137 @@
           "id"
         ],
         "title": "CardView",
+        "type": "object"
+      },
+      "ChecklistChange": {
+        "additionalProperties": false,
+        "properties": {
+          "checklist_id": {
+            "format": "uuid",
+            "title": "Checklist Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checklist_id",
+          "revision"
+        ],
+        "title": "ChecklistChange",
+        "type": "object"
+      },
+      "ChecklistResult": {
+        "additionalProperties": false,
+        "properties": {
+          "checklist": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChecklistView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "checklist"
+        ],
+        "title": "ChecklistResult",
+        "type": "object"
+      },
+      "ChecklistTask": {
+        "additionalProperties": false,
+        "properties": {
+          "activity": {
+            "$ref": "#/components/schemas/PlannedActivity"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "earliest": {
+            "format": "date",
+            "title": "Earliest",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "activity",
+          "day",
+          "earliest"
+        ],
+        "title": "ChecklistTask",
+        "type": "object"
+      },
+      "ChecklistView": {
+        "additionalProperties": false,
+        "properties": {
+          "checklist_id": {
+            "format": "uuid",
+            "title": "Checklist Id",
+            "type": "string"
+          },
+          "goal_revision": {
+            "title": "Goal Revision",
+            "type": "integer"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/ChecklistTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checklist_id",
+          "revision",
+          "goal_revision",
+          "today",
+          "tasks"
+        ],
+        "title": "ChecklistView",
         "type": "object"
       },
       "Choice": {
@@ -222,6 +520,36 @@
         "title": "ClearAck",
         "type": "object"
       },
+      "CompletionChange": {
+        "additionalProperties": false,
+        "properties": {
+          "checklist_id": {
+            "format": "uuid",
+            "title": "Checklist Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "todo",
+              "done"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checklist_id",
+          "revision",
+          "state"
+        ],
+        "title": "CompletionChange",
+        "type": "object"
+      },
       "ConversationDetail": {
         "additionalProperties": false,
         "properties": {
@@ -314,6 +642,33 @@
         "title": "CreateLesson",
         "type": "object"
       },
+      "DayChange": {
+        "additionalProperties": false,
+        "properties": {
+          "checklist_id": {
+            "format": "uuid",
+            "title": "Checklist Id",
+            "type": "string"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checklist_id",
+          "revision",
+          "day"
+        ],
+        "title": "DayChange",
+        "type": "object"
+      },
       "DeckName": {
         "additionalProperties": false,
         "properties": {
@@ -356,6 +711,39 @@
           "created_at"
         ],
         "title": "DeckView",
+        "type": "object"
+      },
+      "DocumentCardCitation": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0.0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "passage_id": {
+            "format": "uuid",
+            "title": "Passage Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "passage_id",
+          "document_id",
+          "page",
+          "offset"
+        ],
+        "title": "DocumentCardCitation",
         "type": "object"
       },
       "DocumentNoteSource": {
@@ -467,6 +855,174 @@
           "request_id"
         ],
         "title": "ErrorBody",
+        "type": "object"
+      },
+      "ExamGoalBody": {
+        "additionalProperties": false,
+        "properties": {
+          "daily_minutes": {
+            "maximum": 360.0,
+            "minimum": 15.0,
+            "title": "Daily Minutes",
+            "type": "integer"
+          },
+          "exam_date": {
+            "format": "date",
+            "title": "Exam Date",
+            "type": "string"
+          },
+          "priority_topics": {
+            "default": [],
+            "items": {
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 12,
+            "title": "Priority Topics",
+            "type": "array"
+          },
+          "study_days": {
+            "items": {
+              "maximum": 6.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Study Days",
+            "type": "array"
+          },
+          "timezone": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Timezone",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "topics": {
+            "items": {
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "title",
+          "exam_date",
+          "timezone",
+          "topics",
+          "daily_minutes",
+          "study_days"
+        ],
+        "title": "ExamGoalBody",
+        "type": "object"
+      },
+      "ExamGoalChange": {
+        "additionalProperties": false,
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/ExamGoalBody"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "goal"
+        ],
+        "title": "ExamGoalChange",
+        "type": "object"
+      },
+      "ExamGoalView": {
+        "additionalProperties": false,
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/ExamGoalBody"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "goal",
+          "id"
+        ],
+        "title": "ExamGoalView",
+        "type": "object"
+      },
+      "ExamOption": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "ExamOption",
+        "type": "object"
+      },
+      "ExamQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ExamOption"
+            },
+            "title": "Options",
+            "type": "array"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "topic",
+          "prompt",
+          "options"
+        ],
+        "title": "ExamQuestion",
         "type": "object"
       },
       "Flowchart": {
@@ -655,6 +1211,21 @@
           "vertices"
         ],
         "title": "Geometry",
+        "type": "object"
+      },
+      "GoalRevision": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "title": "GoalRevision",
         "type": "object"
       },
       "Graph": {
@@ -1100,6 +1671,364 @@
         "title": "MemoryItem",
         "type": "object"
       },
+      "MisconceptionCardSource": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "misconception",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lesson": {
+            "format": "uuid",
+            "title": "Lesson",
+            "type": "string"
+          },
+          "question": {
+            "format": "uuid",
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "lesson",
+          "question"
+        ],
+        "title": "MisconceptionCardSource",
+        "type": "object"
+      },
+      "MistakeCardSource": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "mistake",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lesson": {
+            "format": "uuid",
+            "title": "Lesson",
+            "type": "string"
+          },
+          "question": {
+            "format": "uuid",
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "lesson",
+          "question"
+        ],
+        "title": "MistakeCardSource",
+        "type": "object"
+      },
+      "MockAnswerCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxProperties": 12,
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "answers"
+        ],
+        "title": "MockAnswerCommand",
+        "type": "object"
+      },
+      "MockExamBrief": {
+        "additionalProperties": false,
+        "properties": {
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "setup": {
+            "$ref": "#/components/schemas/MockExamSetup"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "submitted",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "setup",
+          "status",
+          "started_at",
+          "deadline"
+        ],
+        "title": "MockExamBrief",
+        "type": "object"
+      },
+      "MockExamScore": {
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "incorrect": {
+            "title": "Incorrect",
+            "type": "integer"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/MockQuestionResult"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "seconds_spent": {
+            "title": "Seconds Spent",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/MockTopicResult"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "unanswered": {
+            "title": "Unanswered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "correct",
+          "incorrect",
+          "unanswered",
+          "seconds_spent",
+          "topics",
+          "outcomes"
+        ],
+        "title": "MockExamScore",
+        "type": "object"
+      },
+      "MockExamSetup": {
+        "additionalProperties": false,
+        "properties": {
+          "difficulty": {
+            "enum": [
+              "foundation",
+              "applied",
+              "mixed"
+            ],
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 90.0,
+            "minimum": 5.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "questions": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Questions",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topics",
+          "difficulty",
+          "questions",
+          "minutes"
+        ],
+        "title": "MockExamSetup",
+        "type": "object"
+      },
+      "MockExamView": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "additionalProperties": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "deadline": {
+            "format": "date-time",
+            "title": "Deadline",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/ExamQuestion"
+            },
+            "title": "Questions",
+            "type": "array"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MockExamScore"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seconds_remaining": {
+            "title": "Seconds Remaining",
+            "type": "integer"
+          },
+          "setup": {
+            "$ref": "#/components/schemas/MockExamSetup"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "submitted",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "setup",
+          "status",
+          "started_at",
+          "deadline",
+          "revision",
+          "seconds_remaining",
+          "questions",
+          "answers",
+          "score"
+        ],
+        "title": "MockExamView",
+        "type": "object"
+      },
+      "MockQuestionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "format": "uuid",
+            "title": "Correct",
+            "type": "string"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "question": {
+            "format": "uuid",
+            "title": "Question",
+            "type": "string"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected"
+          }
+        },
+        "required": [
+          "question",
+          "selected",
+          "correct",
+          "explanation"
+        ],
+        "title": "MockQuestionResult",
+        "type": "object"
+      },
+      "MockTopicResult": {
+        "additionalProperties": false,
+        "properties": {
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topic",
+          "correct",
+          "total"
+        ],
+        "title": "MockTopicResult",
+        "type": "object"
+      },
       "NoteEdit": {
         "additionalProperties": false,
         "properties": {
@@ -1332,6 +2261,89 @@
         "title": "PhysicsDiagram",
         "type": "object"
       },
+      "PlanDay": {
+        "additionalProperties": false,
+        "properties": {
+          "activities": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedActivity"
+            },
+            "title": "Activities",
+            "type": "array"
+          },
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "activities"
+        ],
+        "title": "PlanDay",
+        "type": "object"
+      },
+      "PlannedActivity": {
+        "additionalProperties": false,
+        "properties": {
+          "cards": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cards"
+          },
+          "kind": {
+            "enum": [
+              "lesson",
+              "practice",
+              "remedial",
+              "flashcards",
+              "final_review"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "not_before": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Not Before"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "kind",
+          "minutes"
+        ],
+        "title": "PlannedActivity",
+        "type": "object"
+      },
       "QuestionResult": {
         "additionalProperties": false,
         "properties": {
@@ -1410,6 +2422,193 @@
         "title": "QuestionView",
         "type": "object"
       },
+      "RecentReview": {
+        "additionalProperties": false,
+        "properties": {
+          "current_revision": {
+            "title": "Current Revision",
+            "type": "boolean"
+          },
+          "deck_title": {
+            "title": "Deck Title",
+            "type": "string"
+          },
+          "review": {
+            "$ref": "#/components/schemas/ReviewView"
+          }
+        },
+        "required": [
+          "deck_title",
+          "current_revision",
+          "review"
+        ],
+        "title": "RecentReview",
+        "type": "object"
+      },
+      "ReviewCard": {
+        "additionalProperties": false,
+        "properties": {
+          "card_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Id"
+          },
+          "citation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentCardCitation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardContent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "title": "Evidence",
+            "type": "integer"
+          },
+          "index": {
+            "exclusiveMaximum": 6.0,
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "draft",
+              "accepted",
+              "rejected"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "evidence",
+          "state",
+          "content"
+        ],
+        "title": "ReviewCard",
+        "type": "object"
+      },
+      "ReviewCommand": {
+        "additionalProperties": false,
+        "properties": {
+          "previous_review": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Review"
+          },
+          "rating": {
+            "enum": [
+              "again",
+              "hard",
+              "good",
+              "easy"
+            ],
+            "title": "Rating",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "rating",
+          "previous_review"
+        ],
+        "title": "ReviewCommand",
+        "type": "object"
+      },
+      "ReviewView": {
+        "additionalProperties": false,
+        "properties": {
+          "card_revision": {
+            "title": "Card Revision",
+            "type": "integer"
+          },
+          "due": {
+            "format": "date-time",
+            "title": "Due",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "previous_review": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Review"
+          },
+          "rating": {
+            "enum": [
+              "again",
+              "hard",
+              "good",
+              "easy"
+            ],
+            "title": "Rating",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": "string"
+          },
+          "scheduler_version": {
+            "title": "Scheduler Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "previous_review",
+          "card_revision",
+          "rating",
+          "reviewed_at",
+          "due",
+          "scheduler_version"
+        ],
+        "title": "ReviewView",
+        "type": "object"
+      },
       "ReviewedVisual": {
         "additionalProperties": false,
         "properties": {
@@ -1448,6 +2647,93 @@
           "steps"
         ],
         "title": "ReviewedVisual",
+        "type": "object"
+      },
+      "RevisionDeck": {
+        "additionalProperties": false,
+        "properties": {
+          "due_now": {
+            "title": "Due Now",
+            "type": "integer"
+          },
+          "due_today": {
+            "title": "Due Today",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_cards": {
+            "title": "New Cards",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "new_cards",
+          "due_now",
+          "due_today",
+          "overdue"
+        ],
+        "title": "RevisionDeck",
+        "type": "object"
+      },
+      "RevisionSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "decks": {
+            "items": {
+              "$ref": "#/components/schemas/RevisionDeck"
+            },
+            "title": "Decks",
+            "type": "array"
+          },
+          "estimated_cards": {
+            "title": "Estimated Cards",
+            "type": "integer"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/RecentReview"
+            },
+            "title": "History",
+            "type": "array"
+          },
+          "recall_estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recall Estimate"
+          },
+          "reviewed_today": {
+            "title": "Reviewed Today",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "decks",
+          "reviewed_today",
+          "history",
+          "recall_estimate",
+          "estimated_cards"
+        ],
+        "title": "RevisionSnapshot",
         "type": "object"
       },
       "SaveReviewedVisual": {
@@ -1571,6 +2857,47 @@
           "scene"
         ],
         "title": "SavedVisualView",
+        "type": "object"
+      },
+      "ScheduledCard": {
+        "additionalProperties": false,
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/CardView"
+          },
+          "due_day": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Day"
+          },
+          "due_now": {
+            "title": "Due Now",
+            "type": "boolean"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "card",
+          "review",
+          "due_day",
+          "due_now"
+        ],
+        "title": "ScheduledCard",
         "type": "object"
       },
       "ScoreView": {
@@ -1714,6 +3041,33 @@
         "title": "StudyDocumentView",
         "type": "object"
       },
+      "StudyNoteCardSource": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "note",
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "format": "uuid",
+            "title": "Note",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "note",
+          "revision"
+        ],
+        "title": "StudyNoteCardSource",
+        "type": "object"
+      },
       "StudyPage": {
         "additionalProperties": false,
         "properties": {
@@ -1731,6 +3085,51 @@
           "text"
         ],
         "title": "StudyPage",
+        "type": "object"
+      },
+      "StudyPlanPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "available_minutes": {
+            "title": "Available Minutes",
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "flashcard_window_days": {
+            "default": 14,
+            "title": "Flashcard Window Days",
+            "type": "integer"
+          },
+          "goal_revision": {
+            "title": "Goal Revision",
+            "type": "integer"
+          },
+          "scheduled_minutes": {
+            "title": "Scheduled Minutes",
+            "type": "integer"
+          },
+          "unscheduled": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedActivity"
+            },
+            "title": "Unscheduled",
+            "type": "array"
+          }
+        },
+        "required": [
+          "goal_revision",
+          "available_minutes",
+          "scheduled_minutes",
+          "days",
+          "unscheduled"
+        ],
+        "title": "StudyPlanPreview",
         "type": "object"
       },
       "SubmissionAck": {
@@ -3976,6 +5375,53 @@
         "summary": "Create Deck"
       }
     },
+    "/v1/study/decks/revision": {
+      "get": {
+        "operationId": "revision_snapshot_v1_study_decks_revision_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "timezone",
+            "required": false,
+            "schema": {
+              "default": "UTC",
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Timezone",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevisionSnapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revision Snapshot"
+      }
+    },
     "/v1/study/decks/{identifier}": {
       "delete": {
         "operationId": "delete_deck_v1_study_decks__identifier__delete",
@@ -4012,6 +5458,249 @@
           }
         ],
         "summary": "Delete Deck"
+      }
+    },
+    "/v1/study/decks/{identifier}/card-jobs": {
+      "get": {
+        "operationId": "list_card_jobs_v1_study_decks__identifier__card_jobs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CardGenerationView"
+                  },
+                  "title": "Response List Card Jobs V1 Study Decks  Identifier  Card Jobs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Card Jobs"
+      },
+      "post": {
+        "operationId": "generate_deck_cards_v1_study_decks__identifier__card_jobs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardGenerationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardGenerationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Generate Deck Cards"
+      }
+    },
+    "/v1/study/decks/{identifier}/card-jobs/{job}/drafts/{index}/accept": {
+      "post": {
+        "operationId": "accept_card_draft_v1_study_decks__identifier__card_jobs__job__drafts__index__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "job",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardContent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept Card Draft"
+      }
+    },
+    "/v1/study/decks/{identifier}/card-jobs/{job}/drafts/{index}/reject": {
+      "post": {
+        "operationId": "reject_card_draft_v1_study_decks__identifier__card_jobs__job__drafts__index__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "job",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Card Draft"
       }
     },
     "/v1/study/decks/{identifier}/cards": {
@@ -4247,6 +5936,142 @@
           }
         ],
         "summary": "Remove Card"
+      }
+    },
+    "/v1/study/decks/{identifier}/cards/{card}/review": {
+      "post": {
+        "operationId": "review_deck_card_v1_study_decks__identifier__cards__card__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "card",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Card",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Deck Card"
+      }
+    },
+    "/v1/study/decks/{identifier}/review-queue": {
+      "get": {
+        "operationId": "card_review_queue_v1_study_decks__identifier__review_queue_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timezone",
+            "required": false,
+            "schema": {
+              "default": "UTC",
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Timezone",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduledCard"
+                  },
+                  "title": "Response Card Review Queue V1 Study Decks  Identifier  Review Queue Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Card Review Queue"
       }
     },
     "/v1/study/decks/{identifier}/title": {
@@ -4875,6 +6700,762 @@
           }
         ],
         "summary": "Page"
+      }
+    },
+    "/v1/study/exam-goals": {
+      "get": {
+        "operationId": "list_exam_goals_v1_study_exam_goals_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExamGoalView"
+                  },
+                  "title": "Response List Exam Goals V1 Study Exam Goals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Exam Goals"
+      },
+      "post": {
+        "operationId": "create_exam_goal_v1_study_exam_goals_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamGoalBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamGoalView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Exam Goal"
+      }
+    },
+    "/v1/study/exam-goals/{identifier}/checklist": {
+      "get": {
+        "operationId": "get_study_checklist_v1_study_exam_goals__identifier__checklist_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Study Checklist"
+      },
+      "post": {
+        "operationId": "activate_study_checklist_v1_study_exam_goals__identifier__checklist_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalRevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Activate Study Checklist"
+      }
+    },
+    "/v1/study/exam-goals/{identifier}/checklist/reschedule": {
+      "post": {
+        "operationId": "reschedule_missed_v1_study_exam_goals__identifier__checklist_reschedule_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChecklistChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reschedule Missed"
+      }
+    },
+    "/v1/study/exam-goals/{identifier}/checklist/{task}/complete": {
+      "post": {
+        "operationId": "complete_study_task_v1_study_exam_goals__identifier__checklist__task__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletionChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Complete Study Task"
+      }
+    },
+    "/v1/study/exam-goals/{identifier}/checklist/{task}/move": {
+      "post": {
+        "operationId": "move_study_task_v1_study_exam_goals__identifier__checklist__task__move_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DayChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecklistView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Move Study Task"
+      }
+    },
+    "/v1/study/exam-goals/{identifier}/edit": {
+      "post": {
+        "operationId": "edit_exam_goal_v1_study_exam_goals__identifier__edit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamGoalChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamGoalView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Exam Goal"
+      }
+    },
+    "/v1/study/exam-goals/{identifier}/plan": {
+      "get": {
+        "operationId": "preview_study_plan_v1_study_exam_goals__identifier__plan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyPlanPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Study Plan"
+      }
+    },
+    "/v1/study/exam-goals/{identifier}/remove": {
+      "post": {
+        "operationId": "remove_exam_goal_v1_study_exam_goals__identifier__remove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoalRevision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Exam Goal"
+      }
+    },
+    "/v1/study/mock-exams": {
+      "get": {
+        "operationId": "list_mock_exams_v1_study_mock_exams_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MockExamBrief"
+                  },
+                  "title": "Response List Mock Exams V1 Study Mock Exams Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Mock Exams"
+      },
+      "post": {
+        "operationId": "start_mock_exam_v1_study_mock_exams_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockExamSetup"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Mock Exam"
+      }
+    },
+    "/v1/study/mock-exams/{identifier}": {
+      "get": {
+        "operationId": "get_mock_exam_v1_study_mock_exams__identifier__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Mock Exam"
+      }
+    },
+    "/v1/study/mock-exams/{identifier}/answers": {
+      "post": {
+        "operationId": "save_mock_answers_v1_study_mock_exams__identifier__answers_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockAnswerCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Mock Answers"
+      }
+    },
+    "/v1/study/mock-exams/{identifier}/submit": {
+      "post": {
+        "operationId": "submit_mock_exam_v1_study_mock_exams__identifier__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "identifier",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identifier",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockAnswerCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExamView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit Mock Exam"
       }
     },
     "/v1/study/notes": {

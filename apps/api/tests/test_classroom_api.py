@@ -35,6 +35,36 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
         fail_feedback = False
 
         async def generate_structured(self, request, response_model):
+            if response_model.__name__ == "GeneratedCards":
+                assert set(json.loads(request.prompt)) == {"count", "excerpts"}
+                excerpts = json.loads(request.prompt)["excerpts"]
+                assert list(excerpts) == ["1"]
+                excerpt = excerpts["1"]
+                card_prompt = "Which rule connects voltage and current?"
+                if isinstance(excerpt, dict) and "evidence_type" in excerpt:
+                    assert excerpt["selected_answer"] != excerpt["correct_answer"]
+                    if excerpt["evidence_type"] == "verified incorrect answer":
+                        assert "tentative_inference" not in excerpt
+                        card_prompt = "Which answer corrects the recorded mistake?"
+                    else:
+                        assert excerpt["tentative_inference"]
+                        card_prompt = "Which practice question explores the possible misconception?"
+                return self.response(
+                    response_model.model_validate(
+                        {
+                            "cards": [
+                                {
+                                    "content": {
+                                        "kind": "question",
+                                        "prompt": card_prompt,
+                                        "answer": "Ohm's law.",
+                                    },
+                                    "evidence": 1,
+                                }
+                            ],
+                        }
+                    )
+                )
             if response_model.__name__ == "GeneratedVisual":
                 assert set(json.loads(request.prompt)) == {"explanation"}
                 return self.response(
@@ -249,6 +279,164 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert saved.json()["source"] == visual_body
                 assert saved.json()["title"] == "Lesson visual"
 
+                deck = (
+                    await send(
+                        "POST",
+                        "/v1/study/decks",
+                        command="lesson-cards",
+                        body={"title": "Revision"},
+                    )
+                ).json()
+                deck_path = "/v1/study/decks/" + deck["id"]
+                batch_path = deck_path + "/card-jobs"
+                queued = await send(
+                    "POST", batch_path, command="lesson-card-job", body={"source": visual_body}
+                )
+                assert queued.status_code == 202, queued.text
+                await worker.execute(await jobs.claim(worker.identity, 60))
+                batch = (await send("GET", batch_path)).json()[0]
+                assert batch["state"] == "succeeded" and batch["source"] == visual_body
+                assert (await send("GET", deck_path + "/cards")).json() == []
+                review_path = batch_path + "/" + batch["id"] + "/drafts/0/accept"
+                accepted_card = await send("POST", review_path, body=batch["cards"][0]["content"])
+                assert accepted_card.status_code == 200
+                assert accepted_card.json()["provenance"] == {
+                    "citation": None,
+                    "source_kind": "lesson",
+                    "source_id": first_id,
+                    "evidence": 1,
+                }
+
+                wrong = next(
+                    item for item in outcome["score"]["questions"] if not item["is_correct"]
+                )
+                correct = next(item for item in outcome["score"]["questions"] if item["is_correct"])
+                assert wrong["possible_misconception"]
+                for kind in ("mistake", "misconception"):
+                    source = {"kind": kind, "lesson": first_id, "question": wrong["question_id"]}
+                    command = f"{kind}-card-job"
+                    body = {"source": source, "count": 1}
+                    assert (
+                        await send("POST", batch_path, command=command, body=body, user=other)
+                    ).status_code == 404
+                    assert (
+                        await send(
+                            "POST",
+                            batch_path,
+                            command=command + "-correct",
+                            body={**body, "source": {**source, "question": correct["question_id"]}},
+                        )
+                    ).status_code == 404
+                    queued = await send("POST", batch_path, command=command, body=body)
+                    assert queued.status_code == 202, queued.text
+                    assert (await send("POST", batch_path, command=command, body=body)).json()[
+                        "id"
+                    ] == queued.json()["id"]
+                    await worker.execute(await jobs.claim(worker.identity, 60))
+                    evidence_batch = next(
+                        row
+                        for row in (await send("GET", batch_path)).json()
+                        if row["source"] == source
+                    )
+                    assert evidence_batch["state"] == "succeeded"
+                    draft = evidence_batch["cards"][0]
+                    assert draft["state"] == "draft" and draft["evidence"] == 1
+                    accept_path = batch_path + "/" + evidence_batch["id"] + "/drafts/0/accept"
+                    accepted = await send("POST", accept_path, body=draft["content"])
+                    assert accepted.status_code == 200, accepted.text
+                    assert accepted.json()["provenance"]["source_kind"] == kind
+                    assert accepted.json()["provenance"]["source_id"] == wrong["question_id"]
+                    replay = await send("POST", accept_path, body=draft["content"])
+                    assert replay.json()["id"] == accepted.json()["id"]
+                goal_path = "/v1/study/exam-goals"
+                goal = {
+                    "title": "Physics review",
+                    "exam_date": (now().date() + timedelta(days=15)).isoformat(),
+                    "timezone": "UTC",
+                    "topics": ["ohms-law", "electric-power"],
+                    "priority_topics": ["ohms-law"],
+                    "study_days": [0, 2, 4],
+                    "daily_minutes": 60,
+                }
+                for invalid_goal in (
+                    {**goal, "topics": ["unreviewed"]},
+                    {**goal, "priority_topics": ["electric-circuits"]},
+                    {**goal, "study_days": [0, 0]},
+                    {**goal, "daily_minutes": 5},
+                    {**goal, "exam_date": "2000-01-01"},
+                ):
+                    response = await send(
+                        "POST", goal_path, command="invalid-goal", body=invalid_goal
+                    )
+                    assert response.status_code == 422
+                first_goal = await send("POST", goal_path, command="first-goal", body=goal)
+                assert first_goal.status_code == 201, first_goal.text
+                saved_goal = first_goal.json()
+                assert (
+                    await send("POST", goal_path, command="first-goal", body=goal)
+                ).json() == saved_goal
+                assert (await send("GET", goal_path, user=other)).json() == []
+                plan_path = goal_path + "/" + saved_goal["id"] + "/plan"
+                assert (await send("GET", plan_path, user=other)).status_code == 404
+                first_plan = await send("GET", plan_path)
+                assert first_plan.status_code == 200, first_plan.text
+                detail = first_plan.json()
+                assert detail["goal_revision"] == 1 and detail["available_minutes"] > 0
+                assert any(
+                    task["kind"] == "remedial" and task["topic"] == "ohms-law"
+                    for day in detail["days"]
+                    for task in day["activities"]
+                )
+                assert (await send("GET", plan_path)).json() == detail
+                checklist_path = goal_path + "/" + saved_goal["id"] + "/checklist"
+                assert (await send("GET", checklist_path)).json()["checklist"] is None
+                assert (await send("GET", checklist_path, user=other)).status_code == 404
+                checklist = await send("POST", checklist_path, body={"revision": 1})
+                assert checklist.status_code == 200, checklist.text
+                active = checklist.json()
+                assert (await send("POST", checklist_path, body={"revision": 1})).json() == active
+                mark = {"checklist_id": active["checklist_id"], "revision": 1, "state": "done"}
+                task_path = checklist_path + "/" + active["tasks"][0]["id"]
+                other_task = checklist_path + "/" + active["tasks"][1]["id"]
+                changes = await asyncio.gather(
+                    send("POST", task_path + "/complete", body=mark),
+                    send("POST", other_task + "/complete", body=mark),
+                )
+                assert sorted(response.status_code for response in changes) == [200, 409]
+                active = (await send("GET", checklist_path)).json()["checklist"]
+                assert active["revision"] == 2
+                assert sum(task["completed_at"] is not None for task in active["tasks"]) == 1
+                move = {
+                    "checklist_id": active["checklist_id"],
+                    "revision": 2,
+                    "day": goal["exam_date"],
+                }
+                assert (await send("POST", other_task + "/move", body=move)).status_code == 409
+                edit_goal = goal_path + "/" + saved_goal["id"] + "/edit"
+                assert (
+                    await send("POST", edit_goal, user=other, body={"goal": goal, "revision": 1})
+                ).status_code == 404
+                revisions = await asyncio.gather(
+                    send(
+                        "POST",
+                        edit_goal,
+                        body={"goal": {**goal, "daily_minutes": 90}, "revision": 1},
+                    ),
+                    send(
+                        "POST",
+                        edit_goal,
+                        body={"goal": {**goal, "daily_minutes": 45}, "revision": 1},
+                    ),
+                )
+                assert sorted(response.status_code for response in revisions) == [200, 409]
+                assert (await send("GET", checklist_path)).json()["checklist"] is None
+                remove_goal = edit_goal.removesuffix("edit") + "remove"
+                assert (await send("POST", remove_goal, body={"revision": 1})).status_code == 409
+                assert (await send("POST", remove_goal, body={"revision": 2})).status_code == 204
+                assert (await send("GET", goal_path)).json() == []
+                assert (
+                    await send("POST", goal_path, command="first-goal", body=goal)
+                ).status_code == 404
                 provider.quiz = power_quiz
                 related = await send(
                     "POST", "/v1/lessons", command="related", body={"topic_id": "electric-power"}
@@ -298,10 +486,158 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert related_result["score"]["feedback_status"] == "unavailable"
                 memory = await send("GET", "/v1/me/memory?limit=1")
                 assert memory.status_code == 200 and "submission_id" not in memory.text
+                manual = await send(
+                    "POST",
+                    deck_path + "/cards",
+                    command="manual-card",
+                    body={"kind": "question", "prompt": "A personal reminder", "answer": "Review."},
+                )
+                assert manual.status_code == 201, manual.text
+                card = manual.json()
+                review_path = deck_path + "/cards/" + card["id"] + "/review"
+                queue_path = deck_path + "/review-queue?timezone=Asia%2FKolkata"
+                summary_path = "/v1/study/decks/revision?timezone=Asia%2FKolkata"
+                assert (await send("GET", summary_path, user=other)).json() == {
+                    "decks": [],
+                    "reviewed_today": 0,
+                    "recall_estimate": None,
+                    "estimated_cards": 0,
+                    "history": [],
+                }
+                body = {"revision": card["revision"], "previous_review": None, "rating": "good"}
+                assert (await send("GET", queue_path, user=other)).status_code == 404
+                assert [
+                    item
+                    for item in (await send("GET", queue_path)).json()
+                    if item["card"]["id"] == card["id"]
+                ] == [
+                    {
+                        "card": card,
+                        "review": None,
+                        "due_day": None,
+                        "due_now": True,
+                    }
+                ]
+                reviews = await asyncio.gather(
+                    send("POST", review_path, command="rate-a", body=body),
+                    send("POST", review_path, command="rate-b", body=body),
+                )
+                assert sorted(response.status_code for response in reviews) == [201, 409]
+                index = 0 if reviews[0].status_code == 201 else 1
+                review = reviews[index].json()
+                assert review["scheduler_version"] == "fsrs-6.3.4-defaults-v1"
+                assert (
+                    await send("POST", review_path, command=("rate-a", "rate-b")[index], body=body)
+                ).json() == review
+                assert (
+                    await send(
+                        "POST",
+                        review_path,
+                        command=("rate-a", "rate-b")[index],
+                        body={**body, "rating": "easy"},
+                    )
+                ).status_code == 409
+                assert (
+                    await send("POST", review_path, command="foreign-review", body=body, user=other)
+                ).status_code == 404
+                queue = [
+                    item
+                    for item in (await send("GET", queue_path)).json()
+                    if item["card"]["id"] == card["id"]
+                ]
+                assert queue[0]["review"] == review and queue[0]["due_now"] is False
+                assert queue[0]["due_day"]
+                estimate = (await send("GET", summary_path)).json()
+                assert estimate["estimated_cards"] == 1
+                assert 0 < estimate["recall_estimate"] <= 1
+                edited = await send(
+                    "POST",
+                    review_path.removesuffix("/review") + "/edit",
+                    command="edit-while-reviewed",
+                    body={
+                        "revision": card["revision"],
+                        "content": {**card["content"], "answer": "Practice."},
+                    },
+                )
+                assert edited.status_code == 200, edited.text
+                summary = await send("GET", summary_path)
+                assert summary.status_code == 200, summary.text
+                assert summary.json() == {
+                    "decks": [
+                        {
+                            "id": deck["id"],
+                            "title": "Revision",
+                            "new_cards": 4,
+                            "due_now": 4,
+                            "due_today": 0,
+                            "overdue": 0,
+                        }
+                    ],
+                    "reviewed_today": 1,
+                    "recall_estimate": None,
+                    "estimated_cards": 0,
+                    "history": [
+                        {"deck_title": "Revision", "current_revision": False, "review": review}
+                    ],
+                }
+                assert [
+                    item
+                    for item in (await send("GET", queue_path)).json()
+                    if item["card"]["id"] == card["id"]
+                ] == [
+                    {
+                        "card": edited.json(),
+                        "review": None,
+                        "due_day": None,
+                        "due_now": True,
+                    }
+                ]
+                assert (
+                    await send("POST", review_path, command="outdated-review", body=body)
+                ).status_code == 409
+                prior_lease = await send(
+                    "POST",
+                    batch_path,
+                    command="mistake-before-clear",
+                    body={
+                        "source": {
+                            "kind": "mistake",
+                            "lesson": first_id,
+                            "question": wrong["question_id"],
+                        }
+                    },
+                )
+                assert prior_lease.status_code == 202, prior_lease.text
+                stale = await jobs.claim(worker.identity, 60)
+                assert str(stale.job_id) == prior_lease.json()["id"]
                 third = await send("POST", "/v1/lessons", command="new-before-clear", body=create)
                 pending_path = third.headers["location"]
+                fresh_goal = await send("POST", goal_path, command="memory-backed-goal", body=goal)
+                assert fresh_goal.status_code == 201, fresh_goal.text
+                fresh_checklist_path = goal_path + "/" + fresh_goal.json()["id"] + "/checklist"
+                assert (
+                    await send("POST", fresh_checklist_path, body={"revision": 1})
+                ).status_code == 200
                 clear = await send("DELETE", "/v1/me/memory", command="clear")
                 assert clear.status_code == 202
+                assert (await send("GET", fresh_checklist_path)).json()["checklist"] is None
+                assert (await send("GET", goal_path)).json() == [fresh_goal.json()]
+                assert (await send("GET", deck_path + "/cards")).json() == [edited.json()]
+                await worker.execute(stale)
+                assert (await send("GET", batch_path)).json() == []
+                stale_source = {
+                    "kind": "mistake",
+                    "lesson": first_id,
+                    "question": wrong["question_id"],
+                }
+                assert (
+                    await send(
+                        "POST",
+                        batch_path,
+                        command="mistake-after-clear",
+                        body={"source": stale_source},
+                    )
+                ).status_code == 404
                 assert (
                     await send("DELETE", "/v1/me/memory", command="clear")
                 ).json() == clear.json()

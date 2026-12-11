@@ -80,7 +80,12 @@ async def _owned_observation(
 
 async def advance_epoch(session: AsyncSession, learner: Learner) -> int:
     owner = learner.id
+    from classroom.storage.card_generation import invalidate_batches
+    from classroom.storage.checklists import withdraw_checklists
+
     learner.memory_epoch += 1
+    await invalidate_batches(session, owner)
+    await withdraw_checklists(session, owner)
     timestamp = now()
     await session.execute(delete(Observation).where(Observation.owner_id == owner))
     await session.execute(

@@ -300,10 +300,12 @@ class StudyRepository(Repository):
                 and as_utc(row.created_at) > expired_before
             ):
                 raise StorageError(StorageCode.NOT_FOUND)
+            from classroom.storage.card_generation import invalidate_batches
             from classroom.storage.note_jobs import invalidate_note_commands
             from classroom.storage.tutor_jobs import invalidate_commands
 
             await invalidate_commands(session, owner, document=document)
+            await invalidate_batches(session, owner, document=document)
             await withdraw_document(session, owner, document)
             await invalidate_note_commands(session, owner, document=document)
             from classroom.storage.visuals import withdraw_document_visuals

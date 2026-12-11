@@ -62,6 +62,9 @@ async def withdraw_notes(session: AsyncSession, owner: UUID, document: UUID) -> 
     for row in rows:
         if row.generated is not None and str(document) in row.source.get("documents", []):
             row.generated = None
+            from classroom.storage.card_generation import invalidate_batches
+
+            await invalidate_batches(session, owner, note=row.id)
             row.sources = []
             row.revision += 1
             row.updated_at = now()
@@ -134,6 +137,9 @@ class NoteRepository(Repository):
                 raise StorageError(StorageCode.NOT_FOUND)
             if row.revision != edit.revision:
                 raise StorageError(StorageCode.CONFLICT)
+            from classroom.storage.card_generation import invalidate_batches
+
+            await invalidate_batches(session, owner, note=row.id)
             row.title = edit.title
             row.learner_text = edit.learner_text
             row.revision += 1
@@ -159,6 +165,9 @@ class NoteRepository(Repository):
             row.title = None
             row.learner_text = ""
             row.generated = None
+            from classroom.storage.card_generation import invalidate_batches
+
+            await invalidate_batches(session, owner, note=row.id)
             row.sources = []
             row.source = {"fingerprint": row.source["fingerprint"]}
             row.updated_at = now()

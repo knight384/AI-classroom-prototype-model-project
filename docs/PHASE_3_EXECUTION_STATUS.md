@@ -133,3 +133,41 @@ The local feature branch and origin/main aligned at 7c98215eb36d66f75764f5334765
 The manual flashcard checkpoint adds migration 0018, private versioned cards and the authenticated Flashcards workspace. Resume with durable draft generation, source validation and acceptance or rejection before extending to scheduler reviews. The [Phase 3L report](PHASE_3L_REPORT.md) records the current boundary.
 
 Manual flashcard persistence and workspace are committed. Targeted SQLite and PostgreSQL cases and both deck browser scenarios passed. The wider local integrated suite reported six passes and one account-readiness timeout. Standalone Windows and full PostgreSQL-enabled regression were interrupted without final passing summaries. Finish full regression on an isolated host, then continue with durable card generation drafts. Phase 3L and Phase 3M remain open.
+
+The two Linux Foundation workflows passed at manual-card checkpoint 4950ef1 with 243 backend, 23 Chromium and seven integrated cases each. The bounded trace review and isolated classroom rerun preserve the earlier local failures. The earlier root cause remains unconfirmed.
+
+The bounded isolated investigation passed the classroom scenario and all six previously failing assessment cases. The exact-checkpoint hosted suites also passed. The earlier Windows root cause remains open.
+
+Migration 0019 and the authenticated review controls support durable drafts from reviewed topics and completed owned lessons. Targeted PostgreSQL and SQLite tests and the signed deck walkthrough passed. Next implement private document passage citations and withdrawal, then notes, mistake and misconception adapters. FSRS installation and the remaining Phase 3L and Phase 3M milestones remain open.
+
+Private document flashcard generation is verified with page and passage citations and race-safe withdrawal. Resume with the owned study-note adapter and its revision and source invalidation checks. Then add verified mistake and tentative misconception sources before scheduler integration.
+
+Owned study notes are now a revision-bound flashcard source. Targeted database and signed browser checks passed. Resume with owned assessment mistake and tentative misconception evidence, keeping self-rated recall separate from authoritative assessment. The full private-document checkpoint passed 247 backend tests, 23 standalone browser regressions and eight integrated scenarios before the note extension.
+
+### PR #22 synchronization and assessment-evidence checkpoint
+
+The development branch merged `origin/main` at `e2aeeff` and preserved the six prior development commits, including `7429ece`. Local `main` and `origin/main` both pointed to `26fcaf90030515ccc923ad2cedc95a8fe021f76d`. Divergence from `origin/main` was 0 behind and 7 ahead, with a clean checkout. The backup branch `backup/phase-3-before-sync-7429ece` still points to `7429ece`.
+
+PR #22 post-merge Foundation passed 243 backend tests (63.59 seconds), 23 standalone Chromium tests (40.1 seconds), seven integrated browser scenarios (38.7 seconds), frontend checks and API contract verification. This run covers the merge commit on main. [Foundation run 47677579024](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/47677579024)
+
+Private flashcard drafts now support verified incorrect assessment answers and separately labeled tentative misconceptions. Both use completed stored assessment evidence in the current memory epoch. The existing worker, review, ownership and invalidation rules apply. The signed classroom browser scenario passed with the synthetic provider. See the [Phase 3L report](PHASE_3L_REPORT.md).
+
+Per-deck FSRS review is implemented through migration 0020. FSRS 6.3.4 is installed and locked. Rating replay, concurrent conflicts, edit resets, and refresh recovery passed targeted checks. Resume with the cross-deck revision centre and evidence-based recommendations. Keep educational video deferred, the podcast proposal pending owner approval, all release gates open, and one graph worker per database.
+
+The cross-deck revision centre now displays real due-card and review totals, recent review history and reviewed-lesson recommendations from tentative classroom observations. All eight signed Chromium scenarios passed after fixing a shared fixture leak. Full scheduler regression initially reported 252 passes and two stale migration-head assertions, which were corrected. Resume with private examination goal persistence, then the deterministic study planner and separate timed mock examinations. Scheduler-derived retention estimates and Phase 3M remain open.
+
+Private examination goal management is verified at migration 0021. The next exam slice is deterministic planning from the saved goal, current classroom evidence and review due dates. Durable planning controls and the separate timed mock examination remain open.
+
+The personalized study planner and saved checklists are implemented through migration 0022. The signed checklist browser rerun passed. Resume with the timed mock exam gateway, API contract and verification.
+
+Timed mock exams are implemented through migration 0023. The targeted database and signed browser checks passed. Continue Phase 3L with retention analytics, mock mistake review and scoped flashcard import and export before Phase 3M. Independent educational review for the initial mock question bank remains open. Existing release gates remain in effect.
+
+All 10 signed integrated Chromium scenarios passed at the timed-exam checkpoint. FSRS recall estimates are now shown separately from classroom assessment evidence. Resume with mock mistake review and scoped flashcard import and export. Final Phase 3L and Phase 3M verification remain open.
+
+### Draft PR #23 regression correction
+
+The push workflow failed three integrated scenarios at `f55dd05`. The pull request workflow passed. The local controlled trace reproduced the accepted draft's visibility gap and a detached Reject target. The correction reconciles acknowledged decisions by draft identity and gives each integrated scenario an isolated synthetic learner with scoped deck teardown. The complete corrected integrated suite passed all 11 scenarios. [Phase 3L report](PHASE_3L_REPORT.md)
+
+Resume Phase 3L at mock-exam mistake review and scoped flashcard import and export after regression verification. Release gates, deferred video scope and the one-graph-worker-per-database restriction remain in effect.
+
+Local correction verification passed 259 backend cases, 23 standalone Chromium cases, 11 integrated cases, three classroom repetitions, and the three affected scenarios in sequence. All final checks exited 0. Hosted verification of the correction remains pending.
