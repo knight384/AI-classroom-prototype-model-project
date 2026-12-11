@@ -47,6 +47,24 @@ test("mobile drawer restores keyboard focus and the dashboard reflows", async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
+test("exam navigation exposes one current destination after keyboard activation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await page.goto("/exams");
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  await menu.click();
+  const nav = page.getByRole("navigation", { name: "Mobile workspace" });
+  const exams = nav.getByRole("group", { name: "Exam preparation" });
+  await expect(exams.getByRole("link", { name: "Goals and planner" })).toHaveAttribute("aria-current", "page");
+  await exams.getByRole("link", { name: "Timed mock exams" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/exams\/mock$/);
+  await menu.click();
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+  await expect(exams.getByRole("link", { name: "Timed mock exams" })).toHaveAttribute("aria-current", "page");
+  await capture(page, "mobile-navigation");
+});
+
 test("topics load, filter, start once and poll safe classroom content", async ({ page }) => {
   await login(page);
   let creates = 0;

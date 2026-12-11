@@ -8,18 +8,27 @@ import { LogoutForm } from "@/components/auth-form";
 
 export type Theme = "system" | "light" | "dark";
 
-const destinations = [
-  { href: "/dashboard", label: "Dashboard", icon: "▦" },
-  { href: "/classroom", label: "Classroom", icon: "◫" },
-  { href: "/history", label: "History", icon: "◷" },
-  { href: "/tutor", label: "Ask Anything", icon: "?" },
-  { href: "/notes", label: "Study notes", icon: "≡" },
-  { href: "/visuals", label: "Visual learning", icon: "V" },
-  { href: "/flashcards", label: "Flashcards", icon: "▱" },
-  { href: "/exams", label: "Exam preparation", icon: "▣" },
-  { href: "/study", label: "Study materials", icon: "▤" },
-  { href: "/memory", label: "Memory", icon: "◈" },
-  { href: "/account", label: "Account", icon: "◎" },
+const sections = [
+  { label: "Learn", links: [
+    { href: "/dashboard", label: "Dashboard", icon: "▦" },
+    { href: "/classroom", label: "Classroom", icon: "◫" },
+    { href: "/tutor", label: "Ask Anything", icon: "?" },
+    { href: "/visuals", label: "Visual learning", icon: "V" },
+  ] },
+  { label: "Study", links: [
+    { href: "/study", label: "Study materials", icon: "▤" },
+    { href: "/notes", label: "Study notes", icon: "≡" },
+    { href: "/flashcards", label: "Flashcards", icon: "▱" },
+  ] },
+  { label: "Exam preparation", links: [
+    { href: "/exams", label: "Goals and planner", icon: "▣" },
+    { href: "/exams/mock", label: "Timed mock exams", icon: "T" },
+  ] },
+  { label: "My progress", links: [
+    { href: "/history", label: "History", icon: "◷" },
+    { href: "/memory", label: "Memory", icon: "◈" },
+    { href: "/account", label: "Account", icon: "◎" },
+  ] },
 ];
 
 export function WorkspaceShell({ children, initialTheme }: { children: ReactNode; initialTheme: Theme }) {
@@ -29,16 +38,23 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
   const [collapsed, setCollapsed] = useState(false);
   const [theme, setTheme] = useState(initialTheme);
 
+  const links = sections.flatMap((section) => section.links);
+  const current = links.find(({ href }) => path === href)
+    ?? links.find(({ href }) => path.startsWith(href + "/"));
+
   function navigation(mobile = false) {
     return (
       <nav aria-label={mobile ? "Mobile workspace" : "Workspace"} className="workspace-nav grid gap-1">
-        {destinations.map(({ href, label, icon }) => (
+        {sections.map((section) => <div key={section.label} role="group" aria-label={section.label} className="grid gap-1">
+          <span aria-hidden="true" className="nav-label px-3 pt-2 text-xs font-semibold text-muted-foreground">{section.label}</span>
+          {section.links.map(({ href, label, icon }) => (
           <Link key={href} href={href} aria-label={label} title={label}
-            aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
+            aria-current={current?.href === href ? "page" : undefined}
             onClick={() => { if (mobile) drawer.current?.close(); }}>
             <span aria-hidden="true" className="text-lg">{icon}</span><span className="nav-label">{label}</span>
           </Link>
-        ))}
+          ))}
+        </div>)}
       </nav>
     );
   }
