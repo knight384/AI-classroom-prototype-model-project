@@ -16,3 +16,5 @@ Sign in with an approved synthetic learner account. Use the sidebar on desktop o
 Speech availability depends on local browser capabilities. Confirm the transcript before sending a tutor question. Text entry remains available throughout. The initial exam bank covers twelve questions across three electrical circuit topics. Review requires independent educational sign-off.
 
 See the [document guide](DOCUMENT_INTELLIGENCE_GUIDE.md), [voice guide](VOICE_AND_AUDIO_GUIDE.md), [flashcard guide](FLASHCARD_SCHEDULER_GUIDE.md) and [exam guide](EXAM_PREPARATION_GUIDE.md).
+
+On mobile, open Menu, choose Exam preparation, then Timed mock exams. Escape returns focus to the menu button. [Mobile navigation](phase-3m-screenshots/mobile-navigation.png)

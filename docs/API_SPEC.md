@@ -55,3 +55,5 @@ The [Classroom API guide](CLASSROOM_API_GUIDE.md) covers gates, private no-store
 ## Study document acceptance
 
 POST /v1/study/documents requires verified learner authentication, X-Document-Name and a UUID Idempotency-Key. Send raw UTF-8 plain text or PDF bytes with their matching Content-Type. A 202 response identifies the durably accepted document and includes its current state. List documents to refresh state. The page endpoint returns 404 until extraction succeeds. A repeat command with bytes different from the accepted upload returns 409. Replaying a deleted upload command returns 404. Private responses use no-store caching.
+
+Phase 3 verification on the PR #24 baseline uses the [current API contract](../apps/api/openapi.json).

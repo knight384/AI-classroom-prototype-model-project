@@ -58,3 +58,5 @@ Revision 0004_background_jobs creates jobs and idempotency_records. Jobs include
 ## Phase 3C classroom API
 
 Revision 0005_classroom_transport adds persisted gate IDs and expiration to quizzes, indexes for owner command accounting and memory paging, and permits retry receipts. Existing lessons and receipts remain intact. Legacy published quizzes receive a gate when first served. Retry reuses the existing job ID, lesson and accepted submission.
+
+Phase 3 verification on the PR #24 baseline uses the [current migration history](../apps/api/migrations/versions).

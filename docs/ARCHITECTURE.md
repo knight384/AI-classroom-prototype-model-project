@@ -110,3 +110,5 @@ The Next.js gateway forwards an allowlisted classroom request using the verified
 ## Phase 3D classroom workspace
 
 The workspace layout verifies Supabase identity. Client components call the existing same-origin gateway and generated contracts. No new backend endpoint or worker protocol was added.
+
+Phase 3 verification on the PR #24 baseline uses the [current platform design](PLATFORM_ARCHITECTURE.md).
