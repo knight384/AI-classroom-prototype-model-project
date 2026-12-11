@@ -10,7 +10,10 @@ async function start(page: Page) {
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/account$/);
   await page.goto("/classroom");
+  const created = page.waitForResponse((res) => res.request().method() === "POST" && res.url().endsWith("/api/classroom/lessons"));
   await page.getByRole("button", { name: "Start Ohm's law" }).click();
+  expect((await created).status()).toBe(202);
+  await expect(page).toHaveURL(/\/classroom\/[a-f0-9-]+$/);
   await expect(page.getByRole("heading", { name: "Practice assessment" })).toBeVisible();
 }
 

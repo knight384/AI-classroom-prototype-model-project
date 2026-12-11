@@ -140,3 +140,21 @@ The corrected classroom scenario passed three independent repetitions with retri
 All 23 standalone Chromium cases passed with a separately managed loopback server (1.4 minutes, exit 0). The initial Windows run reported each case as passed but its managed-server wrapper did not return a process result, so the separately managed run supplies the exit-code evidence.
 
 The full local backend regression passed 259 tests with SQLite and PostgreSQL (584.57 seconds, exit 0). The correction is ready for hosted verification on the draft branch. Phase 3L still has mock-exam mistake review and scoped flashcard import and export open.
+
+## PR #23 merge checkpoint
+
+Local main, origin/main and the development branch met at `2f3f56ca9778881cb31dc0c3a2456c1314b30de0` (divergence 0/0). Both pre-merge workflows passed the draft-decision and isolation correction. The independently verified post-merge Foundation run passed 259 backend tests in 85.20 seconds, 23 standalone Chromium cases in 40 seconds, 11 signed integration scenarios in 1.2 minutes, frontend verification and API contract verification. [Foundation run 48723650878](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48723650878)
+
+## Closed-attempt mistake review and manual CSV transfer
+
+The results view joins each persisted scoring outcome to its question identifier. Learners can filter for incorrect and unanswered questions, compare their saved choice to the correct answer and explanation, and follow a missed topic into classroom practice. Flashcards and revision remain learner-initiated. Viewing a mock result writes no classroom observation or self-rated review. The original bank has twelve items across three circuit topics and still needs independent educational review.
+
+Manual cards can travel as UTF-8 CSV through an owned deck. CSV parsing is local. All rows and capacity are checked before the first write. Individual saves use the existing signed card command and receipt, so interrupted imports can report partial progress and resume by skipping saved matches. Exports omit identifiers, schedules and generated content subject to source withdrawal. See the [scheduler and transfer guide](FLASHCARD_SCHEDULER_GUIDE.md).
+
+Verification uses the pinned FSRS 6.3.4 environment, synthetic authentication, a simulated educational provider and local databases. The first signed browser run passed 12 of 13 tests (exit 1). The trace showed the new file-selection test sent no card creation request. It injected a file while the selected deck was still loading. The test now waits for the actual import control to be enabled. The first frontend build caught an invalid UTF-8 separator in the new review label. Correcting the source encoding restored the production build.
+
+The broader master brief also describes diagram occlusion cards, optional audio cards, tags, moving cards between decks and questionable-content reporting. These capabilities have no implementation evidence in the current card contract or workspace. CSV supports question, cloze and formula cards. Anki package import and public sharing are outside this transfer implementation.
+
+Final signed integration passed all 13 cases in 2.1 minutes (exit 0, zero skips), including the CSV codec, private CSV transfer, real worker and recorded exam review. Standalone Chromium passed all 23 cases in 1.5 minutes (exit 0, zero skips). Pytest passed all 259 tests on SQLite and disposable PostgreSQL 18.7 in 529.67 seconds (exit 0, zero skips). An earlier run used an absent PostgreSQL role and was interrupted (exit 1, no final count). The successful run initialized a fresh loopback cluster with an explicit test role and shut it down after pytest.
+
+Locked Python sync, Ruff lint and formatting (153 files), backend OpenAPI regeneration, frontend contract comparison, ESLint, TypeScript, production build and static staging topology passed. The database tests exercise Alembic upgrades and metadata drift, duplicate and concurrent reviews, edit resets, source withdrawal, memory epochs, exam deadlines and replay. Automated keyboard and 390-pixel Chromium coverage is narrower than a full accessibility review. [Missed-question review](phase-3l-screenshots/mock-mistake-review-mobile.png) · [CSV transfer](phase-3l-screenshots/csv-transfer-mobile.png)

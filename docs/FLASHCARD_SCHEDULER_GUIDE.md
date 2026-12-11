@@ -23,3 +23,9 @@ Choose **Private study document** and enter search terms to generate from matchi
 At the document-generation checkpoint, an independent Windows DNS probe for pypi.org again returned "No such host is known" (exit 1). FSRS 6.3.4 remains a candidate. No dependency or scheduler was added.
 
 Choose **Verified assessment mistake** to review an actual incorrect answer from a completed owned lesson. **Tentative misconception** also uses an unresolved Tracker observation tied to that question. Tracker observations are inferences from stored assessment evidence. Accepted cards label the source type. Clearing learning memory withdraws these cards and their drafts. Cards you created by hand remain available.
+
+## Transfer manual cards
+
+In an owned deck, choose **Import cards from CSV** or **Export manual cards**. The UTF-8 header is `kind,prompt,answer`. Supported kinds are `question`, `cloze` and `formula`. Quote fields containing commas, quotes or newlines and double embedded quotes. Keep files within 1 MiB and 100 rows. Prompts allow 500 characters and answers 1,800. A cloze prompt needs one `[...]`.
+
+The importer validates the file before creating cards, skips matching content and saves each accepted row through the private card API. If a request fails, the workspace reports how many rows it saved. Reload and retry the file to skip saved matches. Export includes only manual card content. Identifiers, source-derived cards, review history and schedules stay in the platform. Formula-like cell prefixes are escaped with a leading apostrophe for spreadsheet safety and restored during import. Store downloaded study material privately.

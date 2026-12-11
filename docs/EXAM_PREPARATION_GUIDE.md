@@ -15,3 +15,5 @@ Preview a plan from a saved goal. Save the checklist to mark activities complete
 ## Take a timed mock exam
 
 Open **Timed mock examinations**, select reviewed circuit topics, and choose a difficulty, question count and time limit. The service starts the clock and saves each answer. Use **Resume exam** after reopening the page. Submission or expiry reveals the score, topic results and explanations. The exam uses a bounded circuit question bank. Independent educational review is pending.
+
+After submission or expiry, reopen **View exam results**. Filter incorrect and unanswered questions to compare the saved answer with the key, explanation and topic. The revision links open classroom practice and your flashcard workspace. This review uses only the selected attempt. The initial bank contains 12 questions across three circuit topics and awaits independent educational review.

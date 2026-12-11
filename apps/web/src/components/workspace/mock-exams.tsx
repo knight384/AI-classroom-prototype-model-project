@@ -26,6 +26,7 @@ export function MockExams() {
   const [setup, setSetup] = useState(initial);
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [missedOnly, setMissedOnly] = useState(false);
   const [seconds, setSeconds] = useState<number>();
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -84,7 +85,7 @@ export function MockExams() {
       setAttempt(loaded);
       setSeconds(loaded.seconds_remaining);
       setHistory((rows) => [loaded, ...(rows ?? []).filter((item) => item.id !== loaded.id)]);
-      if (resetQuestion) setIndex(0);
+      if (resetQuestion) { setIndex(0); setMissedOnly(false); }
       if (status && loaded.status !== "expired") setNotice(status);
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure instanceof StudyRequestError && failure.status === 409
@@ -195,18 +196,30 @@ export function MockExams() {
       <ul>{attempt.score.topics.map((item) => <li key={item.topic}>
         {topicLabel(item.topic)} · {item.correct}/{item.total}
       </li>)}</ul>
-      {attempt.score.topics.some((topic) => topic.correct < topic.total) && <p>Review the topics with missed questions in{" "}
-        <Link href="/classroom" className="underline">classroom practice</Link>.
-      </p>}
+      {attempt.score.topics.filter((topic) => topic.correct < topic.total).map((topic) => <p key={topic.topic}>
+        Revisit {topicLabel(topic.topic)}. You missed {topic.total - topic.correct} of {topic.total} questions on this attempt.{" "}
+        <Link href={"/classroom#topic-" + encodeURIComponent(topic.topic)} className="underline">Practice {topicLabel(topic.topic)}</Link>
+      </p>)}
+      <nav aria-label="Exam revision" className="flex flex-wrap gap-3">
+        <Link href="/flashcards" className="underline">Open flashcards and revision</Link>
+      </nav>
+      <h3 className="font-semibold">Review your answers</h3>
+      <label className="flex gap-2"><input type="checkbox" checked={missedOnly}
+        onChange={(event) => setMissedOnly(event.target.checked)} />Show only incorrect and unanswered questions</label>
+      {missedOnly && attempt.score.correct === attempt.questions.length && <p>All questions answered correctly.</p>}
       <ol className="grid gap-3">
         {attempt.questions.map((item, i) => {
-          const result = attempt.score?.outcomes[i];
-          const label = (id: string | null | undefined) => item.options.find((option) => option.id === id)?.text;
+          const result = attempt.score?.outcomes.find((outcome) => outcome.question === item.id);
+          if (!result || (missedOnly && result.selected === result.correct)) return null;
+          const label = (id: string | null) => item.options.find((option) => option.id === id)?.text;
+          const verdict = !result.selected ? "Unanswered" : result.selected === result.correct ? "Correct" : "Incorrect";
           return <li key={item.id} className="grid gap-1 rounded-md border border-border p-3">
-            <p className="font-semibold">{item.prompt}</p>
-            <p>Your answer: {label(result?.selected) ?? "Unanswered"}</p>
-            <p>Correct answer: {label(result?.correct)}</p>
-            <p>{result?.explanation}</p>
+            <h4 className="font-semibold">Question {i + 1} · {verdict}</h4>
+            <p>{topicLabel(item.topic)}</p>
+            <p>{item.prompt}</p>
+            <p>Your answer: {label(result.selected) ?? "Unanswered"}</p>
+            <p>Correct answer: {label(result.correct)}</p>
+            <p>{result.explanation}</p>
           </li>;
         })}
       </ol>

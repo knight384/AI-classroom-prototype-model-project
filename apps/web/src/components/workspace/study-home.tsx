@@ -98,7 +98,7 @@ export function StudyHome({ dashboard = false }: { dashboard?: boolean }) {
         : !topics.value ? <ErrorPanel error={topics.error} retry={reload} />
         : !filtered?.length ? <p className="surface p-6 text-muted-foreground">{query ? "No topics match your search." : "No reviewed topics are currently available."}</p>
         : <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {(dashboard ? filtered.slice(0, 3) : filtered).map((topic) => <li key={topic.id} className="surface flex min-w-0 flex-col items-start gap-3 p-5">
+          {(dashboard ? filtered.slice(0, 3) : filtered).map((topic) => <li id={"topic-" + topic.id} tabIndex={-1} key={topic.id} className="surface scroll-mt-20 flex min-w-0 flex-col items-start gap-3 p-5">
             <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-lg bg-[var(--accent)] text-xl text-primary">◈</span>
             {dashboard ? <h3 className="text-lg font-bold">{topic.label}</h3> : <h2 className="text-lg font-bold">{topic.label}</h2>}
             <p className="mb-2 text-sm leading-relaxed text-muted-foreground">{topic.description}</p>
