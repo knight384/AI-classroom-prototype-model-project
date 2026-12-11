@@ -197,10 +197,10 @@ export function MockExams() {
         {topicLabel(item.topic)} · {item.correct}/{item.total}
       </li>)}</ul>
       {attempt.score.topics.filter((topic) => topic.correct < topic.total).map((topic) => <p key={topic.topic}>
-        Revisit {topicLabel(topic.topic)}. You missed {topic.total - topic.correct} of {topic.total} questions on this attempt.
+        Revisit {topicLabel(topic.topic)}. You missed {topic.total - topic.correct} of {topic.total} questions on this attempt.{" "}
+        <Link href={"/classroom#topic-" + encodeURIComponent(topic.topic)} className="underline">Practice {topicLabel(topic.topic)}</Link>
       </p>)}
       <nav aria-label="Exam revision" className="flex flex-wrap gap-3">
-        <Link href="/classroom" className="underline">Practice a topic</Link>
         <Link href="/flashcards" className="underline">Open flashcards and revision</Link>
       </nav>
       <h3 className="font-semibold">Review your answers</h3>

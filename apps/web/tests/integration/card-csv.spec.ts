@@ -21,6 +21,7 @@ test("learner imports and exports manual cards through a private deck", async ({
   await page.goto("/flashcards");
   await page.getByLabel("New deck name").fill("Transfer practice");
   await page.getByRole("button", { name: "Create deck" }).click();
+  await expect(page.getByLabel("Import cards from CSV")).toBeEnabled();
   const file = { name: "cards.csv", mimeType: "text/csv", buffer: Buffer.from(
     "kind,prompt,answer\r\nformula,Calculate,=1+1\r\nformula,Calculate,=1+1\r\n",
   ) };
