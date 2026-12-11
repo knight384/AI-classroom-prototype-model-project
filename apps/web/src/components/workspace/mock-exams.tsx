@@ -214,7 +214,7 @@ export function MockExams() {
           const label = (id: string | null) => item.options.find((option) => option.id === id)?.text;
           const verdict = !result.selected ? "Unanswered" : result.selected === result.correct ? "Correct" : "Incorrect";
           return <li key={item.id} className="grid gap-1 rounded-md border border-border p-3">
-            <h4 className="font-semibold">Question {i + 1} · {verdict}</h4>
+            <h4 className="font-semibold">Question {i + 1} Â· {verdict}</h4>
             <p>{topicLabel(item.topic)}</p>
             <p>{item.prompt}</p>
             <p>Your answer: {label(result.selected) ?? "Unanswered"}</p>

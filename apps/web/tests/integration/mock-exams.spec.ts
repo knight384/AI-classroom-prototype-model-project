@@ -40,8 +40,8 @@ test("timed mock exam seals answers, resumes and shows the authoritative result"
   await page.getByRole("button", { name: "View exam results" }).click();
   await page.getByLabel("Show only incorrect and unanswered questions").check();
   await expect(page.getByText("Your answer: " + wrong, { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Question 2 · Unanswered" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Question 1 · Incorrect" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Question 2 Â· Unanswered" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Question 1 Â· Incorrect" })).toBeVisible();
   await expect(page.getByText(/You missed 2 of 2/)).toBeVisible();
   if (screenshots) await page.getByRole("region", { name: "Timed exam results" }).screenshot({
     path: screenshots + "/mock-mistake-review-mobile.png",
