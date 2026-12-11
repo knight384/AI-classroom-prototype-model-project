@@ -1,8 +1,6 @@
 # Multi-Agent Adaptive AI Classroom
 
-A planned web classroom for short lessons, quizzes, and follow-up practice informed by past mistakes. The first curriculum slice is English-language CBSE Class 9–10 physics.
-
-Phase 1 provides a FastAPI service, a Next.js development landing page with a live backend health check, migration scaffolding, and isolated LangGraph and Gemini feasibility experiments. The classroom learning flow begins in Phase 2.
+An authenticated adaptive classroom with private study materials, source-grounded tutoring, flashcards, study planning and timed mock examinations. The initial reviewed topic catalogue covers electrical circuits. Use synthetic learners while the release gates remain open. [Learner workspace guide](docs/COMPLETE_APPLICATION_GUIDE.md) · [Execution status](docs/PHASE_3_EXECUTION_STATUS.md)
 
 Official repository: [Multi-Agent Adaptive AI Classroom](https://github.com/knight384/AI-classroom-prototype-model-project).
 
@@ -26,7 +24,7 @@ if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 Pop-Location
 ```
 
-The migration creates the local SQLite data directory and applies the business schema through revision `0002_student_memory`. Runtime startup does not apply migrations. Relative SQLite paths resolve from the API working directory. To use PostgreSQL for the business migration, provision a database first and set `DATABASE_URL` to a `postgresql+psycopg://` connection URL. Keep credentials in the local environment or an ignored env file.
+The migration creates the local SQLite data directory and applies the business schema through the current Alembic head. Runtime startup does not apply migrations. Relative SQLite paths resolve from the API working directory. To use PostgreSQL for the business migration, provision a database first and set `DATABASE_URL` to a `postgresql+psycopg://` connection URL. Keep credentials in the local environment or an ignored env file.
 
 ## Start the apps
 
