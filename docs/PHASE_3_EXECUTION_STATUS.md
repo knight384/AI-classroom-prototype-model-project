@@ -181,3 +181,5 @@ Local main, origin/main and the development branch met at `2f3f56ca9778881cb31dc
 At implementation checkpoint f768dda the private manual CSV workflow and post-completion exam review passed signed integration. Full results were 259 backend tests, 23 standalone Chromium tests and 13 integration tests, all exit 0. The [Phase 3L report](PHASE_3L_REPORT.md) lists the earlier failures, corrected reruns and advanced card features outside this verified boundary. Begin Phase 3M with unified workspace navigation and technical readiness review.
 
 Phase 3M navigation and dependency review are under verification. See the [Phase 3M report](PHASE_3M_REPORT.md).
+
+Phase 3M browser regression remains open after 23/24 standalone and 11/13 integrated passes. See the Phase 3M report for failure stages and the next isolated trace investigation.
