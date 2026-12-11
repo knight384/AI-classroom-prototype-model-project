@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./learner";
 
-test("reviewed visuals use the authenticated gateway and expose chart data", async ({ page }) => {
+test("reviewed visuals use the authenticated gateway and expose chart data", async ({ page, learnerEmail }) => {
   await page.goto("/visuals");
   await expect(page).toHaveURL(/\/auth\/login$/);
   expect((await page.request.get("/api/classroom/study/visuals/ohms-law")).status()).toBe(401);
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();

@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./learner";
 
-test("timed mock exam seals answers, resumes and shows the authoritative result", async ({ page }) => {
+test("timed mock exam seals answers, resumes and shows the authoritative result", async ({ page, learnerEmail }) => {
   await page.goto("/auth/login");
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();

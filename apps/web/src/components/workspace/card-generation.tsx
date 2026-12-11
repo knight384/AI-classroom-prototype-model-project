@@ -19,14 +19,15 @@ const topics = [
   ["electric-power", "Electric power"],
 ] as const;
 
-function CardDraft({ draft, busy, decide }: {
+function CardDraft({ batchId, draft, busy, decide }: {
+  batchId: string;
   draft: Draft;
   busy: boolean;
   decide: (content?: Content) => void;
 }) {
   const [content, setContent] = useState(draft.content);
   if (!content || draft.state !== "draft") return null;
-  return <form className="grid min-w-0 gap-2 rounded-lg border border-border p-3"
+  return <form data-testid={"draft-" + batchId + "-" + draft.index} className="grid min-w-0 gap-2 rounded-lg border border-border p-3"
     onSubmit={(event) => { event.preventDefault(); decide(content); }}>
     <p className="text-sm text-muted-foreground">Draft {draft.index + 1} · Source excerpt {draft.evidence}</p>
     {draft.citation && <Link className="underline"
@@ -81,6 +82,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
   const [notice, setNotice] = useState("");
   const [refresh, setRefresh] = useState(0);
   const operation = useRef<AbortController>(null);
+  const readVersion = useRef(0);
   const receipt = useRef<{ body: string; key: string }>(null);
   const pending = batches.some((batch) => batch.state === "queued" || batch.state === "running");
 
@@ -106,8 +108,9 @@ export function CardGeneration({ path, disabled, onAccepted }: {
     let timer: ReturnType<typeof setTimeout> | undefined;
     async function load() {
       try {
+        const version = readVersion.current;
         const rows = await studyRequest<Batch[]>(path, { signal: abort.signal });
-        if (abort.signal.aborted) return;
+        if (abort.signal.aborted || version !== readVersion.current) return;
         setBatches(rows);
         if (rows.some((row) => row.state === "queued" || row.state === "running")) {
           timer = setTimeout(() => void load(), 2000);
@@ -156,6 +159,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
         headers: { "Content-Type": "application/json", "Idempotency-Key": receipt.current.key },
       });
       if (!abort.signal.aborted) {
+        ++readVersion.current;
         receipt.current = null;
         finished(result);
         setRefresh((version) => version + 1);
@@ -265,13 +269,25 @@ export function CardGeneration({ path, disabled, onAccepted }: {
           </Link>
           : source.kind === "topic" ? <p>Reviewed source · {topics.find(([id]) => id === source.topic)?.[1]}</p> : source.kind === "note" ? <p>Private study note source</p> : <p>Private document source</p>}
         {(batch.state === "failed" || batch.state === "recovery_required") && <p role="status">Draft generation could not finish.</p>}
-        {drafts.map((draft) => <CardDraft key={draft.index} draft={draft} busy={disabled || busy}
+        {drafts.map((draft) => <CardDraft key={draft.index} batchId={batch.id} draft={draft} busy={disabled || busy}
           decide={(content) => {
             const target = path + "/" + batch.id + "/drafts/" + draft.index;
+            function removeDecidedDraft() {
+              setBatches((rows) => rows.map((row) => row.id === batch.id
+                ? { ...row, cards: row.cards.filter((card) => card.index !== draft.index) }
+                : row));
+            }
             if (content) {
-              void run<Card>(target + "/accept", content, (row) => { onAccepted(row); setNotice("Draft accepted."); });
+              void run<Card>(target + "/accept", content, (row) => {
+                removeDecidedDraft();
+                onAccepted(row);
+                setNotice("Draft accepted.");
+              });
             } else {
-              void run<void>(target + "/reject", {}, () => setNotice("Draft rejected."));
+              void run<void>(target + "/reject", {}, () => {
+                removeDecidedDraft();
+                setNotice("Draft rejected.");
+              });
             }
           }} />)}
       </section>;

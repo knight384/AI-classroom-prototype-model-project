@@ -1,11 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./learner";
 
-test("private notes generate from a source, preserve edits and withdraw deleted citations", async ({ page }) => {
+test("private notes generate from a source, preserve edits and withdraw deleted citations", async ({ page, learnerEmail }) => {
   const api = "/api/classroom/study/notes";
   await page.goto("/notes");
   await expect(page).toHaveURL(/\/auth\/login$/);
   expect((await page.request.get(api)).status()).toBe(401);
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();

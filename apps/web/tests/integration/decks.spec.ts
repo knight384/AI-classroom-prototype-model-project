@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, signIn, test, withDisposableLearner } from "./learner";
 
-test("flashcard deck commands use the signed same-origin gateway", async ({ page }) => {
+test("flashcard deck commands use the signed same-origin gateway", async ({ page, learnerEmail }) => {
   const collection = "/api/classroom/study/decks";
   await page.goto("/auth/login");
   expect((await page.request.get(collection)).status()).toBe(401);
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();
@@ -37,10 +37,10 @@ test("flashcard deck commands use the signed same-origin gateway", async ({ page
 });
 
 
-test("manual flashcards can be reopened, searched, edited and removed on mobile", async ({ page }) => {
+test("manual flashcards can be reopened, searched, edited and removed on mobile", async ({ page, learnerEmail }) => {
   await page.goto("/flashcards");
   await expect(page).toHaveURL(/\/auth\/login$/);
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();
@@ -102,9 +102,9 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
 });
 
 
-test("generated flashcards stay private drafts until an explicit decision", async ({ page }) => {
+test("generated flashcards stay private drafts until an explicit decision", async ({ page, learnerEmail }) => {
   await page.goto("/auth/login");
-  await page.getByLabel("Email").fill("learner@example.test");
+  await page.getByLabel("Email").fill(learnerEmail);
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();
@@ -183,4 +183,38 @@ test("generated flashcards stay private drafts until an explicit decision", asyn
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete deck" }).click();
   await expect(page.getByRole("button", { name: "Generated practice", exact: true })).toHaveCount(0);
+});
+
+test("interrupted deck setup is cleaned up without touching another learner's deck", async ({
+  page, browser, baseURL, learnerEmail,
+}) => {
+  const collection = "/api/classroom/study/decks";
+  await signIn(page, learnerEmail);
+  const headers = { Origin: new URL(page.url()).origin, "Idempotency-Key": crypto.randomUUID() };
+  const kept = await page.request.post(collection, { headers, data: { title: "Keep this deck" } });
+  expect(kept.status()).toBe(201);
+  const interruption = new Error("Intentional scenario interruption");
+  const context = await browser.newContext({ baseURL });
+  try {
+    const interrupted = await context.newPage();
+    await expect(withDisposableLearner(browser, baseURL, async (email) => {
+      await signIn(interrupted, email);
+      const initial = await interrupted.request.get(collection);
+      expect(initial.status()).toBe(200);
+      expect(await initial.json()).toEqual([]);
+      const created = await interrupted.request.post(collection, {
+        headers, data: { title: "Interrupted deck" },
+      });
+      expect(created.status()).toBe(201);
+      throw interruption;
+    })).rejects.toBe(interruption);
+    const cleaned = await interrupted.request.get(collection);
+    expect(cleaned.status()).toBe(200);
+    expect(await cleaned.json()).toEqual([]);
+    const untouched = await page.request.get(collection);
+    expect(untouched.status()).toBe(200);
+    expect(await untouched.json()).toEqual([await kept.json()]);
+  } finally {
+    await context.close();
+  }
 });

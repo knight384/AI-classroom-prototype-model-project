@@ -122,3 +122,21 @@ All 10 signed Chromium integration scenarios passed at the timed-exam checkpoint
 ## Recall estimate
 
 The revision centre now shows the average FSRS recall estimate for cards with reviews on their current revisions. It names the number of cards included, excludes superseded schedules and leaves the estimate absent until a relevant review exists. Targeted signed API and scheduler verification passed nine cases across SQLite and PostgreSQL (41.56 seconds, exit 0).
+
+## Draft PR #23 browser regression
+
+At `f55dd05`, the push job passed 259 backend tests, 23 standalone Chromium cases, frontend and API contract checks. The integrated suite passed seven scenarios and failed three (exit 1). The pull request job passed the same checks and all 10 integrated scenarios. The push log records a detach on the first matching Reject button. GitHub did not retain a trace artifact for that run. [Push job](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48711302857/job/149734994564) · [Pull request job](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48711316717/job/149735039676)
+
+The old UI published the accepted card before removing the accepted draft. Removal depended on the next list response. The test then attempted to reject the first matching draft while that response could remove the match. The job log confirms detachment and the timing gap explains it. Without a hosted trace, the exact request and DOM ordering in that run cannot be established. The two empty-library failures followed the interrupted classroom scenario, which left its Assessment corrections deck under the shared synthetic learner.
+
+The UI removes the exact draft after the server acknowledges a decision and disregards any list response that started before that acknowledgment. The scenario targets batch and draft identifiers and checks stored decisions through the signed gateway. Each integration scenario now has its own signed synthetic learner. Teardown uses a fresh session to remove only decks owned by that scenario, even after interruption.
+
+A controlled Chromium run against the old component (with draft IDs added for observation) held the list response after the accept request returned HTTP 200. The accepted draft stayed visible. Releasing the list response removed that exact element, and a click on the captured Reject button failed with “Element is not attached to the DOM.” The local trace recorded both HTTP 200 responses and the detach. This reproduction failed one scenario (exit 1) as expected. An initial test harness that resumed routing without awaiting the response reported “Route is already handled.” The corrected harness captures and releases the real response and awaits delivery.
+
+The complete signed suite then passed 11 scenarios (exit 0), including the deliberate interruption. That scenario verified that teardown removed the interrupted learner's deck and preserved a different learner's deck.
+
+The corrected classroom scenario passed three independent repetitions with retries disabled (1.8 minutes, exit 0). The three originally affected scenarios also passed sequentially (41.7 seconds, exit 0). Test deadlines and both empty-library checks stayed in place. ESLint, TypeScript, the production build, Ruff lint and format, and regenerated OpenAPI and TypeScript contract comparisons passed.
+
+All 23 standalone Chromium cases passed with a separately managed loopback server (1.4 minutes, exit 0). The initial Windows run reported each case as passed but its managed-server wrapper did not return a process result, so the separately managed run supplies the exit-code evidence.
+
+The full local backend regression passed 259 tests with SQLite and PostgreSQL (584.57 seconds, exit 0). The correction is ready for hosted verification on the draft branch. Phase 3L still has mock-exam mistake review and scoped flashcard import and export open.

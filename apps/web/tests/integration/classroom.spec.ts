@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, signIn, test } from "./learner";
 
 async function answer(page: Page, choices: string[]) {
   for (const [index, choice] of choices.entries()) {
@@ -13,16 +14,8 @@ async function answer(page: Page, choices: string[]) {
   await page.getByRole("button", { name: "Submit answers", exact: true }).click();
 }
 
-async function signIn(page: Page) {
-  await page.goto("/auth/login");
-  await page.getByLabel("Email").fill("learner@example.test");
-  await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("Your learner account is active.")).toBeVisible();
-}
-
-test("real worker scores, adapts and clears memory while preserving owned history", async ({ page, context }) => {
-  await signIn(page);
+test("real worker scores, adapts and clears memory while preserving owned history", async ({ page, context, learnerEmail }) => {
+  await signIn(page, learnerEmail);
   await page.goto("/classroom");
   await page.getByRole("button", { name: "Start Ohm's law" }).click();
   await expect(page.getByRole("heading", { name: "Practice assessment" })).toBeVisible({ timeout: 15_000 });
@@ -63,21 +56,50 @@ test("real worker scores, adapts and clears memory while preserving owned histor
     await page.getByLabel("Source type").selectOption(kind);
     await page.getByLabel("Source", { exact: true }).selectOption(lessonId!);
     await page.getByLabel("Incorrect question").selectOption({ index: 1 });
+    const created = page.waitForResponse((response) =>
+      response.url().endsWith("/card-jobs") && response.request().method() === "POST");
     await page.getByRole("button", { name: "Generate drafts" }).click();
-    await expect(page.getByLabel("Draft prompt")).toHaveCount(2);
+    const batch = await (await created).json() as { id: string };
+    const first = page.getByTestId("draft-" + batch.id + "-0");
+    const second = page.getByTestId("draft-" + batch.id + "-1");
+    await expect(first).toBeVisible();
+    await expect(second).toBeVisible();
     if (kind === "mistake") {
-      await page.getByRole("button", { name: "Accept draft" }).first().click();
-      await expect(page.getByText(/From a verified assessment mistake/)).toBeVisible();
+      // Hold reconciliation after acceptance to exercise the gap between POST and list refresh.
+      let resume!: () => void;
+      const held = new Promise<void>((resolve) => { resume = resolve; });
+      const list = "**/card-jobs";
+      const refreshed = page.waitForResponse((response) =>
+        response.url().endsWith("/card-jobs") && response.request().method() === "GET");
+      await page.route(list, async (route) => {
+        const response = await route.fetch();
+        await held;
+        await route.fulfill({ response });
+      }, { times: 1 });
+      try {
+        await first.getByRole("button", { name: "Accept draft" }).click();
+        await expect(page.getByText(/From a verified assessment mistake/)).toBeVisible();
+        await expect(first).toHaveCount(0);
+      } finally {
+        resume();
+        expect((await refreshed).status()).toBe(200);
+      }
     } else {
       await expect(page.getByRole("link", { name: "Source assessment with a tentative misconception" })).toBeVisible();
       const screenshots = process.env.FLASHCARD_SCREENSHOTS;
       if (screenshots) await page.screenshot({ path: screenshots + "/assessment-source-mobile.png", fullPage: true });
+      await first.getByRole("button", { name: "Reject draft" }).click();
+      await expect(first).toHaveCount(0);
     }
-    while (await page.getByRole("button", { name: "Reject draft" }).count()) {
-      const count = await page.getByLabel("Draft prompt").count();
-      await page.getByRole("button", { name: "Reject draft" }).first().click();
-      await expect(page.getByLabel("Draft prompt")).toHaveCount(count - 1);
-    }
+    await second.getByRole("button", { name: "Reject draft" }).click();
+    await expect(second).toHaveCount(0);
+    const result = await page.request.get((await created).url());
+    expect(result.status()).toBe(200);
+    const batches = await result.json() as { id: string; cards: { index: number; state: string }[] }[];
+    expect(batches.find((row) => row.id === batch.id)?.cards).toEqual([
+      expect.objectContaining({ index: 0, state: kind === "mistake" ? "accepted" : "rejected" }),
+      expect.objectContaining({ index: 1, state: "rejected" }),
+    ]);
   }
   await page.goto(firstLesson);
 
@@ -85,7 +107,7 @@ test("real worker scores, adapts and clears memory while preserving owned histor
   expect((await page.request.get(gatewayLesson)).status()).toBe(401);
   await page.goto(firstLesson);
   await expect(page).toHaveURL(/\/auth\/login$/);
-  await signIn(page);
+  await signIn(page, learnerEmail);
   await page.goto(firstLesson);
   await expect(page.getByText("2 of 3 correct")).toBeVisible();
 

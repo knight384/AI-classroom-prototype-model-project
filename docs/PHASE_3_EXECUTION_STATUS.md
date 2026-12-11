@@ -163,3 +163,11 @@ The personalized study planner and saved checklists are implemented through migr
 Timed mock exams are implemented through migration 0023. The targeted database and signed browser checks passed. Continue Phase 3L with retention analytics, mock mistake review and scoped flashcard import and export before Phase 3M. Independent educational review for the initial mock question bank remains open. Existing release gates remain in effect.
 
 All 10 signed integrated Chromium scenarios passed at the timed-exam checkpoint. FSRS recall estimates are now shown separately from classroom assessment evidence. Resume with mock mistake review and scoped flashcard import and export. Final Phase 3L and Phase 3M verification remain open.
+
+### Draft PR #23 regression correction
+
+The push workflow failed three integrated scenarios at `f55dd05`. The pull request workflow passed. The local controlled trace reproduced the accepted draft's visibility gap and a detached Reject target. The correction reconciles acknowledged decisions by draft identity and gives each integrated scenario an isolated synthetic learner with scoped deck teardown. The complete corrected integrated suite passed all 11 scenarios. [Phase 3L report](PHASE_3L_REPORT.md)
+
+Resume Phase 3L at mock-exam mistake review and scoped flashcard import and export after regression verification. Release gates, deferred video scope and the one-graph-worker-per-database restriction remain in effect.
+
+Local correction verification passed 259 backend cases, 23 standalone Chromium cases, 11 integrated cases, three classroom repetitions, and the three affected scenarios in sequence. All final checks exited 0. Hosted verification of the correction remains pending.
