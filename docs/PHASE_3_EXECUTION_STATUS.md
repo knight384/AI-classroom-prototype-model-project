@@ -187,3 +187,5 @@ Phase 3M browser regression remains open after 23/24 standalone and 11/13 integr
 ## PR #24 verification
 
 Both pre-merge Foundation workflows passed. The reported post-merge Foundation result on 9c4178ad44e07410ad9b2d0e31ba40ed5cbf3d47 was 259 backend cases in 81.81 seconds, 24 standalone Chromium cases in 42 seconds and 13 integrated cases in 1.3 minutes. Local main and the development branch matched origin/main before this documentation change. [Foundation run 48778853895](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48778853895)
+
+The expanded integration suite passed 14/14. Local backend regression reported 257 passes and two SQLite subprocess deadline failures. Both passed isolated reruns. Release blockers and the investigation boundary are recorded in the final report.
