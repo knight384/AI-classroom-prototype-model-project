@@ -74,3 +74,5 @@ The Chromium assessment suite exercises the same-origin gateway with an explicit
 ## Phase 3F history and memory
 
 Learning-progress Chromium cases exercise browser pagination and cleanup recovery. Set PROGRESS_SCREENSHOTS to an output directory to capture the running screens.
+
+Phase 3 verification on the PR #24 baseline uses the [current regression evidence](PHASE_3M_REPORT.md).

@@ -57,3 +57,5 @@ Phase 3E ships quiz submission and results through the existing API. See the [ve
 See the [Phase 3 execution tracker](PHASE_3_EXECUTION_STATUS.md) for sequencing, verification and open gates.
 
 The owner deferred educational video generation and video-specific verification to [future feature expansion](FUTURE_FEATURE_EXPANSION.md).
+
+Phase 3 verification on the PR #24 baseline uses the [current release gates](DEPLOYMENT_READINESS.md).
