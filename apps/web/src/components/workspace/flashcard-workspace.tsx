@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { CardGeneration } from "@/components/workspace/card-generation";
 import { DeckReview } from "@/components/workspace/deck-review";
 import { RevisionSummary } from "@/components/workspace/revision-summary";
+import { decodeCards, encodeCards, maxCsvBytes } from "@/lib/card-csv";
 import { studyRequest, StudyRequestError } from "@/lib/study-api";
 import type { components } from "@/types/api.generated";
 
@@ -27,6 +28,7 @@ export function FlashcardWorkspace() {
   const [editing, setEditing] = useState<Card>();
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
+  const [transfer, setTransfer] = useState("");
   const [retry, setRetry] = useState(0);
   const [reviewRevision, updateReview] = useState(0);
   const [error, setError] = useState("");
@@ -60,6 +62,7 @@ export function FlashcardWorkspace() {
   }, [cardsPath, retry, selected]);
 
   function open(row?: Deck) {
+    setTransfer("");
     select(row?.id ?? "");
     setRename(row?.title ?? "");
     setCardList(undefined);
@@ -214,6 +217,52 @@ export function FlashcardWorkspace() {
               onClick={() => { setEditing(undefined); setDraft(blank); }}>Cancel edit</button>}
           </section>
         </form>
+        <section className="grid gap-2 border-t border-border pt-4" aria-labelledby="card-transfer">
+          <h3 id="card-transfer" className="text-lg font-semibold">Transfer manual cards</h3>
+          <p>Use UTF-8 CSV with kind, prompt and answer columns. Up to 100 cards and 1 MiB. Existing matches are skipped.</p>
+          <button type="button" className="control justify-self-start" disabled={busy || !cards?.some((row) => !row.provenance)}
+            onClick={() => {
+              const manual = cards?.filter((row) => !row.provenance).map((row) => row.content) ?? [];
+              const url = URL.createObjectURL(new Blob([encodeCards(manual)], { type: "text/csv;charset=utf-8" }));
+              const link = document.createElement("a");
+              link.href = url; link.download = "manual-flashcards.csv"; link.click();
+              window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+            }}>Export manual cards</button>
+          <label htmlFor="import-cards">Import cards from CSV</label>
+          <input id="import-cards" type="file" accept=".csv,text/csv" disabled={busy || !cards}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file || !cards) return;
+              void run(async (signal) => {
+                let added = 0, skipped = 0;
+                setTransfer("");
+                try {
+                  if (file.size > maxCsvBytes) throw new Error("Choose a CSV of at most 1 MiB.");
+                  const rows = decodeCards(new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()));
+                  const fingerprint = (c: Content) => JSON.stringify([c.kind, c.prompt, c.answer]);
+                  const saved = await studyRequest<Card[]>(cardsPath, { signal });
+                  const seen = new Set(saved.map((row) => fingerprint(row.content)));
+                  const incoming = new Set(rows.map(fingerprint).filter((key) => !seen.has(key)));
+                  if (saved.length + incoming.size > 100) throw new Error("This import would exceed 100 cards in the deck.");
+                  for (const content of rows) {
+                    const key = fingerprint(content);
+                    if (seen.has(key)) { skipped++; continue; }
+                    const row = await post<Card>(cardsPath, content, signal);
+                    saved.unshift(row); seen.add(key); added++;
+                    showCards([...saved]);
+                  }
+                  setTransfer(added + " imported, " + skipped + " duplicates skipped.");
+                } catch (failure) {
+                  if (!signal.aborted) setTransfer(added + " imported before stopping. " +
+                    (failure instanceof StudyRequestError ? "Reload and retry the file." :
+                      failure instanceof Error ? failure.message : "Could not read CSV."));
+                  throw failure;
+                }
+              }, "Import complete.");
+            }} />
+          {transfer && <p role="status">{transfer}</p>}
+        </section>
         <CardGeneration key={selected} path={deckPath + "/card-jobs"} disabled={busy || !cards}
           onAccepted={(row) => {
             updateReview((value) => value + 1);
