@@ -13,7 +13,7 @@ The current authorization covers milestones 3I through 3M. The [authoritative co
 | 3I | Stable local implementation boundary | [Phase 3I report](PHASE_3I_REPORT.md). JPEG and PNG OCR and the release-acceptance gates remain open. |
 | 3J | Implementation complete | Hosted checks passed. Standalone Windows assessment verification remains open. |
 | 3K | Core implementation verified | Physical device acceptance and podcast scope remain open. |
-| 3L | In progress | Private deck persistence and API. Cards, review scheduling, planning and mock exams follow. |
+| 3L | In progress | Owner-scoped decks, draft generation, FSRS review, study planning and timed mock exams are implemented. See the latest report for mistake review and CSV verification. |
 | 3M | Pending | Advanced integration, security, performance and final verification. |
 
 Live Gemini and Supabase, independent educational accuracy review, formal Phase 2 acceptance, full accessibility review, distributed checkpoint fencing, production privacy and retention approval, and real student enrollment remain open. Keep one graph worker per database. Public deployment, paid-service purchases, destructive operations, enrollment, automatic merges and Phase 4 are outside this authorization.
@@ -175,3 +175,7 @@ Local correction verification passed 259 backend cases, 23 standalone Chromium c
 ## PR #23 merge checkpoint
 
 Local main, origin/main and the development branch met at `2f3f56ca9778881cb31dc0c3a2456c1314b30de0` (divergence 0/0). Both pre-merge workflows passed the draft-decision and isolation correction. The independently verified post-merge Foundation run passed 259 backend tests in 85.20 seconds, 23 standalone Chromium cases in 40 seconds, 11 signed integration scenarios in 1.2 minutes, frontend verification and API contract verification. [Foundation run 48723650878](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48723650878)
+
+## Verified Phase 3L core boundary
+
+At implementation checkpoint f768dda the private manual CSV workflow and post-completion exam review passed signed integration. Full results were 259 backend tests, 23 standalone Chromium tests and 13 integration tests, all exit 0. The [Phase 3L report](PHASE_3L_REPORT.md) lists the earlier failures, corrected reruns and advanced card features outside this verified boundary. Begin Phase 3M with unified workspace navigation and technical readiness review.
