@@ -30,3 +30,4 @@ Offline 4F microbenchmark verified on Windows (exit 0). [Performance evidence](P
 
 The disposable candidate passed 259 tests (SQLite and PostgreSQL 18.7, Python 3.12.14, 1605.58 seconds, zero failures or skips, exit 0). The last two failures at the Phase 3 baseline were absent. Basic checkpoint experiments resumed in both version directions on both stores. OSV returned no matching records after upgrading the three parents. Keep the temporary fork under review.
 Inventory refresh checked 76 Python releases again at 11:47 UTC, zero matches, exit 0. Versioned PyPI metadata filled four missing license labels. Independent license review remains open.
+4C local drill after fc95b1f passed 2 in 49.03 s, exit 0. [Recovery evidence](DISASTER_RECOVERY_GUIDE.md). Docker Linux pipe still missing. Next check worker faults and regression.
