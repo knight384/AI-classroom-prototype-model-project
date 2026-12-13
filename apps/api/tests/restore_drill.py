@@ -14,6 +14,7 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
+import httpx
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -23,6 +24,7 @@ from workflow_support import WorkflowProvider, answers_for
 
 from classroom.auth import Principal
 from classroom.config import Settings
+from classroom.http.main import create_app
 from classroom.job_contracts import JobError, JobKind, JobState
 from classroom.runtime import open_admitted_classroom
 from classroom.storage.commands import ClassroomCommands
@@ -123,6 +125,29 @@ def test_recovery(kind, tmp_path, monkeypatch, quiz_payload):
             assert not await repo.list_documents(owner)
             withdrawals.append((owner, doc.id))
 
+    async def signals(url, expected_ready, expected_queue):
+        api = create_app(
+            Settings(
+                database_url=url,
+                supabase_url="https://test.invalid",
+                classroom_signing_key=secrets.token_hex(32),
+            )
+        )
+        async with (
+            api.router.lifespan_context(api),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=api), base_url="http://test"
+            ) as client,
+        ):
+            for route, status in (
+                ("live", 200),
+                ("ready", expected_ready),
+                ("queue", expected_queue),
+            ):
+                result = await client.get("/health/" + route)
+                assert result.status_code == status
+                assert str(owner) not in result.text
+
     async def exercise(folder, url, previous):
         if pg and not previous:
             await initialize_postgres_checkpoints(dsn)
@@ -176,6 +201,7 @@ def test_recovery(kind, tmp_path, monkeypatch, quiz_payload):
                     .where(Job.id == stale.job_id)
                     .values(lease_until=now() - timedelta(seconds=1))
                 )
+            await signals(url, 200, 503)
             with pytest.raises(JobError, match="not_found"):
                 await jobs.status(other, receipt.job_id)
             assert (await jobs.status(other, pending.job_id)).state == JobState.QUEUED
@@ -190,6 +216,7 @@ def test_recovery(kind, tmp_path, monkeypatch, quiz_payload):
             assert (await app.get_result(owner, receipt.lesson_id)).score.correct_count == 3
             await worker.execute(await jobs.claim(worker.identity, 60))
             assert (await jobs.status(other, pending.job_id)).state == JobState.SUCCEEDED
+            await signals(url, 200, 200)
 
     def run(folder, previous=None):
         if not pg:
@@ -213,6 +240,8 @@ def test_recovery(kind, tmp_path, monkeypatch, quiz_payload):
             return run_case((kind, url), lambda: exercise(folder, url, previous))
 
     previous = run(original)
+    if pg:
+        run_case((kind, dsn), lambda: signals(os.environ["DATABASE_URL"], 503, 503))
     snapshot(original, backup, pg)
     run(original, previous)
     start = perf_counter()
