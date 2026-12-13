@@ -18,7 +18,7 @@ queries = []
 
 def add(kind, name, version, license_name):
     ref = f"pkg:{kind}/{quote(name, safe='/')}@{version}"
-    component = dict(type="library", name=name, version=version, purl=ref)
+    component = {"type": "library", "name": name, "version": version, "purl": ref}
     if license_name:
         component["licenses"] = [{"license": {"name": license_name}}]
     components[ref] = component
@@ -46,12 +46,12 @@ for path, item in web.items():
             item.get("license"),
         )
 
-bom = dict(
-    bomFormat="CycloneDX",
-    specVersion="1.5",
-    version=1,
-    components=list(components.values()),
-)
+bom = {
+    "bomFormat": "CycloneDX",
+    "specVersion": "1.5",
+    "version": 1,
+    "components": list(components.values()),
+}
 (out / "locked.cdx.json").write_text(json.dumps(bom, indent=2) + "\n", encoding="utf8")
 print(
     "Components",
@@ -71,9 +71,11 @@ findings = {
     for q, r in zip(queries, rows, strict=True)
     if r.get("vulns")
 }
-evidence = dict(
-    checked=datetime.now(UTC).isoformat(), scanned=len(rows), findings=findings
-)
+evidence = {
+    "checked": datetime.now(UTC).isoformat(),
+    "scanned": len(rows),
+    "findings": findings,
+}
 for name in ("orjson", "langgraph-checkpoint-postgres", "langgraph-sdk", "langsmith"):
     with urllib.request.urlopen(
         f"https://pypi.org/pypi/{name}/json", timeout=20
