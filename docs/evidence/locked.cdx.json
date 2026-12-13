@@ -381,8 +381,8 @@
     {
       "type": "library",
       "name": "langgraph-checkpoint-postgres",
-      "version": "3.2.1",
-      "purl": "pkg:pypi/langgraph-checkpoint-postgres@3.2.1",
+      "version": "3.3.0",
+      "purl": "pkg:pypi/langgraph-checkpoint-postgres@3.3.0",
       "licenses": [
         {
           "license": {
@@ -420,8 +420,8 @@
     {
       "type": "library",
       "name": "langgraph-sdk",
-      "version": "0.4.14",
-      "purl": "pkg:pypi/langgraph-sdk@0.4.14",
+      "version": "0.4.17",
+      "purl": "pkg:pypi/langgraph-sdk@0.4.17",
       "licenses": [
         {
           "license": {
@@ -433,8 +433,8 @@
     {
       "type": "library",
       "name": "langsmith",
-      "version": "0.16.3",
-      "purl": "pkg:pypi/langsmith@0.16.3",
+      "version": "0.16.12",
+      "purl": "pkg:pypi/langsmith@0.16.12",
       "licenses": [
         {
           "license": {
@@ -471,6 +471,19 @@
     },
     {
       "type": "library",
+      "name": "meteorjson",
+      "version": "3.13.0",
+      "purl": "pkg:pypi/meteorjson@3.13.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "MPL-2.0 AND (Apache-2.0 OR MIT)"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
       "name": "opentelemetry-api",
       "version": "1.45.2",
       "purl": "pkg:pypi/opentelemetry-api@1.45.2",
@@ -478,19 +491,6 @@
         {
           "license": {
             "name": "Apache-2.0"
-          }
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "orjson",
-      "version": "3.13.0",
-      "purl": "pkg:pypi/orjson@3.13.0",
-      "licenses": [
-        {
-          "license": {
-            "name": "MPL-2.0 AND (Apache-2.0 OR MIT)"
           }
         }
       ]

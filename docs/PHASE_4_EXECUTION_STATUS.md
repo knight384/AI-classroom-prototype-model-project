@@ -13,3 +13,5 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 4H preliminary decision is NO-GO. Review [the gate matrix](PHASE_4_FINAL_REPORT.md). Checkpoint compatibility and regression evidence are being collected separately.
 
 Offline 4F microbenchmark verified on Windows (exit 0). [Performance evidence](PERFORMANCE_BENCHMARK_REPORT.md). Service capacity remains open.
+
+The disposable candidate passed 259 tests (SQLite and PostgreSQL 18.7, Python 3.12.14, 1605.58 seconds, zero failures or skips, exit 0). The last two failures at the Phase 3 baseline were absent. Basic checkpoint experiments resumed in both version directions on both stores. OSV returned no matching records after upgrading the three parents. Keep the temporary fork under review.
