@@ -19,3 +19,5 @@ Local Windows evidence for the candidate includes 259 backend, 24 standalone and
 ## PR #26 follow-up decision
 
 NO-GO remains unchanged. [Local verification](PHASE_4A_REPORT.md) passed at application f0369d2. The [extended drill](DISASTER_RECOVERY_GUIDE.md) at c89ac1e covers isolated stopped-server recovery. It does not prove staging rollback, independent acceptance, distributed fencing or hosted CI for these commits. No production or real pilot activity.
+
+2026-12-14 · [PR #27 follow-up](PHASE_4C_REPORT.md). Local authenticated encryption and compatible revision readback passed. The owner reports a working Docker host. Sandbox pipe permission prevented runtime verification. Production and pilot remain NO-GO. Require the isolated host run, container restoration and rollback evidence, hosted verification of new commits and all outstanding independent approvals.
