@@ -59,3 +59,7 @@ See the [Phase 3 execution tracker](PHASE_3_EXECUTION_STATUS.md) for sequencing,
 The owner deferred educational video generation and video-specific verification to [future feature expansion](FUTURE_FEATURE_EXPANSION.md).
 
 Phase 3 verification on the PR #24 baseline uses the [current release gates](DEPLOYMENT_READINESS.md).
+
+## Approved Phase 4 sequence
+
+Follow [the execution record](PHASE_4_EXECUTION_STATUS.md) for 4A dependency security and recovery, 4B provider and device acceptance, 4C staging and restoration, 4D curriculum review, 4E security, privacy and accessibility, 4F capacity and costs, 4G pilot preparation and 4H release assessment. Each real cohort and release requires explicit authorization.

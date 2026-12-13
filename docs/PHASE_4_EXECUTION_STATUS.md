@@ -1,0 +1,5 @@
+# Phase 4 execution status
+
+Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a90513dd1688a7aee2065e3f843534122`. On 2026-12-13 the clean Phase 3 branch and main matched freshly fetched origin/main (0/0). The supplied [Foundation evidence](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48866696361) records 259 backend tests in 97.13 s, 24 standalone cases in 41.9 s and 14 integrations in 1.5 min. Earlier Windows backend regression had 257 passes and two timeouts. Both isolated reruns passed. Root cause remains open.
+
+4A in progress. Recheck dependencies, licensing, recovery and isolated regression. All acceptance gates in [the brief](PHASE_4_MASTER_REQUIREMENTS.md) remain open. Keep one graph worker per database. Video is deferred. Podcasts, OCR, advanced cards, independent draft editing and curriculum scope await owner decisions. Proposed initial scope covers the three circuit topics and verified text workflows only. Real pilot and production are blocked.

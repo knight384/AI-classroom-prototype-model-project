@@ -43,3 +43,7 @@ Phase 3E ships quiz submission and results through the existing API. See the [ve
 See the [Phase 3 execution tracker](PHASE_3_EXECUTION_STATUS.md) for sequencing, verification and open gates.
 
 Phase 3J prioritizes whiteboard annotations and browser animation. Phase 3K prioritizes voice tutoring before podcasts. Phase 3M verifies active capabilities. The owner moved educational video generation to [future feature expansion](FUTURE_FEATURE_EXPANSION.md).
+
+## Approved Phase 4 sequence
+
+Follow [the execution record](PHASE_4_EXECUTION_STATUS.md) for 4A dependency security and recovery, 4B provider and device acceptance, 4C staging and restoration, 4D curriculum review, 4E security, privacy and accessibility, 4F capacity and costs, 4G pilot preparation and 4H release assessment. Each real cohort and release requires explicit authorization.
