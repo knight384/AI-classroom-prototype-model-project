@@ -51,3 +51,5 @@ Open http://127.0.0.1:3358 in a normal Chrome window and repeat in Edge. Sign in
 ## Automated evidence
 
 The browser suite supplies synthetic recognition and synthesis events to verify state transitions, permission and capability error messages, cancellation and transcript confirmation. It exercises the signed gateway and durable tutor flow with a synthetic classroom provider. Synthetic speech tests do not certify the operating-system microphone, language pack or speaker.
+
+For Phase 4B record Windows build, Chrome or Edge build, local language pack, microphone, headphones or speaker, test date and operator. Record each permission, cancellation, no-speech, timeout, transcript, playback interruption, reduced-motion and text-only result separately. Physical acceptance awaits device access.

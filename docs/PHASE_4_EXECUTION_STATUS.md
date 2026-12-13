@@ -1,0 +1,26 @@
+# Phase 4 execution status
+
+Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a90513dd1688a7aee2065e3f843534122`. On 2026-12-13 the clean Phase 3 branch and main matched freshly fetched origin/main (0/0). The supplied [Foundation evidence](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48866696361) records 259 backend tests in 97.13 s, 24 standalone cases in 41.9 s and 14 integrations in 1.5 min. Earlier Windows backend regression had 257 passes and two timeouts. Both isolated reruns passed. Root cause remains open.
+
+## Current engineering status
+
+Application candidate e0f32f7, inventory 897aceb. [Local matrix](PHASE_4A_REPORT.md). Phase 4B–4H protocols are preliminary. [Release decision](PHASE_4_FINAL_REPORT.md) remains NO-GO. Keep one graph worker per database.
+
+Local Windows regression passed 259 backend, 24 standalone and 14 integrated cases, all exit 0. Bidirectional paused classroom recovery passed on SQLite and PostgreSQL. The historical timing issue remains open. GitHub CLI authentication failed. Next publish a draft against main after authentication and verify both hosted workflows. Continue with an isolated prior-schema migration and restore rehearsal, degraded queue readiness checks and independent dependency review. Docker runtime and live projects are unavailable for acceptance. No pilot, deployment or release authorized.
+
+## Earlier checkpoints
+
+4A started. Recheck dependencies, licensing, recovery and isolated regression. All acceptance gates in [the brief](PHASE_4_MASTER_REQUIREMENTS.md) remain open. Keep one graph worker per database. Video is deferred. Podcasts, OCR, advanced cards, independent draft editing and curriculum scope await owner decisions. Proposed initial scope covers the three circuit topics and verified text workflows only. Real pilot and production are blocked.
+
+4A audit at f4ebf50 found four Python advisories and zero npm findings. Both original SQLite cases passed in isolation (101.82 s, exit 0). Continue with candidate lock and recovery testing. [Dependency evidence](DEPENDENCY_SECURITY_REPORT.md)
+
+4B and 4C protocols prepared while 4A compatibility testing runs. Live service and device checks await authorization and access. Docker topology verified, runtime blocked.
+
+4D–4G review protocols prepared. Independent educational, security, privacy, accessibility, capacity, cost and real participant gates remain blocked.
+
+4H preliminary decision is NO-GO. Review [the gate matrix](PHASE_4_FINAL_REPORT.md). Checkpoint compatibility and regression evidence are being collected separately.
+
+Offline 4F microbenchmark verified on Windows (exit 0). [Performance evidence](PERFORMANCE_BENCHMARK_REPORT.md). Service capacity remains open.
+
+The disposable candidate passed 259 tests (SQLite and PostgreSQL 18.7, Python 3.12.14, 1605.58 seconds, zero failures or skips, exit 0). The last two failures at the Phase 3 baseline were absent. Basic checkpoint experiments resumed in both version directions on both stores. OSV returned no matching records after upgrading the three parents. Keep the temporary fork under review.
+Inventory refresh checked 76 Python releases again at 11:47 UTC, zero matches, exit 0. Versioned PyPI metadata filled four missing license labels. Independent license review remains open.

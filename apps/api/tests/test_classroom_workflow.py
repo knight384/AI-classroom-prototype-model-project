@@ -353,7 +353,9 @@ def test_sqlite_resource_is_closed(tmp_path):
 def _process(backend, action, lesson_id, case, checkpoint):
     run = subprocess.run(
         [
-            sys.executable,
+            os.environ.get("CHECKPOINT_WRITER_PYTHON", sys.executable)
+            if action == "start"
+            else sys.executable,
             "-c",
             "import runpy; runpy.run_path('tests/workflow_support.py', run_name='__main__')",
             backend,

@@ -1,0 +1,5 @@
+# Pilot plan for approval
+
+Zero participants enrolled. Require security remediation, provider approval, educational review, tested recovery, privacy and accessibility acceptance, formal Phase 2 acceptance, measured capacity and cost ceilings and an assigned incident lead before invitations. Confirm age eligibility and consent with qualified advice. Offer accessible onboarding, text alternatives, private support and withdrawal. Collect only approved aggregate completion, source accuracy, recovery and support measures. Document removal requests and retention limits.
+
+Proposed stages are 1–3 internal testers, 5–10 closed beta learners and 20–50 only after measured headroom and renewed authorization. Stop admissions immediately for leakage, incorrect authoritative grading, inaccessible critical paths, budget breaches or failed recovery. Preserve redacted evidence, isolate affected services, notify the approved incident lead and revalidate before reopening. Report attrition and disagreements without causal claims.
