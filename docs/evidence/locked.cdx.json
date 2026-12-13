@@ -7,7 +7,14 @@
       "type": "library",
       "name": "aiosqlite",
       "version": "0.22.1",
-      "purl": "pkg:pypi/aiosqlite@0.22.1"
+      "purl": "pkg:pypi/aiosqlite@0.22.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License"
+          }
+        }
+      ]
     },
     {
       "type": "library",
@@ -117,7 +124,14 @@
       "type": "library",
       "name": "colorama",
       "version": "0.4.6",
-      "purl": "pkg:pypi/colorama@0.4.6"
+      "purl": "pkg:pypi/colorama@0.4.6",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD License"
+          }
+        }
+      ]
     },
     {
       "type": "library",
@@ -162,7 +176,14 @@
       "type": "library",
       "name": "fsrs",
       "version": "6.3.4",
-      "purl": "pkg:pypi/fsrs@6.3.4"
+      "purl": "pkg:pypi/fsrs@6.3.4",
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT License"
+          }
+        }
+      ]
     },
     {
       "type": "library",
@@ -272,7 +293,14 @@
       "type": "library",
       "name": "httpx2-jsfetch",
       "version": "1.0",
-      "purl": "pkg:pypi/httpx2-jsfetch@1.0"
+      "purl": "pkg:pypi/httpx2-jsfetch@1.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ]
     },
     {
       "type": "library",

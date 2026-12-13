@@ -34,7 +34,21 @@ for package in packages:
     except metadata.PackageNotFoundError:
         info = {}
     label = info.get("License-Expression") or info.get("License", "")
-    add("pypi", name, version, label if len(label) < 120 else "")
+    if not label or len(label) >= 120:
+        # Optional platform wheels may be absent from this workstation.
+        with urllib.request.urlopen(
+            f"https://pypi.org/pypi/{name}/{version}/json", timeout=20
+        ) as response:
+            release = json.load(response)["info"]
+        if release["version"] != version:
+            raise ValueError("License lookup returned a different version")
+        classifiers = [
+            c.split(" :: ")[-1]
+            for c in release["classifiers"]
+            if c.startswith("License :: OSI Approved :: ")
+        ]
+        label = release.get("license_expression") or " / ".join(classifiers)
+    add("pypi", name, version, label)
     queries.append({"package": {"ecosystem": "PyPI", "name": name}, "version": version})
 
 for path, item in web.items():

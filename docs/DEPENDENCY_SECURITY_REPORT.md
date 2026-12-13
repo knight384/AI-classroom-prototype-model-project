@@ -1,8 +1,8 @@
-# Dependency security review · 2026-12-13
+# Dependency security review Â· 2026-12-13
 
 Run `apps/api/.venv/Scripts/python.exe tools/locked_inventory.py` from the root after locked sync. It inventories both lockfiles, checks Python releases via OSV, retrieves PyPI parent metadata and exits 1 on findings. Treat network errors as blocked. Separately run `npm.cmd audit --package-lock-only` in apps/web. Review unknown and compound licenses before distribution.
 
-The [CycloneDX inventory](evidence/locked.cdx.json) contains 363 unique package versions, including optional dependencies. Four lack license metadata. The [OSV and PyPI snapshot](evidence/pre-upgrade.json) covers 76 public Python releases. npm reported zero vulnerabilities (exit 0). Python reported four findings (exit 1). The returned records supplied no numeric severity. Engineering treats the memory safety and integrity risks as release blocking.
+The [CycloneDX inventory](evidence/locked.cdx.json) contains 363 unique package versions, including optional dependencies. Version-specific PyPI metadata filled four initially missing labels (aiosqlite 0.22.1 and fsrs 6.3.4 MIT, colorama 0.4.6 BSD family, httpx2-jsfetch 1.0 BSD-3-Clause). All 363 have labels. Verify exact license texts and redistribution obligations separately. The [OSV and PyPI snapshot](evidence/pre-upgrade.json) covers 76 public Python releases. npm reported zero vulnerabilities (exit 0). Python reported four findings (exit 1). The returned records supplied no numeric severity. Engineering treats the memory safety and integrity risks as release blocking.
 
 | PYSEC-2026 | Affected orjson versions inclusive | Exposure |
 |---|---|---|
