@@ -38,3 +38,18 @@ Integrated Chromium started its disposable environment at 17:17:58 IST after sta
 ## Queue and database faults after PR #26
 
 Windows Python 3.12.14 with disposable PostgreSQL 18.7 and SQLite. From apps/api with TEST_POSTGRES_DSN pointing only at the new test cluster, python -m pytest -q --tb=short tests/test_classroom_api.py tests/test_jobs.py tests/test_migration.py passed 31, zero failed or skipped in 136.01 s, exit 0. Includes simulated unclaimed overdue work through the signed API, queue recovery on claim, unavailable SQLite path with HTTP liveness, PostgreSQL worker lock disconnect, process interruption after claim and extraction, stale writes, duplicate receipt recovery, worker shutdown, provider timeout and rate limit with two attempts, and one-command owner saturation. No real provider or distributed fencing. [Signal interpretation](PRODUCTION_DEPLOYMENT_GUIDE.md)
+
+## Full post-merge local regression · 2026-12-13
+
+Tested application f0369d2 and generated types on Windows with the locked Python environment and a disposable PostgreSQL cluster. Opt-in drill c89ac1e ran separately on independent stores. The staged frontend matched every tracked web file ignoring line endings. Synthetic providers only. No changes to deadlines. Counts below are separate runs, never additive with focused tests.
+
+| Invocation | Result | Duration | Exit |
+|---|---|---:|---:|
+| python -m pytest -q --tb=short | 264 passed | 415.53 s | 0 |
+| npm run lint | Passed | 31.68 s | 0 |
+| npm run typecheck | Passed | 16.19 s | 0 |
+| npm run build | Passed | 26.35 s | 0 |
+| Playwright test --config playwright.config.ts --workers 1 | 24 passed | 1.7 min | 0 |
+| Playwright test --config playwright.integration.config.ts --workers 1 | 14 passed | 2.3 min | 0 |
+
+Zero reported failures or skips in each completed suite. Backend ran before browser tests. Frontend static verification overlapped backend work. Local logs outside Git under sibling work directory include p4-focused.log, p4-full.log, p4-dr5.log, pr26-standalone.log and pr26-integration.log. Ruff check and format check (155 files), experiments.export_openapi, openapi-typescript 7.13.0 comparison and static staging topology passed, exit 0. Git diff whitespace, relative Markdown files, selected credential patterns and restricted extensions checked across 15 paths. No findings. No independent security certification. GitHub CLI authentication failed locally. PR #26 checks predate these changes.
