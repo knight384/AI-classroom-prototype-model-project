@@ -8,6 +8,7 @@ import shutil
 import socket
 import sqlite3
 import subprocess
+import sys
 import tarfile
 import tempfile
 from contextlib import closing, contextmanager
@@ -266,7 +267,43 @@ def test_recovery(kind, tmp_path, monkeypatch, quiz_payload):
                 command.check(config)
             if folder == original and previous:
                 return run_case((kind, url), lambda: withdraw(url, previous[0]))
-            return run_case((kind, url), lambda: exercise(folder, url, previous))
+            result = run_case((kind, url), lambda: exercise(folder, url, previous))
+            if os.getenv("DR_ROLLBACK") == "1":
+                root = tmp_path / "previous"
+                if not root.exists():
+                    tree = subprocess.check_output(
+                        [
+                            "git",
+                            "-C",
+                            Path(__file__).resolve().parents[3],
+                            "archive",
+                            "43fc16942bc45093214b39a317cc48b799974d80:apps/api",
+                            "classroom",
+                        ]
+                    )
+                    with tarfile.open(fileobj=io.BytesIO(tree)) as tar:
+                        tar.extractall(root, filter="data")
+                receipt = (previous or result)[1]
+                subprocess.run(
+                    [
+                        sys.executable,
+                        Path(__file__).with_name("rollback_readback.py").resolve(),
+                        str(owner),
+                        str(receipt.lesson_id),
+                        str(other),
+                        folder / "graph",
+                        "completed" if previous else "accepted",
+                    ],
+                    cwd=root,
+                    env={
+                        **os.environ,
+                        "PYTHONPATH": str(root),
+                        "DR_SIGNING": secrets.token_hex(32),
+                    },
+                    check=True,
+                    timeout=90,
+                )
+            return result
 
     previous = run(original)
     if pg:

@@ -36,3 +36,9 @@ Same opt-in pytest command above, Windows Python 3.12, cryptography 50.0.2 AESGC
 | PostgreSQL 18.7 | 5656672 | 10.745 s | 12.674 s | 11.696 s |
 
 Only small synthetic archives generated in the current test process are supported. Test databases and decrypted files are local plaintext fixtures in pytest temporary directories. Never use real data. No key escrow, off-host storage, durable withdrawal journal, restart-independent decryption or production RPO/RTO is demonstrated.
+
+## Prior application readback
+
+From apps/api set $env:DR_ROLLBACK='1' and run the opt-in drill with DR_PG_BIN as above. Requires Git history for 43fc16942bc45093214b39a317cc48b799974d80. A separate interpreter loads that revision's classroom tree, with the unchanged lock and migrations. The test checks the module location, prior API readiness and absence of /health/queue, owner epochs, accepted checkpoint and 3/3 score before backup, then completed result after the current code restores and drains work. No simultaneous graph workers.
+
+First Git archive probe failed both cases in 33.69 s (exit 1) because the path was relative to apps/api. Explicit repository-root extraction passed 2 in 93.07 s, exit 0. SQLite 18163 bytes, snapshot age 0.235 s, restore and readback 8.663 s. PostgreSQL 5657159 bytes, age 11.633 s, restore and readback 20.834 s. This is compatible application readback only. Do not roll back a changed schema without a separately tested compatibility window. Isolate and forward-fix incompatible targets.
