@@ -1,0 +1,5 @@
+# Local measurement protocol
+
+Proposed baseline is one synthetic learner on Windows with loopback services and a single graph worker. Require zero lost submissions, zero cross-owner access and successful recovery before increasing load. Agree numerical service targets and resource budgets before scaling to 10, 50 or 100 simulated learners. Run separate cold and warm passes, timestamp admission, claim and completion, and sample host CPU, working set, database waits and storage growth. Record failures separately and calculate percentiles only on adequate samples.
+
+Historical trace measurements cover 77 and 80 requests in two failed scenarios. These samples are biased toward delays. They cannot establish sustainable capacity. [Measured timings](PHASE_3M_REPORT.md)

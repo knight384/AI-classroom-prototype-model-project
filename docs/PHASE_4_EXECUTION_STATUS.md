@@ -7,3 +7,5 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 4A audit at f4ebf50 found four Python advisories and zero npm findings. Both original SQLite cases passed in isolation (101.82 s, exit 0). Continue with candidate lock and recovery testing. [Dependency evidence](DEPENDENCY_SECURITY_REPORT.md)
 
 4B and 4C protocols prepared while 4A compatibility testing runs. Live service and device checks await authorization and access. Docker topology verified, runtime blocked.
+
+4D–4G review protocols prepared. Independent educational, security, privacy, accessibility, capacity, cost and real participant gates remain blocked.

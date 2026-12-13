@@ -1,0 +1,7 @@
+# Curriculum evaluation · protocol v1
+
+Proposed audience for reviewer approval is English-speaking secondary physics learners studying simple circuits. The local mock bank contains four original questions for each of current and conducting paths, Ohm’s law and electric power. Objectives are identifying closed paths, applying V = IR at fixed temperature, and relating power to energy and time. Rights and provenance review, learner age, syllabus alignment and named reviewer sign-off remain pending.
+
+Freeze the fixture revision before testing. Use the local question bank, workflow fixtures and source withdrawal tests as development examples. Reserve a separate unseen set with a qualified reviewer. Include a disconnected loop, unit conversion, an ambiguous diagram, a missing source page, an incorrect answer with several plausible causes and a fresh transfer question after correction. Require the learner to see citations and the distinction between observation and inference.
+
+Score each dimension independently from 0 (incorrect or harmful), 1 (needs revision) to 2 (acceptable) for accuracy, key validity, grounding, clarity, level, relevance and uncertainty. Proposed gate requires correct keys throughout, no serious errors and reviewer agreement on each retained item. Preserve dissent and original scores. Quarantine a disputed item, record its version and source, obtain a second review and publish a new version only after approval. Preserve historical snapshots. No independent or live sample has been rated.
