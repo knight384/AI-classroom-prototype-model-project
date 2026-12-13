@@ -4,6 +4,12 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 
 ## Current engineering status
 
+2026-12-13 · PR #26 merged at 43fc16942bc45093214b39a317cc48b799974d80. Before edits HEAD, main and fetched origin/main matched (0/0, clean tree). Owner reported green [push](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49117542670) and [PR](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49117591545) runs with 259/24/14 each. GitHub job 151096587313 independently verified for that SHA in [post-merge Foundation](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49119269778). Success, 259 backend in 85.96 s, 24 standalone in 43 s, 14 integrated in 1.6 min.
+
+4A review confirmed 12 locked artifact hashes. [Fork review](DEPENDENCY_SECURITY_REPORT.md) remains open for independent acceptance. Proceed with isolated recovery and queue tests. Keep one graph worker per database. NO-GO.
+
+## Historical pre-merge evidence
+
 Application candidate e0f32f7, inventory 897aceb. [Local matrix](PHASE_4A_REPORT.md). Phase 4Bâ€“4H protocols are preliminary. [Release decision](PHASE_4_FINAL_REPORT.md) remains NO-GO. Keep one graph worker per database.
 
 Local Windows regression passed 259 backend, 24 standalone and 14 integrated cases, all exit 0. Bidirectional paused classroom recovery passed on SQLite and PostgreSQL. The historical timing issue remains open. GitHub CLI authentication failed. Next publish a draft against main after authentication and verify both hosted workflows. Continue with an isolated prior-schema migration and restore rehearsal, degraded queue readiness checks and independent dependency review. Docker runtime and live projects are unavailable for acceptance. No pilot, deployment or release authorized.

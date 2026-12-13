@@ -13,4 +13,4 @@
 | Feature scope and pilot | Awaiting approval | Owner must decide podcast, OCR and advanced card scope before approving any cohort. Video deferred. [4G](PHASE_4G_REPORT.md) |
 | Release and incident ownership | Blocked | Owner must assign escalation roles and approve a specific tested build after all gates close. [4H](PHASE_4H_REPORT.md) |
 
-Local Windows evidence for the candidate includes 259 backend, 24 standalone and 14 integrated passes, all exit 0, plus bidirectional paused quiz recovery. The [dependency audit](DEPENDENCY_SECURITY_REPORT.md) found no remaining matches in its feeds. This does not resolve the independent security gate. No Phase 4 hosted outcome is recorded.
+Local Windows evidence for the candidate includes 259 backend, 24 standalone and 14 integrated passes, all exit 0, plus bidirectional paused quiz recovery. The [dependency audit](DEPENDENCY_SECURITY_REPORT.md) found no remaining matches in its feeds. This does not resolve the independent security gate. [PR #26 post-merge verification](PHASE_4_EXECUTION_STATUS.md) passed at 43fc169. Later changes require separate hosted checks.
