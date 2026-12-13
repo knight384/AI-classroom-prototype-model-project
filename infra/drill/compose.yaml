@@ -1,0 +1,101 @@
+# Only rendered by run.py with per-run, synthetic settings.
+x-runtime: &runtime
+  image: ${DR_NAME:?}-fixture:local
+  environment: &environment
+    APP_ENV: development
+    DRILL_ONLY: synthetic
+    PYTHONPATH: /fixture:/app
+    DATABASE_URL: postgresql+psycopg://drill:${DR_PASSWORD:?}@db/drill
+    SUPABASE_URL: https://auth.classroom.invalid
+    CLASSROOM_SIGNING_KEY: ${DR_SIGNING:?}
+  volumes:
+    - ${DR_DIR:?}/fixture:/fixture:ro
+    - ${DR_DIR:?}/keys:/keys:ro
+  depends_on:
+    checkpoint-init:
+      condition: service_completed_successfully
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+services:
+  db:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_DB: drill
+      POSTGRES_USER: drill
+      POSTGRES_PASSWORD: ${DR_PASSWORD:?}
+    volumes: [data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD","pg_isready","-h","127.0.0.1","-U","drill","-d","drill"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  migrations:
+    image: ${DR_NAME:?}-api:local
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://drill:${DR_PASSWORD:?}@db/drill
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["alembic","upgrade","head"]
+  checkpoint-init:
+    image: ${DR_NAME:?}-api:local
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://drill:${DR_PASSWORD:?}@db/drill
+      WORKER_CHECKPOINT_DSN: postgresql://drill:${DR_PASSWORD:?}@db/drill
+    command: ["python","-m","classroom.worker","--init-checkpoints"]
+  api:
+    <<: *runtime
+    command: ["python","/fixture/fixture.py","api"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready',timeout=2).close()"]
+      interval: 4s
+      timeout: 3s
+      retries: 30
+  worker:
+    <<: *runtime
+    command: ["python","/fixture/fixture.py","worker"]
+    deploy:
+      replicas: 1
+    stop_grace_period: 35s
+    healthcheck:
+      test: ["CMD","python","-c","import os,time,sys;sys.exit(time.time()-os.stat('/tmp/heartbeat').st_mtime > 10)"]
+      interval: 4s
+      timeout: 3s
+      retries: 10
+  web:
+    image: ${DR_NAME:?}-web:local
+    depends_on:
+      api:
+        condition: service_healthy
+      worker:
+        condition: service_healthy
+    volumes:
+      - ${DR_DIR:?}/keys:/keys
+      - ${DR_DIR:?}/provider.mjs:/provider.mjs:ro
+    command: ["node","--import","/provider.mjs","node_modules/next/dist/bin/next","start","-H","0.0.0.0","-p","3000"]
+    environment:
+      APP_ENV: development
+      AUTH_ENABLE_TEST_SIGNUPS: "false"
+      NEXT_PUBLIC_SUPABASE_URL: https://auth.classroom.invalid
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_browser_test
+      AUTH_APP_ORIGIN: http://127.0.0.1:${DR_PORT:?}
+      BACKEND_API_URL: https://api.classroom.invalid
+      BROWSER_INTEGRATION_DIR: /keys
+      BROWSER_API_PORT: "8000"
+    ports:
+      - "127.0.0.1:${DR_PORT:?}:3000"
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/auth/login').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 25
+volumes:
+  data:
+networks:
+  default:
+    internal: true

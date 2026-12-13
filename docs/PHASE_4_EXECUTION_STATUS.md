@@ -38,3 +38,4 @@ Inventory refresh checked 76 Python releases again at 11:47 UTC, zero matches, e
 Extended opt-in recovery test at f0369d2 verified stopped database and expired lease health transitions, 2 passed in 56.26 s, exit 0. See recovery guide. No gate closure for container staging.
 4B operator steps prepared. Project authorization, spending ceiling, controlled test mailboxes and physical device evidence remain open.
 2026-12-14 rollback readback after 7e2aa55 passed both local engines, 93.07 s, exit 0. Container rollback still blocked. See recovery guide for the failed archive attempt and correction.
+Disposable Docker harness prepared after 26ffa45. Static checks and two fixture checks passed. The next step is the host procedure in PRODUCTION_DEPLOYMENT_GUIDE.md. Container execution is blocked here by named pipe access. Live providers, independent reviews, distributed fencing, pilot and release gates remain open.
