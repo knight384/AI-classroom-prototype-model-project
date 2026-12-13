@@ -5,3 +5,23 @@ Close admissions, drain writes and confirm the sole worker has stopped. Snapshot
 Restore into new isolated targets with provider egress disabled. Validate checksums, schema compatibility and counts. Apply withdrawals and memory epochs before starting a worker. Verify a paused quiz resumes once, accepted scores survive, cross-owner reads fail and stale leases cannot publish. Compare a post-snapshot deletion with the restored source and all its derivatives. Fail closed if reconciliation is incomplete. Roll back only to a compatible build, otherwise forward-fix the isolated copy.
 
 Record snapshot age and time to verified service. Proposed drill targets for owner review are a 24-hour recovery point and four-hour recovery time. Both measurements remain open.
+
+## Opt-in synthetic rehearsal · Windows
+
+Use an isolated host with a trusted PostgreSQL 18.7 bin directory containing initdb, postgres and pg_ctl. Run from apps/api after locked sync. Supply DR_PG_BIN as the absolute directory, never a data directory. No existing database URL is needed.
+
+```powershell
+$env:DR_PG_BIN = Split-Path (Get-Command pg_ctl.exe).Source
+uv run --locked python -m pytest tests/restore_drill.py -qs --tb=short
+```
+
+The test initializes its own SCRAM loopback cluster with a random port and temporary credential. It stops the writer and server, copies the entire clean cluster into a new backup directory and verifies bytes. It reopens only the original to withdraw the source, then copies the backup to a separate empty target and starts that target. SQLite uses sqlite3 backup on both closed-writer stores with integrity and foreign key checks. Both use an in-memory list of subsequent withdrawals applied before job execution. Never expose a restored target before reconciliation. The fixture is synthetic and temporary. Do not use these unencrypted test copies or the in-memory ledger for production.
+
+| Engine | Backup including checks | Restore copy including checks | Restore through validation and shutdown |
+|---|---:|---:|---:|
+| SQLite 3.53.1 | 0.039 s | 0.043 s | 0.876 s |
+| PostgreSQL 18.7 | 5.887 s | 4.538 s | 7.055 s |
+
+2026-12-13, Python 3.12.14, 2 passed in 49.03 s, exit 0. Initial drill passed 2 in 28.78 s. An intermediate SCRAM attempt had 1 pass and 1 failure in 14.21 s (exit 1) because initdb treated stdin marker as a filename. Temporary password file correction passed both in 49.90 s before adding Alembic checks. Timings are single samples. No pg_dump binary was present. This proves same-version cold restoration only.
+
+Extended run after f0369d2, same command, 2 passed in 56.26 s (exit 0). Backup, restore copy, total validation respectively in seconds were 0.038, 0.041, 1.583 on SQLite and 3.882, 3.900, 7.159 on PostgreSQL. With PostgreSQL stopped a new API instance reported live 200, ready 503 and queue 503. Both restored stores had ready 200 and queue 503 after forced lease expiry, then 200 on both after recovery. Probes use separate app lifespans. In-process connection pool reconnection during failover remains unverified.

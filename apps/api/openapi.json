@@ -3728,6 +3728,35 @@
         "summary": "Health"
       }
     },
+    "/health/queue": {
+      "get": {
+        "description": "Detect overdue work independently of API readiness. Idle is not a heartbeat.",
+        "operationId": "queue_health_health_queue_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Queue Health"
+      }
+    },
     "/health/ready": {
       "get": {
         "operationId": "readiness_health_ready_get",

@@ -2,7 +2,7 @@ import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import httpx
@@ -37,7 +37,7 @@ from classroom.storage.commands import ClassroomCommands
 from classroom.storage.contracts import StorageError
 from classroom.storage.database import open_business_database
 from classroom.storage.jobs import JobRepository
-from classroom.storage.models import IdempotencyRecord, Quiz
+from classroom.storage.models import IdempotencyRecord, Job, Quiz
 from classroom.tutor import ProviderFactory
 
 logger = logging.getLogger("classroom.http")
@@ -212,6 +212,34 @@ def create_app(
         except (SQLAlchemyError, TimeoutError):
             pass
         return error_response(request, 503, "not_ready", "Classroom API is unavailable.")
+
+    @app.get("/health/queue", response_model=Health, responses={503: {"model": ErrorBody}})
+    async def queue_health(request: Request) -> Health | JSONResponse:
+        """Detect overdue work independently of API readiness. Idle is not a heartbeat."""
+        state = request.app.state
+        try:
+            if getattr(state, "verifier", None) and state.classroom_reads:
+                async with asyncio.timeout(2), state.classroom_sessions() as session:
+                    cutoff = datetime.now(UTC)
+                    stalled = await session.scalar(
+                        select(Job.id)
+                        .where(
+                            ((Job.state == "running") & (Job.lease_until <= cutoff))
+                            | (
+                                (Job.state == "queued")
+                                & (
+                                    Job.scheduled_at
+                                    <= cutoff - timedelta(seconds=config.worker_lease_seconds)
+                                )
+                            )
+                        )
+                        .limit(1)
+                    )
+                    if stalled is None:
+                        return Health()
+        except (SQLAlchemyError, TimeoutError):
+            pass
+        return error_response(request, 503, "queue_degraded", "Queue health is unavailable.")
 
     app.add_middleware(ClassroomBodyLimit)
     app.add_middleware(

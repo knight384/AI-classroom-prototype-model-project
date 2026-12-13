@@ -202,7 +202,9 @@ def test_clear_and_inactive_jobs_do_not_invoke_provider(business_db, quiz_payloa
     run_case(business_db, run)
 
 
-@pytest.mark.parametrize("failure", [Outcome.NETWORK, Outcome.AUTHENTICATION])
+@pytest.mark.parametrize(
+    "failure", [Outcome.NETWORK, Outcome.AUTHENTICATION, Outcome.TIMEOUT, Outcome.RATE_LIMIT]
+)
 def test_worker_retry_policy_and_exhaustion(business_db, quiz_payload, failure):
     async def run():
         owner = uuid4()
@@ -229,7 +231,7 @@ def test_worker_retry_policy_and_exhaustion(business_db, quiz_payload, failure):
                 assert job.state == JobState.FAILED and job.failure == "authentication"
                 assert provider.calls == ["teach"]
                 return
-            assert job.failure == "network" and job.state == JobState.QUEUED
+            assert job.failure == failure.value and job.state == JobState.QUEUED
             assert job.scheduled_at > now() - timedelta(seconds=1)
             async with sessions.begin() as session:
                 await session.execute(update(Job).values(scheduled_at=now()))
