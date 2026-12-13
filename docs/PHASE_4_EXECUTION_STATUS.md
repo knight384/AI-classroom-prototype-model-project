@@ -2,7 +2,15 @@
 
 Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a90513dd1688a7aee2065e3f843534122`. On 2026-12-13 the clean Phase 3 branch and main matched freshly fetched origin/main (0/0). The supplied [Foundation evidence](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48866696361) records 259 backend tests in 97.13 s, 24 standalone cases in 41.9 s and 14 integrations in 1.5 min. Earlier Windows backend regression had 257 passes and two timeouts. Both isolated reruns passed. Root cause remains open.
 
-4A in progress. Recheck dependencies, licensing, recovery and isolated regression. All acceptance gates in [the brief](PHASE_4_MASTER_REQUIREMENTS.md) remain open. Keep one graph worker per database. Video is deferred. Podcasts, OCR, advanced cards, independent draft editing and curriculum scope await owner decisions. Proposed initial scope covers the three circuit topics and verified text workflows only. Real pilot and production are blocked.
+## Current engineering status
+
+Application candidate e0f32f7, inventory 897aceb. [Local matrix](PHASE_4A_REPORT.md). Phase 4B–4H protocols are preliminary. [Release decision](PHASE_4_FINAL_REPORT.md) remains NO-GO. Keep one graph worker per database.
+
+Local Windows regression passed 259 backend, 24 standalone and 14 integrated cases, all exit 0. Bidirectional paused classroom recovery passed on SQLite and PostgreSQL. The historical timing issue remains open. GitHub CLI authentication failed. Next publish a draft against main after authentication and verify both hosted workflows. Continue with an isolated prior-schema migration and restore rehearsal, degraded queue readiness checks and independent dependency review. Docker runtime and live projects are unavailable for acceptance. No pilot, deployment or release authorized.
+
+## Earlier checkpoints
+
+4A started. Recheck dependencies, licensing, recovery and isolated regression. All acceptance gates in [the brief](PHASE_4_MASTER_REQUIREMENTS.md) remain open. Keep one graph worker per database. Video is deferred. Podcasts, OCR, advanced cards, independent draft editing and curriculum scope await owner decisions. Proposed initial scope covers the three circuit topics and verified text workflows only. Real pilot and production are blocked.
 
 4A audit at f4ebf50 found four Python advisories and zero npm findings. Both original SQLite cases passed in isolation (101.82 s, exit 0). Continue with candidate lock and recovery testing. [Dependency evidence](DEPENDENCY_SECURITY_REPORT.md)
 

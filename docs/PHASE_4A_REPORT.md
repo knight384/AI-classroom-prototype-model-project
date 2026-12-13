@@ -14,3 +14,21 @@ The initial Windows retest used Python 3.12.14 and the original 90-second checkp
 | Checkpoint restart and rollback | test_checkpoint.py and test_classroom_workflow.py, fresh thread per case | Multiple graph writers remain unsupported |
 
 For a trusted disposable environment, set CHECKPOINT_WRITER_PYTHON to the absolute previous locked interpreter and use the candidate interpreter to run `-m pytest tests/test_classroom_workflow.py -k classroom_restart` with TEST_POSTGRES_DSN pointing to the disposable cluster. Reverse interpreters to test rollback. Require unchanged lesson identity, three correct answers and zero observations after restart. No business schema change is planned. Backup restoration, account erasure and degraded queue readiness remain open.
+
+## Local candidate e0f32f7 · 2026-12-13
+
+| Windows check | Result |
+|---|---|
+| Python 3.12.14 candidate installation and repeat offline locked sync | Clean environment installed 75 packages. Repeat sync and uv pip check exit 0 |
+| Backend, SQLite and disposable PostgreSQL 18.7 | 259 passed, 0 failed, 0 skipped, 1605.58 s, exit 0 |
+| Paused classroom baseline writer to candidate reader | 2 passed, 17 deselected, 61.82 s, exit 0 |
+| Paused classroom candidate writer to baseline reader | 2 passed, 17 deselected, 106.93 s, exit 0 |
+| Ruff lint and formatting, lock check, OpenAPI and generated TypeScript comparison | Passed. Regenerated TypeScript matched ignoring line endings, exit 0 |
+| ESLint, TypeScript, Next.js 16.4.6 production build | Each exited 0 |
+| Standalone Chromium, one worker | 24 passed, 0 failed or skipped, 3.8 min, exit 0 |
+
+Both directions exercised both engines with distinct processes and preserved lesson identity, score 3/3 and zero observations without provider regeneration. The disposable PostgreSQL quiz service ran 17:04:44–17:08:20 IST before the repository environment changed at 17:09:39. Basic checkpoint experiments also resumed in both directions. These synthetic checkpoints do not prove historical backup restoration. No schema change. The frontend staging copy matched all tracked web files after line ending normalization. Signed test sessions use synthetic services. No test deadlines changed.
+
+The original subprocess stalls did not recur in the full backend run. There is no established root cause. Host CIM resource counters were inaccessible. Complete per-process utilization, failure-time DB health and traces remain unavailable. Preserve the previous failures. Capture start, ready, exit and queue timestamps on recurrence before proposing deadline changes.
+
+Integrated Chromium started its disposable environment at 17:17:58 IST after standalone teardown. All 14 scenarios passed in 5.5 min, zero failed or skipped, exit 0. One Playwright worker, local gateway, test API and synthetic provider. Includes memory clearing, interrupted setup isolation and authoritative exam submission. No live service evidence.
