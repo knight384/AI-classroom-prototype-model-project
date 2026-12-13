@@ -1,0 +1,19 @@
+{
+  "python": "3.12.14",
+  "platform": "Windows",
+  "fsrs": "6.3.4",
+  "new_card_good": {
+    "samples": 1000,
+    "cpu_seconds": 0.03125,
+    "median_us": 25.9,
+    "p95_us": 34.4,
+    "p99_us": 71.597
+  },
+  "four_question_snapshot": {
+    "samples": 1000,
+    "cpu_seconds": 0.515625,
+    "median_us": 501.3,
+    "p95_us": 697.37,
+    "p99_us": 1146.865
+  }
+}

@@ -11,3 +11,5 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 4D–4G review protocols prepared. Independent educational, security, privacy, accessibility, capacity, cost and real participant gates remain blocked.
 
 4H preliminary decision is NO-GO. Review [the gate matrix](PHASE_4_FINAL_REPORT.md). Checkpoint compatibility and regression evidence are being collected separately.
+
+Offline 4F microbenchmark verified on Windows (exit 0). [Performance evidence](PERFORMANCE_BENCHMARK_REPORT.md). Service capacity remains open.
