@@ -4,9 +4,9 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 
 ## Current engineering status
 
-2026-12-13 · PR #26 merged at 43fc16942bc45093214b39a317cc48b799974d80. Before edits HEAD, main and fetched origin/main matched (0/0, clean tree). Owner reported green [push](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49117542670) and [PR](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49117591545) runs with 259/24/14 each. GitHub job 151096587313 independently verified for that SHA in [post-merge Foundation](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49119269778). Success, 259 backend in 85.96 s, 24 standalone in 43 s, 14 integrated in 1.6 min.
+2026-12-13 - PR #26 merged at 43fc16942bc45093214b39a317cc48b799974d80. Before edits HEAD, main and fetched origin/main matched (0/0, clean tree). Owner reported green [push](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49117542670) and [PR](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49117591545) runs with 259/24/14 each. GitHub job 151096587313 independently verified for that SHA in [post-merge Foundation](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49119269778). Success, 259 backend in 85.96 s, 24 standalone in 43 s, 14 integrated in 1.6 min.
 
-4A review confirmed 12 locked artifact hashes. [Fork review](DEPENDENCY_SECURITY_REPORT.md) remains open for independent acceptance. Proceed with isolated recovery and queue tests. Keep one graph worker per database. NO-GO.
+4A review confirmed 12 locked artifact hashes. [Fork review](DEPENDENCY_SECURITY_REPORT.md) remains open for independent acceptance. [Recovery](DISASTER_RECOVERY_GUIDE.md) passed both engines. Focused queue, API and migration checks passed 31 in 136.01 s (exit 0), including timeout and rate-limit exhaustion. Full regression in progress. Keep one graph worker per database. NO-GO.
 
 ## Historical pre-merge evidence
 

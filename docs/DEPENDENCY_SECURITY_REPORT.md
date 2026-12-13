@@ -1,4 +1,4 @@
-# Dependency security review Â� 2026-12-13
+# Dependency security review · 2026-12-13
 
 Run `apps/api/.venv/Scripts/python.exe tools/locked_inventory.py` from the root after locked sync. It inventories both lockfiles, checks Python releases via OSV, retrieves PyPI parent metadata and exits 1 on findings. Treat network errors as blocked. Separately run `npm.cmd audit --package-lock-only` in apps/web. Review unknown and compound licenses before distribution.
 

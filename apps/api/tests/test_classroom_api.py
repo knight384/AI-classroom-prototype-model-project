@@ -169,10 +169,23 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert (await send("GET", path)).json()["status"] == "queued"
                 assert not provider.calls
                 assert (await send("GET", path, user=other)).status_code == 404
+                assert (await client.get("/health/queue")).status_code == 200
+                async with sessions.begin() as session:
+                    await session.execute(
+                        update(Job)
+                        .where(Job.lesson_id == UUID(first_id))
+                        .values(
+                            scheduled_at=now() - timedelta(seconds=options.worker_lease_seconds + 1)
+                        )
+                    )
+                assert (await client.get("/health/queue")).status_code == 503
+                assert (await client.get("/health/ready")).status_code == 200
+                assert (await send("GET", path)).json()["status"] == "queued"
                 jobs = JobRepository(sessions)
                 worker = Worker(jobs, engine, options, probe, note_provider)
                 lease = await jobs.claim(worker.identity, 60)
                 assert (await send("GET", path)).json()["status"] == "generating"
+                assert (await client.get("/health/queue")).status_code == 200
                 await worker.execute(lease)
 
                 view = (await send("GET", path)).json()
@@ -742,3 +755,27 @@ def test_retry_rate_and_checkpoint_loss(business_db, quiz_payload, signer):
                 assert limited.status_code == 429 and limited.headers["retry-after"] == "60"
 
     run_case(business_db, run)
+
+
+def test_database_outage_keeps_liveness(tmp_path):
+    async def run():
+        options = Settings(
+            supabase_url=ORIGIN,
+            classroom_signing_key="12" * 32,
+            database_url=f"sqlite+aiosqlite:///{tmp_path.as_posix()}/missing/data.sqlite",
+        )
+        app = create_app(options)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://test"
+            ) as client,
+        ):
+            assert app.state.verifier and app.state.classroom_reads
+            assert (await client.get("/health/live")).status_code == 200
+            for route in ("ready", "queue"):
+                response = await client.get("/health/" + route)
+                assert response.status_code == 503
+                assert "sqlite" not in response.text
+
+    asyncio.run(run())
