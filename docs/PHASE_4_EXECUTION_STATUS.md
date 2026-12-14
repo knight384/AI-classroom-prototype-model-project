@@ -4,6 +4,28 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 
 ## Current engineering status
 
+Phase 4C synthetic infrastructure engineering is complete. Owner Docker results were 2/2 focused, 14/14 full and 16/16 recovery entries including Linux preflight and both rollback checks, with eight scoped cleanup entries removed. [Evidence and limitations](PHASE_4C_REPORT.md). Next prepare draft PR #28 for owner publication. No deployment or pilot. One graph worker per database.
+
+## Earlier checkpoints before successful host recovery
+
+2026-12-14. At cf69f8f97777666c1cd0445da8741f3b8609b0f3 the owner reports the corrected Linux Docker pair passed 2 in 16.8 s and the full run passed 14 in 2.2 min, both exit 0. [Run evidence](PHASE_4C_REPORT.md) distinguishes local zone files from host-reported output. No browser rerun required for separate recovery tooling. Next verify encrypted container restore and compatible image rollback. One graph worker per database. Production NO-GO.
+
+PR #28 local review checkpoint 624734c. [Recovery verification](PHASE_4C_REPORT.md) passed 20 drill tests and 2 separate native rollback regressions, exit 0. The sandbox failed before Docker startup with named-pipe permission denied. Next run the [single host command](DISASTER_RECOVERY_GUIDE.md#phase-4c-synthetic-docker-recovery-and-rollback) and review its sanitized report for restored application data, both image transitions and cleanup. No publication or merge. Video deferred. OCR and podcast decisions remain open.
+
+## Second run history
+
+2026-12-14. Second host run at 470f2d8 verified ingress publication and both host probes. Owner reports 12 passed and 2 failed in 5.3 min, exit 1. [Investigation](PHASE_4C_REPORT.md) reproduced both failures in a controlled timezone environment. Linux dependency correction 139b559. Sandbox denied named-pipe access. Next run the focused pair, then the complete 14-case host verification using the [deployment guide](PRODUCTION_DEPLOYMENT_GUIDE.md). Do not advance to container restore or rollback until that passes. NO-GO remains in effect.
+
+## First Docker run history
+
+2026-12-14. First host run at 67189abc1a63024d0d8978feb713228f2415a148 partially succeeded and ended with exit 1. Only CSV parsing passed. All 13 browser cases encountered connection refusal. [Operational evidence and diagnosis](PHASE_4C_REPORT.md). Correction 7383b46abc6c23a3740873f3c9d4a9f75fcfb00d passed 13 focused tests in 40.46 s, exit 0. Docker Desktop permission denied in the sandbox, exit 1. Next run the [host procedure](PRODUCTION_DEPLOYMENT_GUIDE.md) once from the repository root. Require an effective loopback binding, both host probes and a complete signed 14-case result. Keep container encrypted restoration and deployment rollback separate and open. NO-GO.
+
+## Before the first host run
+
+2026-12-14. PR #27 merged at d5a5d4bbefc3826b885fcee552b34134a2d7c0c5. Clean development branch, main and local origin/main matched (0/0). Owner confirmed two pre-merge successes and [post-merge Foundation](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49147694108) with 264 backend in 59.58 s, 24 standalone in 41.9 s and 14 integrated in 1.4 min. Host Docker Desktop recovered. Sandbox named pipe permission denied, exit 1. No daemon mutations. [Encrypted drill](DISASTER_RECOVERY_GUIDE.md) passed on both engines in one run. Production remains NO-GO.
+
+## PR #26 history
+
 2026-12-13 - PR #26 merged at 43fc16942bc45093214b39a317cc48b799974d80. Before edits HEAD, main and fetched origin/main matched (0/0, clean tree). Owner reported green [push](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49117542670) and [PR](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49117591545) runs with 259/24/14 each. GitHub job 151096587313 independently verified for that SHA in [post-merge Foundation](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49119269778). Success, 259 backend in 85.96 s, 24 standalone in 43 s, 14 integrated in 1.6 min.
 
 4A review confirmed 12 locked artifact hashes. [Fork review](DEPENDENCY_SECURITY_REPORT.md) remains open for independent acceptance. [Recovery](DISASTER_RECOVERY_GUIDE.md) passed both engines. Focused queue, API and migration checks passed 31 in 136.01 s (exit 0), including timeout and rate-limit exhaustion. Full local regression passed. Application f0369d2, opt-in drill c89ac1e, documentation checkpoint 1458e17a9ba0f8166d8d55f8725636364d58c042. [Commands, timings and logs](PHASE_4A_REPORT.md). Docker runtime, independent security review, live access and [release gates](PHASE_4_FINAL_REPORT.md) remain open. Next publish the local branch for draft review after GitHub authentication, verify the exact hosted SHA and run the private container drill on a Docker-enabled host. No public release or real learner authorization. Keep one graph worker per database. NO-GO.
@@ -33,3 +55,8 @@ Inventory refresh checked 76 Python releases again at 11:47 UTC, zero matches, e
 4C local drill after fc95b1f passed 2 in 49.03 s, exit 0. [Recovery evidence](DISASTER_RECOVERY_GUIDE.md). Docker Linux pipe still missing. Next check worker faults and regression.
 Extended opt-in recovery test at f0369d2 verified stopped database and expired lease health transitions, 2 passed in 56.26 s, exit 0. See recovery guide. No gate closure for container staging.
 4B operator steps prepared. Project authorization, spending ceiling, controlled test mailboxes and physical device evidence remain open.
+2026-12-14 rollback readback after 7e2aa55 passed both local engines, 93.07 s, exit 0. Container rollback still blocked. See recovery guide for the failed archive attempt and correction.
+Disposable Docker harness prepared after 26ffa45. Static checks and two fixture checks passed. The next step is the host procedure in PRODUCTION_DEPLOYMENT_GUIDE.md. Container execution is blocked here by named pipe access. Live providers, independent reviews, distributed fencing, pilot and release gates remain open.
+2026-12-14 local harness checkpoint 30af87a9fc4bdc0df3f36dfe586426b03282f633 on feature/phase-4-production-readiness. Native regression passed 264/24/14. See PHASE_4C_REPORT.md for timings, commands and limitations. Preserve video deferral, pending podcast and OCR decisions, physical voice and live-service gates. Next verify the disposable runner in an authorized Docker terminal, then separately test container restoration and rollback.
+2026-12-14 local checks for 139b559 and 553acb6 passed 264 backend, 24 isolated standalone and 14 integrated cases, all exit 0. See Phase 4C report for the negative controls and inherited-environment failure. No new Docker resources or hosted results. Next run infra/drill/run.py --run --focused then --run on the authorized Windows host.
+2026-12-14 · aeadc7b preserves sanitized API timezone evidence in both focused and full runs. 15 local drill tests passed in 24.48 s, exit 0. Network unchanged. Sandbox pipe denied. Next run the focused pair and, on success, the full host suite per the deployment guide. Container acceptance remains open.

@@ -1,3 +1,4 @@
+import { observeDrill } from "./drill-evidence";
 import { randomUUID } from "node:crypto";
 import { expect, test as base, type Browser, type Page } from "@playwright/test";
 
@@ -39,7 +40,12 @@ export async function withDisposableLearner(
   }
 }
 
-export const test = base.extend<{ learnerEmail: string }>({
+export const test = base.extend<{ learnerEmail: string; drillEvidence: void }>({
+  drillEvidence: [async ({ page }, runTest, info) => {
+    const folder = process.env.DRILL_EVIDENCE;
+    const finish = folder ? observeDrill(page, info, folder) : null;
+    try { await runTest(); } finally { await finish?.(); }
+  }, { auto: !!process.env.DRILL_EVIDENCE }],
   learnerEmail: async ({ browser, baseURL }, runTest) => withDisposableLearner(browser, baseURL, runTest),
 });
 

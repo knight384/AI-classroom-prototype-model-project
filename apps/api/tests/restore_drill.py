@@ -1,12 +1,15 @@
 """Opt-in synthetic cold recovery. Never consumes an existing database URL."""
 
 import hashlib
+import io
 import os
 import secrets
 import shutil
 import socket
 import sqlite3
 import subprocess
+import sys
+import tarfile
 import tempfile
 from contextlib import closing, contextmanager
 from datetime import timedelta
@@ -18,6 +21,8 @@ import httpx
 import pytest
 from alembic import command
 from alembic.config import Config
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from sqlalchemy import func, select, update
 from test_persistence import INI, run_case
 from workflow_support import WorkflowProvider, answers_for
@@ -97,6 +102,31 @@ def snapshot(source, target, pg):
                 assert dst.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
                 assert not dst.execute("PRAGMA foreign_key_check").fetchall()
     print(target.name, round(perf_counter() - start, 3))
+
+
+def seal(folder, archive, key, context):
+    # Small, locally generated cold fixtures only. No external archive input.
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        tar.add(folder, arcname="snapshot")
+    nonce = os.urandom(12)
+    with archive.open("xb") as output:
+        output.write(nonce + AESGCM(key).encrypt(nonce, buffer.getvalue(), context))
+
+
+def unseal(blob, target, key, context):
+    data = AESGCM(key).decrypt(blob[:12], blob[12:], context)
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tar:
+        if any(not (member.isfile() or member.isdir()) for member in tar):
+            raise ValueError("unexpected archive entry")
+        target.mkdir()
+        tar.extractall(target, filter="data")
+    return target / "snapshot"
+
+
+def require_withdrawals(records, expected):
+    if records != [expected]:
+        raise RuntimeError("withdrawal reconciliation incomplete")
 
 
 @pytest.mark.parametrize("kind", ["sqlite", "postgres"])
@@ -191,7 +221,7 @@ def test_recovery(kind, tmp_path, monkeypatch, quiz_payload):
             assert await memory.get_epoch(other) == 0
             assert not await docs.list_documents(other)
             assert (await docs.page(owner, doc.id, 1)).text == "Current and voltage."
-            assert withdrawals == [(owner, doc.id)]
+            require_withdrawals(withdrawals, (owner, doc.id))
             await docs.delete(*withdrawals[0])
             assert not await docs.list_documents(owner)
             async with sessions.begin() as session:
@@ -237,14 +267,73 @@ def test_recovery(kind, tmp_path, monkeypatch, quiz_payload):
                 command.check(config)
             if folder == original and previous:
                 return run_case((kind, url), lambda: withdraw(url, previous[0]))
-            return run_case((kind, url), lambda: exercise(folder, url, previous))
+            result = run_case((kind, url), lambda: exercise(folder, url, previous))
+            if os.getenv("DR_ROLLBACK") == "1":
+                root = tmp_path / "previous"
+                if not root.exists():
+                    tree = subprocess.check_output(
+                        [
+                            "git",
+                            "-C",
+                            Path(__file__).resolve().parents[3],
+                            "archive",
+                            "43fc16942bc45093214b39a317cc48b799974d80:apps/api",
+                            "classroom",
+                        ]
+                    )
+                    with tarfile.open(fileobj=io.BytesIO(tree)) as tar:
+                        tar.extractall(root, filter="data")
+                receipt = (previous or result)[1]
+                subprocess.run(
+                    [
+                        sys.executable,
+                        Path(__file__).with_name("rollback_readback.py").resolve(),
+                        str(owner),
+                        str(receipt.lesson_id),
+                        str(other),
+                        folder / "graph",
+                        "completed" if previous else "accepted",
+                    ],
+                    cwd=root,
+                    env={
+                        **os.environ,
+                        "PYTHONPATH": str(root),
+                        "DR_SIGNING": secrets.token_hex(32),
+                    },
+                    check=True,
+                    timeout=90,
+                )
+            return result
 
     previous = run(original)
     if pg:
         run_case((kind, dsn), lambda: signals(os.environ["DATABASE_URL"], 503, 503))
-    snapshot(original, backup, pg)
+    snapshot_at = perf_counter()
+    key = AESGCM.generate_key(bit_length=256)
+    context = f"disposable:{kind}:{uuid4()}".encode()
+    archive = tmp_path / "cold.aead"
+    with tempfile.TemporaryDirectory(dir=tmp_path) as scratch:
+        stage = Path(scratch) / "snapshot"
+        snapshot(original, stage, pg)
+        seal(stage, archive, key, context)
+    blob = archive.read_bytes()
+    print(kind, "bytes", len(blob), "sealed", round(perf_counter() - snapshot_at, 3))
+    denied = tmp_path / "denied"
+    for bad, secret, aad in [
+        (blob[:-1] + bytes([blob[-1] ^ 1]), key, context),
+        (blob[:-8], key, context),
+        (blob, os.urandom(32), context),
+        (blob, key, b"other"),
+    ]:
+        with pytest.raises(InvalidTag):
+            unseal(bad, denied, secret, aad)
+        assert not denied.exists()
+    with pytest.raises(RuntimeError, match="reconciliation incomplete"):
+        require_withdrawals(withdrawals, (owner, previous[0].id))
     run(original, previous)
     start = perf_counter()
-    snapshot(backup, restored, pg)
+    print("age", round(start - snapshot_at, 3))
+    folder = unseal(archive.read_bytes(), backup, key, context)
+    snapshot(folder, restored, pg)
     run(restored, previous)
     print("validated", round(perf_counter() - start, 3))

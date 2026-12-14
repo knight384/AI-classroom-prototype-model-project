@@ -1,5 +1,13 @@
 # Private staging runbook
 
+## Image review
+
+The [owner evidence](PHASE_4C_REPORT.md) covers focused 2/2, full 14/14 and successful isolated encrypted restoration with prior and current image readbacks. No repeat is required for documentation changes. The prior image is UTC-only. Keep one graph worker per database.
+
+The staging API recipe sets UV_NO_DEV=1 for locked sync. Only the disposable fixture explicitly installs the development group. The web builder installs development tools and prunes them before copying node_modules into the non-root runtime. The recipes do not intentionally install test groups in runtime images. No installed-package census or vulnerability scan of these removed images was performed. Verify final contents independently, including transitive tools, the retained uv binary and copied .next cache. Pin base images by digest and review image provenance and patching before promotion.
+
+## Staging procedure
+
 From the project root run the static verifier. After Docker becomes available, supply a private ignored environment file pointing exclusively to new disposable databases. Inspect its targets before running the initialization services. The example file describes required names. Use a unique Compose project and loopback only.
 
 ```powershell
@@ -18,3 +26,53 @@ Verify migration and checkpoint initializers exited successfully before API and 
 Probe GET /health/live for HTTP process availability and GET /health/ready for configured classroom reads and access to the quiz and receipt tables. GET /health/queue separately returns 503 on missing prerequisites, SQL failure, two-second timeout, an expired running lease or unclaimed due work overdue by one configured worker lease (default 60 seconds). It exposes no payloads, identifiers or counts. Queue 200 only means no such stall was observed. Future retries and idle queues do not prove worker availability. Monitor the sole worker process separately. Do not restart a healthy API or start a second worker on queue alarms.
 
 On degradation pause new generation admission operationally, preserve receipts, confirm database connectivity and verify that the old graph worker is stopped before replacement. Check job recovery and the latest confirmed submission before reopening. Never clear job tables. Escalate sustained backlog or repeated provider errors to the operations owner. Alert delivery and hard admission controls still require staging verification.
+
+## Disposable Docker Desktop verification only
+
+Use the separate infra/drill runner from outputs in a Docker-authorized Windows PowerShell terminal on the verified machine. Use a private workstation with no untrusted local users. The existing sibling test copy and Chromium cache were verified against the checked-out web sources. No staging .env or external credentials are needed. Do not paste environment files or private Docker logs.
+
+```powershell
+$env:DRILL_WEB_TESTS = (Resolve-Path ../work/phase3m-final-web).Path
+$env:PLAYWRIGHT_BROWSERS_PATH = (Resolve-Path ../work/playwright-browsers).Path
+$python = (Resolve-Path apps/api/.venv/Scripts/python.exe).Path
+& $python infra/drill/run.py --check
+if ($LASTEXITCODE) { throw "Configuration failed" }
+& $python infra/drill/run.py --run
+if ($LASTEXITCODE) { throw "Inspect the last completed step and project label" }
+```
+
+On another checkout install the locked frontend and Playwright Chromium locally, leave DRILL_WEB_TESTS unset and use the default Playwright cache. The runner selects desktop-linux explicitly, prints the classdr project ID and an available loopback port, samples current resource consumption and checks for name collisions before building. The API and worker share the staging API recipe. A separate test image adds locked dev dependencies. Only the drill mounts fixture modules and synthetic authentication. The development API verifies signed test tokens from a runtime public key. Do not use these fixtures on a shared service. The ephemeral credentials grant access to disposable data only.
+
+Expect seven containers, two dedicated networks and one new data volume. DB, both serial initializers, API, one worker and web remain internal. Only ingress joins the additional project bridge. It reuses the Node image and forwards unchanged TCP traffic to web:3000. Only its port 3000 is published on the selected Windows 127.0.0.1 port. In Compose status look for the host mapping on ingress. The web row itself can legitimately say 3000/tcp.
+
+The check command only renders configuration. The run command inspects the running ingress binding after startup and again just before Playwright. Each check requires exactly the requested IPv4 loopback binding and a direct host HTTP 200 with expected HTML at / and /auth/login. No proxy or redirect is followed. Transport retries are bounded to 20 seconds per route. The same port sets AUTH_APP_ORIGIN and BROWSER_WEB_PORT. A failed check prevents Playwright from running. Do not substitute a different port or open a wildcard host binding.
+
+On failure inspect logs/drill/PROJECT_ID.json in the repository. The runner saves the stage, expected origin, effective port map, selected service status fields and a safe failure class or exit code before cleanup. Do not share raw inspect output, environment files, cookies, private traces or credentials.
+
+ Inspect image identifiers and non-root users. The local runner checks worker admission contention without running another worker, graceful stop, a local console alert, database outage and reconnection, API restart and signed Playwright scenarios. Its alert is part of the drill only. Health checks sample the worker admission heartbeat even when no jobs exist. Collect elapsed seconds, stats and aggregated job times locally. No image push or external alerts.
+
+The finally block runs project-specific Compose down with volumes and removes only uniquely tagged images with matching labels. Shared cache and PostgreSQL base images remain. After abnormal interruption inspect docker ps -a, docker volume ls and docker network ls using --filter "label=com.docker.compose.project=EXACT_DRILL_ID". Inspect image tags with docker image ls --filter "label=classroom.drill=EXACT_DRILL_ID". Verify each resource label and exact project ID against the run log before any manual cleanup. Never prune globally. Do not touch another project's resources. A stopped drill without completed teardown is an unresolved cleanup task.
+
+## Verify the timezone correction after the second run
+
+Run in a Docker-authorized Windows PowerShell terminal from outputs. Keep the same version-matched browser test copy, including drill-evidence.ts and learner.ts. The runner checks source equality. The command below invokes exactly two scenarios first. On success run one full suite. Each invocation uses a new isolated Compose project and the same scoped cleanup. Neither uses live identity or AI credentials.
+
+```powershell
+$env:DRILL_WEB_TESTS = (Resolve-Path ../work/phase3m-final-web).Path
+$env:PLAYWRIGHT_BROWSERS_PATH = (Resolve-Path ../work/playwright-browsers).Path
+$python = (Resolve-Path apps/api/.venv/Scripts/python.exe).Path
+& $python infra/drill/run.py --check --focused
+if ($LASTEXITCODE) { throw "Check failed" }
+& $python infra/drill/run.py --run --focused
+if ($LASTEXITCODE) { throw "Inspect the focused project diagnostics before proceeding" }
+& $python infra/drill/run.py --run
+if ($LASTEXITCODE) { throw "Inspect the full project diagnostics" }
+```
+
+Require 2 passes and then 14 passes. Record project, revision, image IDs, durations and exits. A cached older image is insufficient. API build must pass the ZoneInfo check with PYTHONTZPATH empty. Keep normal browser timezones. Never force UTC to hide an unavailable alias.
+
+In addition to logs/drill/PROJECT_ID.json, browser failures write one small JSON per test under logs/drill/PROJECT_ID/. Inspect the assertion class, page category, status flags and at most 48 classified gateway events. Timing values are milliseconds. Status 0 indicates a failed request and null means no response was observed. Page state can be unavailable after a timeout. No raw URLs, private IDs, request or response bodies, cookies, screenshots or traces are copied into these reports. Do not upload temporary Playwright data. Check the actual results before any encrypted container restore or deployment rollback work.
+
+Before Playwright, inspect the printed logs/drill/PROJECT_ID/zones.json path. For UTC, Asia/Kolkata and Asia/Calcutta, system_file reports file presence, runtime reports normal ZoneInfo resolution and package reports resolution with system lookup disabled in a separate interpreter. A false system_file with both other flags true is consistent with a working packaged fallback. Correlate these flags with any browser failure summaries. Do not infer the previous image configuration from the new build.
+The owner verified both corrected runs on December 14 at cf69f8f. Use the separate recovery procedure for database and rollback work without rerunning the browser suite.
+The [isolated recovery and rollback drill](DISASTER_RECOVERY_GUIDE.md#phase-4c-synthetic-docker-recovery-and-rollback) uses two pinned application revisions. Require its separate evidence before accepting container recovery. The earlier image is qualified only for UTC readback.

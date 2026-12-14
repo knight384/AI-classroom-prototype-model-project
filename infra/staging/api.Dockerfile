@@ -9,4 +9,6 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 RUN uv sync --locked --no-editable && useradd --create-home classroom
 USER classroom
+# Exercise the locked fallback independently of the base image's optional legacy aliases.
+RUN PYTHONTZPATH="" python -c "from zoneinfo import ZoneInfo; ZoneInfo('Asia/Calcutta'); ZoneInfo('Asia/Kolkata')"
 CMD ["uvicorn", "classroom.http.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
