@@ -87,15 +87,32 @@ services:
       BACKEND_API_URL: https://api.classroom.invalid
       BROWSER_INTEGRATION_DIR: /keys
       BROWSER_API_PORT: "8000"
-    ports:
-      - "127.0.0.1:${DR_PORT:?}:3000"
     healthcheck:
       test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/auth/login').then(r=>process.exit(r.ok?0:1))"]
       interval: 5s
       timeout: 4s
       retries: 25
+  ingress:
+    image: ${DR_NAME:?}-web:local
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      default: {}
+      edge:
+        gw_priority: 1
+    command: ["node", "/forward.mjs"]
+    volumes:
+      - ./forward.mjs:/forward.mjs:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:${DR_PORT:?}:3000"
 volumes:
   data:
 networks:
   default:
     internal: true
+  edge:
+    driver: bridge

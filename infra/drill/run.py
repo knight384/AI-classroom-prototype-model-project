@@ -12,6 +12,8 @@ from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 
+from preflight import origin, preflight, save_failure
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 WEB = ROOT / "apps/web"
@@ -66,10 +68,20 @@ def verify(spec, project, port):
     if spec["name"] != project or not project.startswith("classdr"):
         raise RuntimeError("project mismatch")
     services = spec["services"]
-    if set(services) != {"db", "migrations", "checkpoint-init", "api", "worker", "web"}:
+    if set(services) != {
+        "db",
+        "migrations",
+        "checkpoint-init",
+        "api",
+        "worker",
+        "web",
+        "ingress",
+    }:
         raise RuntimeError("unexpected service set")
     for name, service in services.items():
-        if name != "web" and service.get("ports"):
+        if name != "ingress" and set(service["networks"]) != {"default"}:
+            raise RuntimeError("private services must remain internal")
+        if name != "ingress" and service.get("ports"):
             raise RuntimeError("unexpected host port")
         if (
             service.get("privileged")
@@ -88,12 +100,27 @@ def verify(spec, project, port):
         ("checkpoint-init", "migrations", "service_completed_successfully"),
         ("api", "checkpoint-init", "service_completed_successfully"),
         ("worker", "checkpoint-init", "service_completed_successfully"),
+        ("ingress", "web", "service_healthy"),
         ("web", "worker", "service_healthy"),
         ("web", "api", "service_healthy"),
     ):
         if services[name]["depends_on"][dependency]["condition"] != condition:
             raise RuntimeError("startup order changed")
-    [mapping] = services["web"]["ports"]
+    edge = spec["networks"]["edge"]
+    ingress = services["ingress"]
+    if (
+        edge.get("internal")
+        or edge.get("external")
+        or edge["driver"] != "bridge"
+        or edge["name"] != project + "_edge"
+        or set(ingress["networks"]) != {"default", "edge"}
+        or ingress["networks"]["edge"].get("gw_priority") != 1
+        or services["web"]["environment"]["AUTH_APP_ORIGIN"] != origin(port)
+    ):
+        raise RuntimeError("invalid ingress topology or browser origin")
+    [mapping] = ingress["ports"]
+    if mapping["target"] != 3000 or mapping["protocol"] != "tcp":
+        raise RuntimeError("unexpected container port")
     if mapping["host_ip"] != "127.0.0.1" or int(mapping["published"]) != port:
         raise RuntimeError("unexpected bind")
     if (
@@ -140,17 +167,24 @@ def run(folder, check):
     ]
 
     def compose(*args, capture=False):
-        return execute([*cmd, *args], env=env, capture=capture)
+        return execute(
+            [*cmd, *args], env=env, capture=capture, timeout=15 if capture else None
+        )
 
     verify(
         json.loads(compose("config", "--format", "json", capture=True)), project, port
     )
-    print("Isolated configuration verified")
+    print("Verified requested mapping", origin(port), "-> ingress:3000/tcp -> web:3000")
     if check:
         return
 
     def docker(*args, **kwargs):
-        return execute([*DOCKER, *args], env=client_env, **kwargs)
+        return execute(
+            [*DOCKER, *args],
+            env=client_env,
+            timeout=15 if kwargs.get("capture") else None,
+            **kwargs,
+        )
 
     docker(
         "info",
@@ -226,9 +260,13 @@ def run(folder, check):
             print(name, identity)
             if identity.split()[-1] not in {"classroom", "node"}:
                 raise RuntimeError("unexpected image user")
+        stage = "startup"
         started = True
         compose("up", "-d", "--wait", "--wait-timeout", "240")
         compose("ps", "-a")
+        stage = "initial host preflight"
+        preflight(compose, docker, port)
+        stage = "recovery"
 
         def probe():
             compose(
@@ -325,6 +363,9 @@ while True:
         if not ids:
             raise RuntimeError("missing project containers")
         docker("stats", "--no-stream", *ids)
+        stage = "pre-browser host preflight"
+        preflight(compose, docker, port)
+        stage = "Playwright"
         execute(
             [
                 "node",
@@ -359,6 +400,15 @@ while True:
             "-c",
             "SELECT state,count(*),avg(updated_at-created_at) AS mean_elapsed FROM jobs GROUP BY state;",
         )
+    except Exception as exc:
+        if started:
+            try:
+                save_failure(
+                    ROOT / "logs" / "drill", project, port, compose, docker, stage, exc
+                )
+            except OSError as failure:
+                print("Failed to persist diagnostics", type(failure).__name__)
+        raise
     finally:
         if started:
             compose("down", "--volumes", "--timeout", "40")
