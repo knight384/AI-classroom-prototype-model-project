@@ -44,3 +44,23 @@ On failure inspect logs/drill/PROJECT_ID.json in the repository. The runner save
  Inspect image identifiers and non-root users. The local runner checks worker admission contention without running another worker, graceful stop, a local console alert, database outage and reconnection, API restart and signed Playwright scenarios. Its alert is part of the drill only. Health checks sample the worker admission heartbeat even when no jobs exist. Collect elapsed seconds, stats and aggregated job times locally. No image push or external alerts.
 
 The finally block runs project-specific Compose down with volumes and removes only uniquely tagged images with matching labels. Shared cache and PostgreSQL base images remain. After abnormal interruption inspect docker ps -a, docker volume ls and docker network ls using --filter "label=com.docker.compose.project=EXACT_DRILL_ID". Inspect image tags with docker image ls --filter "label=classroom.drill=EXACT_DRILL_ID". Verify each resource label and exact project ID against the run log before any manual cleanup. Never prune globally. Do not touch another project's resources. A stopped drill without completed teardown is an unresolved cleanup task.
+
+## Verify the timezone correction after the second run
+
+Run in a Docker-authorized Windows PowerShell terminal from outputs. Keep the same version-matched browser test copy, including drill-evidence.ts and learner.ts. The runner checks source equality. The command below invokes exactly two scenarios first. On success run one full suite. Each invocation uses a new isolated Compose project and the same scoped cleanup. Neither uses live identity or AI credentials.
+
+```powershell
+$env:DRILL_WEB_TESTS = (Resolve-Path ../work/phase3m-final-web).Path
+$env:PLAYWRIGHT_BROWSERS_PATH = (Resolve-Path ../work/playwright-browsers).Path
+$python = (Resolve-Path apps/api/.venv/Scripts/python.exe).Path
+& $python infra/drill/run.py --check --focused
+if ($LASTEXITCODE) { throw "Check failed" }
+& $python infra/drill/run.py --run --focused
+if ($LASTEXITCODE) { throw "Inspect the focused project diagnostics before proceeding" }
+& $python infra/drill/run.py --run
+if ($LASTEXITCODE) { throw "Inspect the full project diagnostics" }
+```
+
+Require 2 passes and then 14 passes. Record project, revision, image IDs, durations and exits. A cached older image is insufficient. API build must pass the ZoneInfo check with PYTHONTZPATH empty. Keep normal browser timezones. Never force UTC to hide an unavailable alias.
+
+In addition to logs/drill/PROJECT_ID.json, browser failures write one small JSON per test under logs/drill/PROJECT_ID/. Inspect the assertion class, page category, status flags and at most 48 classified gateway events. Timing values are milliseconds. Status 0 indicates a failed request and null means no response was observed. Page state can be unavailable after a timeout. No raw URLs, private IDs, request or response bodies, cookies, screenshots or traces are copied into these reports. Do not upload temporary Playwright data. Check the actual results before any encrypted container restore or deployment rollback work.

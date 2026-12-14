@@ -9,3 +9,7 @@ On December 13, Windows Python 3.12.14, single process with backend tests runnin
 ## First disposable Docker run · 2026-12-14
 
 Owner measurements at 67189ab on Windows Docker Desktop Linux AMD64. Build times were API 34.007 s, web 112.78 s and fixture 7.351 s. Single memory samples were API 158.7 MiB, PostgreSQL 40.19 MiB, web 64.25 MiB and worker 161.9 MiB. Other projects were running and interference was not quantified. No image hashes, cache attribution, latency percentiles, workload capacity or cost estimates can be inferred. Browser connection refusal ended the run with exit 1. [First run details](PHASE_4C_REPORT.md)
+
+## Second owner Docker run · 470f2d8
+
+Reported builds in seconds were API 16.103, web 19.280 and fixture 4.476, totaling 39.859. Compose startup command took 59.532 s. Memory samples in MiB were API 160.2, PostgreSQL 38.2, web 67.22, worker 162 and ingress 10.41, totaling 438.03. Single samples with unknown cache and contention. Browser suite took 5.3 minutes including two failures (exit 1). No sustainable capacity or latency threshold follows from these measurements. [Investigation](PHASE_4C_REPORT.md)

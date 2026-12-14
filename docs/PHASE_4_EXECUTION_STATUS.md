@@ -4,6 +4,10 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 
 ## Current engineering status
 
+2026-12-14. Second host run at 470f2d8 verified ingress publication and both host probes. Owner reports 12 passed and 2 failed in 5.3 min, exit 1. [Investigation](PHASE_4C_REPORT.md) reproduced both failures in a controlled timezone environment. Linux dependency correction 139b559. Sandbox denied named-pipe access. Next run the focused pair, then the complete 14-case host verification using the [deployment guide](PRODUCTION_DEPLOYMENT_GUIDE.md). Do not advance to container restore or rollback until that passes. NO-GO remains in effect.
+
+## First Docker run history
+
 2026-12-14. First host run at 67189abc1a63024d0d8978feb713228f2415a148 partially succeeded and ended with exit 1. Only CSV parsing passed. All 13 browser cases encountered connection refusal. [Operational evidence and diagnosis](PHASE_4C_REPORT.md). Correction 7383b46abc6c23a3740873f3c9d4a9f75fcfb00d passed 13 focused tests in 40.46 s, exit 0. Docker Desktop permission denied in the sandbox, exit 1. Next run the [host procedure](PRODUCTION_DEPLOYMENT_GUIDE.md) once from the repository root. Require an effective loopback binding, both host probes and a complete signed 14-case result. Keep container encrypted restoration and deployment rollback separate and open. NO-GO.
 
 ## Before the first host run
@@ -44,3 +48,4 @@ Extended opt-in recovery test at f0369d2 verified stopped database and expired l
 2026-12-14 rollback readback after 7e2aa55 passed both local engines, 93.07 s, exit 0. Container rollback still blocked. See recovery guide for the failed archive attempt and correction.
 Disposable Docker harness prepared after 26ffa45. Static checks and two fixture checks passed. The next step is the host procedure in PRODUCTION_DEPLOYMENT_GUIDE.md. Container execution is blocked here by named pipe access. Live providers, independent reviews, distributed fencing, pilot and release gates remain open.
 2026-12-14 local harness checkpoint 30af87a9fc4bdc0df3f36dfe586426b03282f633 on feature/phase-4-production-readiness. Native regression passed 264/24/14. See PHASE_4C_REPORT.md for timings, commands and limitations. Preserve video deferral, pending podcast and OCR decisions, physical voice and live-service gates. Next verify the disposable runner in an authorized Docker terminal, then separately test container restoration and rollback.
+2026-12-14 local checks for 139b559 and 553acb6 passed 264 backend, 24 isolated standalone and 14 integrated cases, all exit 0. See Phase 4C report for the negative controls and inherited-environment failure. No new Docker resources or hosted results. Next run infra/drill/run.py --run --focused then --run on the authorized Windows host.
