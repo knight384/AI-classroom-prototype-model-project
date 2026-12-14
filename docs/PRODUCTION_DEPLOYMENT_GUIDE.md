@@ -1,5 +1,13 @@
 # Private staging runbook
 
+## Image review
+
+The [owner evidence](PHASE_4C_REPORT.md) covers focused 2/2, full 14/14 and successful isolated encrypted restoration with prior and current image readbacks. No repeat is required for documentation changes. The prior image is UTC-only. Keep one graph worker per database.
+
+The staging API recipe sets UV_NO_DEV=1 for locked sync. Only the disposable fixture explicitly installs the development group. The web builder installs development tools and prunes them before copying node_modules into the non-root runtime. The recipes do not intentionally install test groups in runtime images. No installed-package census or vulnerability scan of these removed images was performed. Verify final contents independently, including transitive tools, the retained uv binary and copied .next cache. Pin base images by digest and review image provenance and patching before promotion.
+
+## Staging procedure
+
 From the project root run the static verifier. After Docker becomes available, supply a private ignored environment file pointing exclusively to new disposable databases. Inspect its targets before running the initialization services. The example file describes required names. Use a unique Compose project and loopback only.
 
 ```powershell

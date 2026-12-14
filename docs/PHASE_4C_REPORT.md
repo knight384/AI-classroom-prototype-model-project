@@ -1,5 +1,33 @@
 # 4C · Infrastructure
 
+## Final synthetic checkpoint, 14 December 2026
+
+**Disposable engineering complete. Production and pilot NO-GO.** The owner reported exit 0 for the focused 2/2 and full 14/14 Linux integrations and for the separate recovery command. The two earlier integration failures (1/14 and 12/14, exit 1) remain below. The exact historical cause remains unconfirmed.
+
+Reviewed local report `classdref70092488b541deaeb7ad72178c9c31-recovery.json`, SHA-256 `e1d4e2b77825d9bbcb7ad4cba0ca018d8ac22897356a9c0a2843e16d3dad72fb`. The steps array contains 16 successes including the Linux preflight and 15 subsequent stages. All eight recorded probe exits were 0. Both rollback flags and overall pass were true. Label-checked removal succeeded for two database containers, two volumes, two internal networks and two image tags. Probe containers used automatic removal.
+
+| Role | Git input | Inspected image ID |
+|---|---|---|
+| current | `cf69f8f97777666c1cd0445da8741f3b8609b0f3` | `sha256:6efe92d695abc8cf0a39449e36b9d42943b0cd4e98d678cff73907cbaa96cf9f` |
+| prior | `d5a5d4bbefc3826b885fcee552b34134a2d7c0c5` | `sha256:b801ccc05c18a2d3340c0312b44c410431c1623172111534d1e6afe6b5711bdd` |
+
+Both images used classroom and schema 0023_mock_exam_attempts. The runner builds from pinned Git archives and runs by inspected ID. b778697 identifies the repository containing the harness. It was never the image revision. Comparing cf69f8f to b778697 found no changes under apps or infra/staging, including application code, migrations, both dependency locks, runtime recipes, quiz and workflow fixtures. Existing Compose, relay, preflight, browser and fixture inputs were unchanged. The delta comprised six documents, Python advisory metadata and four recovery modules including the mounted probe. The prior image is qualified only for UTC readback.
+
+[Assertion review](DISASTER_RECOVERY_GUIDE.md#verified-assertions) | [Timing boundaries](PERFORMANCE_BENCHMARK_REPORT.md#recovery-measurements) | [Image review](PRODUCTION_DEPLOYMENT_GUIDE.md#image-review)
+
+## PR 28 regression decision
+
+The timezone lock and signed alias tests preceded the successful 264 backend, 24 standalone Chromium and 14 native integration results. The owner subsequently exercised the unchanged browser inputs in Docker. The recovery harness is isolated from these paths. Retain those results, the two native recovery passes, earlier 20 drill passes, 19 controller passes with one deselection, 76 Python advisory checks without findings and zero npm findings. No live calls or Docker reruns were needed.
+
+Fresh checks at b778697 plus documentation edits all finished with exit 0.
+
+- All 20 infra/drill tests passed in 116.01 s with disposable native PostgreSQL. Ruff lint and formatting covered 165 Python files.
+- Staging topology, disposable Compose --check and Node relay syntax passed.
+- ESLint and Next type generation with TypeScript passed using the existing staged dependency installation after comparing all tracked web files including the lock, normalizing line endings. Initial checkout scripts exited 1 for missing binaries. Creating a junction was denied and the offline install exited 1 on a cache miss.
+- All 59 relative links in changed documentation resolved. The 26-file branch review included path checks and signature scanning of added lines across commits for common tokens, credentials, private keys and Windows user paths. No matches. This is a limited scan, not independent security approval.
+
+## Historical evidence in execution order
+
 On 2026-12-13 the static staging topology passed. Docker Desktop reported a missing Linux engine pipe. Image builds, container scanning, restart health, alert delivery and coordinated restore remain blocked. [Staging runbook](PRODUCTION_DEPLOYMENT_GUIDE.md) · [Recovery drill](DISASTER_RECOVERY_GUIDE.md)
 
 PR #26 follow-up checked docker --context desktop-linux info once. Missing dockerDesktopLinuxEngine pipe persists. No Docker builds, restores or runtime acceptance. The separate [local recovery rehearsal](DISASTER_RECOVERY_GUIDE.md) passed on two engines. Encrypted off-host restore, persistent withdrawal ledger, operational RPO/RTO, prior application deployment rollback and container failover remain open.

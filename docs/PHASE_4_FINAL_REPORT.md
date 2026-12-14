@@ -1,12 +1,16 @@
 # Phase 4 release decision
 
+## Phase 4C decision, 14 December 2026
+
+**Production and pilot NO-GO.** Synthetic infrastructure engineering is complete. Earlier pending container entries below are historical. Operations still needs off-host storage, key custody and rotation, a durable withdrawal ledger and historical backup erasure, recovery targets, external alerts, production workload and capacity verification, independent security review and distributed checkpoint fencing. Keep one graph worker per database. Live Gemini, Supabase, physical voice, educational quality, privacy, accessibility and real pilot approval remain open. Video remains deferred. Podcast and OCR decisions remain open.
+
 **NO-GO for pilot and production.** The previous application candidate was e0f32f7a8e5d3fd6b10496ce592ddd076d649400 with audit tooling at 897aceb. Its baseline is 21fee01a90513dd1688a7aee2065e3f843534122 on Windows, 2026-12-13. Reviewers below are accountable roles proposed for assignment. Unassigned roles cannot sign off. No published release artifact is approved.
 
 | Gate | Status | Evidence and owner action |
 |---|---|---|
 | Dependencies and regression | Partial | Local dependency and paused quiz rollback checks passed. Require independent fork and license review, hosted verification and operational recovery. [4A](PHASE_4A_REPORT.md) |
 | Live Gemini, Supabase, physical voice | Blocked | Owner must authorize projects and limits. Device tester must observe actual capture and playback. [4B](PHASE_4B_REPORT.md) |
-| Container startup, monitoring, restoration, rollback | Blocked | Operations must provide a working isolated engine, verify encrypted staging restore and demonstrate alerts. Local cold recovery passed on both engines. [4C](PHASE_4C_REPORT.md) |
+| Container startup, monitoring, restoration, rollback | Synthetic complete, production open | Focused 2/2 and full 14/14 passed. Encrypted restore and both image readbacks passed. Require production operational validation. [4C](PHASE_4C_REPORT.md) |
 | Reviewed curriculum, formal Phase 2 and educational quality | Awaiting approval | Independent educator must check keys and live adaptation. [4D](PHASE_4D_REPORT.md) |
 | Security, privacy, account and backup erasure, accessibility | Blocked | Independent reviewers must resolve the threat register, consent, retention, deletion and access barriers. [4E](PHASE_4E_REPORT.md) |
 | Capacity, budget, worker fencing | Blocked | Operations must verify single-worker guard and measure an approved load envelope. Distributed writers prohibited. [4F](PHASE_4F_REPORT.md) |

@@ -4,6 +4,10 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 
 ## Current engineering status
 
+Phase 4C synthetic infrastructure engineering is complete. Owner Docker results were 2/2 focused, 14/14 full and 16/16 recovery entries including Linux preflight and both rollback checks, with eight scoped cleanup entries removed. [Evidence and limitations](PHASE_4C_REPORT.md). Next prepare draft PR #28 for owner publication. No deployment or pilot. One graph worker per database.
+
+## Earlier checkpoints before successful host recovery
+
 2026-12-14. At cf69f8f97777666c1cd0445da8741f3b8609b0f3 the owner reports the corrected Linux Docker pair passed 2 in 16.8 s and the full run passed 14 in 2.2 min, both exit 0. [Run evidence](PHASE_4C_REPORT.md) distinguishes local zone files from host-reported output. No browser rerun required for separate recovery tooling. Next verify encrypted container restore and compatible image rollback. One graph worker per database. Production NO-GO.
 
 PR #28 local review checkpoint 624734c. [Recovery verification](PHASE_4C_REPORT.md) passed 20 drill tests and 2 separate native rollback regressions, exit 0. The sandbox failed before Docker startup with named-pipe permission denied. Next run the [single host command](DISASTER_RECOVERY_GUIDE.md#phase-4c-synthetic-docker-recovery-and-rollback) and review its sanitized report for restored application data, both image transitions and cleanup. No publication or merge. Video deferred. OCR and podcast decisions remain open.

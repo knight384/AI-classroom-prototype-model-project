@@ -1,5 +1,18 @@
 # Disposable restoration drill
 
+## Verified assertions
+
+The owner completed the Linux integration pair (2/2), full suite (14/14) and [encrypted restore and rollback](PHASE_4C_REPORT.md) with exit 0. This review combines persisted flags and probe exits with actual control flow. The JSON contains no assertion-by-assertion log.
+
+- The [controller](../infra/drill/recovery.py) waits for every one-shot process to exit. Only one graph worker runs at a time. No writers run during the single-database custom dump. This does not prove distributed fencing.
+- The [crypto helper](../infra/drill/drill_crypto.py) uses a random 32-byte AES key, 12-byte nonce and authenticated project, schema and image context. An isolated child receives key and ciphertext over stdin. Alteration, truncation, wrong key and wrong context each had to produce the InvalidTag exit and no plaintext before authenticated decryption fed transactional pg_restore.
+- The [application probe](../infra/drill/recovery_case.py) refuses optimized execution. It checks both epochs (1 and 0), an empty other-owner library, denial of the other owner's access to the grading job, retained page text and schema. It checks accepted state and three correct answers before resumption. Replaying deterministic answers must return the original receipt.
+- The source deletion produces an owner/document receipt outside the snapshot. Reconciliation matches it and removes the withdrawn document before graph admission. Recovery checks the remaining document list and one original. Missing receipt and premature recovery were deliberately tested in [native PostgreSQL tests](../infra/drill/test_recovery.py) only. Docker supplied valid evidence. No durable deletion journal or verification of every derived copy is implied.
+- Recovery forces expiry, claims a higher lease generation, requires lease_lost on stale completion, executes the resume and drains the second learner's queued job. It checks 3/3 and job success. Prior then current processes read accepted state on the source and completed results on the target. Historical compatibility is UTC-only. No schema downgrade or concurrent cutover occurred.
+- In-process FastAPI live/ready/queue readings during recovery were 200/200/503 twice then 200/200/200. The first queue reading allowed either 200 or 503. After forced expiry 503 was required and after draining 200 was required. Both completed readbacks observed 200/200/200. These probes did not test external ingress.
+
+## Operating procedure
+
 Close admissions, drain writes and confirm the sole worker has stopped. Snapshot business database, checkpoint store, private content and deletion ledger at the same boundary. Record schema revision, build digest, counts and checksums. Encrypt copies with a separately controlled key. Preserve the later withdrawal ledger outside the restored snapshot.
 
 Restore into new isolated targets with provider egress disabled. Validate checksums, schema compatibility and counts. Apply withdrawals and memory epochs before starting a worker. Verify a paused quiz resumes once, accepted scores survive, cross-owner reads fail and stale leases cannot publish. Compare a post-snapshot deletion with the restored source and all its derivatives. Fail closed if reconciliation is incomplete. Roll back only to a compatible build, otherwise forward-fix the isolated copy.
