@@ -163,3 +163,36 @@ def test_sanitized_evidence(tmp_path):
     report = (tmp_path / "classdrtest.json").read_text()
     assert "do not retain" not in report
     assert json.loads(report)["effective_ports"] == {"3000/tcp": None}
+
+
+def test_zone_probe_uses_package_without_system_alias(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    from run import record_zones
+
+    def local(*args, capture):
+        assert capture and args[:-1] == ("exec", "-T", "api", "python", "-c")
+        return subprocess.check_output(
+            [sys.executable, "-c", args[-1]],
+            env={**os.environ, "PYTHONTZPATH": str(tmp_path)},
+            text=True,
+        )
+
+    record_zones(local, tmp_path)
+    data = json.loads((tmp_path / "zones.json").read_text())
+    assert data["Asia/Calcutta"] == {
+        "system_file": False,
+        "runtime": True,
+        "package": True,
+    }
+    assert data["Asia/Kolkata"] == data["Asia/Calcutta"]
+
+
+def test_zone_probe_rejects_unexpected_output(tmp_path):
+    from run import record_zones
+
+    with pytest.raises(RuntimeError, match="format"):
+        record_zones(lambda *args, **kwargs: '{"unapproved":"discard"}', tmp_path)
+    assert not (tmp_path / "zones.json").exists()

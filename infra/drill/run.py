@@ -135,6 +135,47 @@ def verify(spec, project, port):
         raise RuntimeError("resource isolation required")
 
 
+def record_zones(compose, folder):
+    """Inspect a fresh interpreter in the API container, never the serving process."""
+    program = """
+import json
+from pathlib import Path
+import zoneinfo
+
+def available(name):
+    try:
+        zoneinfo.ZoneInfo.no_cache(name)
+    except zoneinfo.ZoneInfoNotFoundError:
+        return False
+    return True
+
+names = ("Asia/Calcutta", "Asia/Kolkata", "UTC")
+data = {name: {"system_file": any((Path(root)/name).is_file() for root in zoneinfo.TZPATH),
+               "runtime": available(name)} for name in names}
+zoneinfo.reset_tzpath(())
+for name in names:
+    data[name]["package"] = available(name)
+print(json.dumps(data))
+"""
+    raw = compose("exec", "-T", "api", "python", "-c", program, capture=True)
+    data = json.loads(raw)
+    fields = {"system_file", "runtime", "package"}
+    if (
+        not isinstance(data, dict)
+        or set(data) != {"Asia/Calcutta", "Asia/Kolkata", "UTC"}
+        or any(
+            not isinstance(row, dict)
+            or set(row) != fields
+            or any(type(value) is not bool for value in row.values())
+            for row in data.values()
+        )
+    ):
+        raise RuntimeError("Unexpected timezone diagnostic format")
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "zones.json").write_text(json.dumps(data, indent=2), encoding="utf8")
+    print("API timezone evidence", folder / "zones.json", flush=True)
+
+
 def run(folder, check, focused=False):
     project = "classdr" + uuid4().hex
     with socket.socket() as listener:
@@ -365,8 +406,10 @@ while True:
         docker("stats", "--no-stream", *ids)
         stage = "pre-browser host preflight"
         preflight(compose, docker, port)
-        stage = "Playwright focused" if focused else "Playwright"
+        stage = "API timezone diagnostics"
         evidence = ROOT / "logs" / "drill" / project
+        record_zones(compose, evidence)
+        stage = "Playwright focused" if focused else "Playwright"
         print(stage, "failure summaries", evidence, flush=True)
         selection = (
             [
