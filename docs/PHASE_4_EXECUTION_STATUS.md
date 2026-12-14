@@ -4,6 +4,10 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 
 ## Current engineering status
 
+2026-12-14. First host run at 67189abc1a63024d0d8978feb713228f2415a148 partially succeeded and ended with exit 1. Only CSV parsing passed. All 13 browser cases encountered connection refusal. [Operational evidence and diagnosis](PHASE_4C_REPORT.md). Correction 7383b46abc6c23a3740873f3c9d4a9f75fcfb00d passed 13 focused tests in 40.46 s, exit 0. Docker Desktop permission denied in the sandbox, exit 1. Next run the [host procedure](PRODUCTION_DEPLOYMENT_GUIDE.md) once from the repository root. Require an effective loopback binding, both host probes and a complete signed 14-case result. Keep container encrypted restoration and deployment rollback separate and open. NO-GO.
+
+## Before the first host run
+
 2026-12-14. PR #27 merged at d5a5d4bbefc3826b885fcee552b34134a2d7c0c5. Clean development branch, main and local origin/main matched (0/0). Owner confirmed two pre-merge successes and [post-merge Foundation](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49147694108) with 264 backend in 59.58 s, 24 standalone in 41.9 s and 14 integrated in 1.4 min. Host Docker Desktop recovered. Sandbox named pipe permission denied, exit 1. No daemon mutations. [Encrypted drill](DISASTER_RECOVERY_GUIDE.md) passed on both engines in one run. Production remains NO-GO.
 
 ## PR #26 history
