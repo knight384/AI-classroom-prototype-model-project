@@ -17,3 +17,4 @@ Reported builds in seconds were API 16.103, web 19.280 and fixture 4.476, totali
 ## Corrected owner runs · December 14, 2026
 
 Focused API/web/fixture builds took 8.207/10.337/3.121 s and Compose startup took 45.95 s. Full builds took 6.735/7.528/3.339 s (17.602 s combined), startup 34.538 s, Playwright 131.429 s and cleanup 44.187 s. Full-run memory samples were API 159.5, PostgreSQL 40.42, ingress 10.41, web 65.12 and worker 161.5 MiB (436.95 combined). Nine successful jobs averaged 0.380276 s elapsed. Single synthetic observations do not establish peak usage, capacity, live latency or cost acceptance.
+Container recovery timings and byte counts remain pending. The isolated runner reports dump plus encryption, age at restore start, decrypt plus restore, time through validation, per-process maximum RSS in KiB, sampled database memory and scoped cleanup time. Do not substitute native pytest durations for these measurements.
