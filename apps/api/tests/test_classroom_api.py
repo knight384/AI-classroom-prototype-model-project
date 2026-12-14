@@ -365,7 +365,7 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 goal = {
                     "title": "Physics review",
                     "exam_date": (now().date() + timedelta(days=15)).isoformat(),
-                    "timezone": "UTC",
+                    "timezone": "Asia/Calcutta",
                     "topics": ["ohms-law", "electric-power"],
                     "priority_topics": ["ohms-law"],
                     "study_days": [0, 2, 4],
@@ -376,6 +376,7 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                     {**goal, "priority_topics": ["electric-circuits"]},
                     {**goal, "study_days": [0, 0]},
                     {**goal, "daily_minutes": 5},
+                    {**goal, "timezone": "Asia/Invalid"},
                     {**goal, "exam_date": "2000-01-01"},
                 ):
                     response = await send(
@@ -518,6 +519,13 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                     "history": [],
                 }
                 body = {"revision": card["revision"], "previous_review": None, "rating": "good"}
+                for route in (queue_path, summary_path):
+                    alias = await send("GET", route.replace("Kolkata", "Calcutta"))
+                    assert alias.status_code == 200
+                    assert alias.json() == (await send("GET", route)).json()
+                    assert (
+                        await send("GET", route.replace("Kolkata", "Invalid"))
+                    ).status_code == 422
                 assert (await send("GET", queue_path, user=other)).status_code == 404
                 assert [
                     item
