@@ -4,6 +4,10 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 
 ## Current engineering status
 
+2026-12-14. At cf69f8f97777666c1cd0445da8741f3b8609b0f3 the owner reports the corrected Linux Docker pair passed 2 in 16.8 s and the full run passed 14 in 2.2 min, both exit 0. [Run evidence](PHASE_4C_REPORT.md) distinguishes local zone files from host-reported output. No browser rerun required for separate recovery tooling. Next verify encrypted container restore and compatible image rollback. One graph worker per database. Production NO-GO.
+
+## Second run history
+
 2026-12-14. Second host run at 470f2d8 verified ingress publication and both host probes. Owner reports 12 passed and 2 failed in 5.3 min, exit 1. [Investigation](PHASE_4C_REPORT.md) reproduced both failures in a controlled timezone environment. Linux dependency correction 139b559. Sandbox denied named-pipe access. Next run the focused pair, then the complete 14-case host verification using the [deployment guide](PRODUCTION_DEPLOYMENT_GUIDE.md). Do not advance to container restore or rollback until that passes. NO-GO remains in effect.
 
 ## First Docker run history

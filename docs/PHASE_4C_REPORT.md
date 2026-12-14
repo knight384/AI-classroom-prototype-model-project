@@ -59,3 +59,16 @@ A standalone run in the same PowerShell process immediately after the deliberate
 The saved service snapshot confirms no observed crash or absent port mapping when captured. There are no request-level details in that file. The original image and browser traces are unavailable. A separate read-only interpreter now checks timezone resolution inside the API container before Playwright. Only boolean flags for three fixed zone names are persisted. Missing system aliases do not block the browser cases when the packaged fallback works. This does not change the running server or browser timezone. The probe cannot retroactively prove which files were in the previous build.
 
 Local verification on December 14 passed 15 drill tests in 24.48 seconds, exit 0. This includes simulated absence of system zone files and rejection of unexpected diagnostic fields. Ruff lint and formatting and focused Compose rendering passed. Playwright --list confirmed exactly decks.spec.ts:40 and exams.spec.ts:3. Docker desktop-linux info still returned permission denied, exit 1. No new container results.
+
+## Corrected host verification · 2026-12-14
+
+Owner-reported results at cf69f8f. The attachment contained the run summary. No separate complete terminal transcript was available. Earlier 1/14 and 12/14 failures above remain historical evidence.
+
+| Project | Port | Mobile review | Goal management | Result |
+|---|---:|---:|---:|---|
+| classdrbf4160b776ff41a5aadaa9ddef323cb9 | 61707 | 8.7 s | 6.1 s | 2 passed in 16.8 s, Playwright exit 0 |
+| classdrb50deb43eaa542d4840212d34e96d19a | 65433 | 6.8 s | 5.3 s | 14 passed in 2.2 min, process 131.429 s, runner exit 0 |
+
+Both runs built all three images, initialized PostgreSQL 18.7 and schema 0023_mock_exam_attempts with both initializers exiting 0. Loopback ingress and host root/login probes passed. The stopped worker triggered a local alert. Database outage returned live/ready/queue 200/503/503, recovery restored 200/200/200. API restart, worker recovery and final health passed. Each cleanup removed seven containers, two networks, one volume and three project tags.
+
+Both local zones.json files were inspected. Asia/Calcutta lacked a system file but resolved at runtime and from the Python package. Asia/Kolkata and UTC passed all three checks. Neither file records the browser selection or numeric offsets. A separate local Python calculation for noon on 2026-12-14 gives +05:30 for both India identifiers and +00:00 for UTC. These are calculated offsets, not observations inside those containers. The corrected deployment passed. The historical rejection mechanism remains unconfirmed for the deleted image.
