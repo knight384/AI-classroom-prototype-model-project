@@ -135,7 +135,7 @@ def verify(spec, project, port):
         raise RuntimeError("resource isolation required")
 
 
-def run(folder, check):
+def run(folder, check, focused=False):
     project = "classdr" + uuid4().hex
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -365,7 +365,17 @@ while True:
         docker("stats", "--no-stream", *ids)
         stage = "pre-browser host preflight"
         preflight(compose, docker, port)
-        stage = "Playwright"
+        stage = "Playwright focused" if focused else "Playwright"
+        evidence = ROOT / "logs" / "drill" / project
+        print(stage, "failure summaries", evidence, flush=True)
+        selection = (
+            [
+                "--grep",
+                "manual flashcards can be reopened|private examination goals survive",
+            ]
+            if focused
+            else []
+        )
         execute(
             [
                 "node",
@@ -376,12 +386,14 @@ while True:
                 "--workers",
                 "1",
                 "--reporter=list",
+                *selection,
                 "--output",
                 folder / "results",
             ],
             cwd=client,
             env={
                 **client_env,
+                "DRILL_EVIDENCE": str(evidence),
                 "BROWSER_EXTERNAL_SERVERS": "1",
                 "BROWSER_WEB_PORT": str(port),
                 "CI": "1",
@@ -430,6 +442,11 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--run", action="store_true")
+    parser.add_argument(
+        "--focused",
+        action="store_true",
+        help="Only mobile deck review and examination goal scenarios",
+    )
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="classroom-drill-") as temp:
-        run(Path(temp), args.check)
+        run(Path(temp), args.check, args.focused)
