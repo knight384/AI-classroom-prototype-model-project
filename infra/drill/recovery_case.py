@@ -5,6 +5,7 @@ import json
 import os
 import secrets
 import sys
+from contextlib import asynccontextmanager
 from datetime import timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -26,6 +27,8 @@ from classroom.storage.models import Job
 from classroom.storage.repository import now
 from classroom.storage.study import StudyRepository
 from classroom.storage.study_originals import StudyOriginal
+from classroom.tutor import TutorService
+from classroom.tutor_contracts import GeneratedAnswer, TutorQuestion
 from classroom.worker import Worker
 from classroom.workflow.checkpoints import (
     initialize_postgres_checkpoints,
@@ -63,7 +66,55 @@ async def health(url, expected=None):
         return codes
 
 
+async def linked_turns(sessions, owner, data, *, seed=False, withdrawn=False):
+    tutor = TutorService(sessions)
+
+    class Synthetic(WorkflowProvider):
+        async def generate_structured(self, request, response_model):
+            assert response_model is GeneratedAnswer
+            [source] = json.loads(request.prompt)["excerpts"]
+            return self.response(GeneratedAnswer(answer=source["text"], citations=(1,)))
+
+    @asynccontextmanager
+    async def provider():
+        yield Synthetic()
+
+    if seed:
+        room = await tutor.create(owner, "Synthetic study")
+        data["room"] = str(room.id)
+        for name, question in (("kept", "voltage"), ("removed", "withdraw")):
+            await tutor.ask(
+                owner,
+                room.id,
+                name,
+                TutorQuestion(question=question, documents=(UUID(data[name]),)),
+                provider,
+            )
+    view, _ = await tutor.snapshot(owner, UUID(data["room"]))
+    retained, deleted = view.turns
+    for name, turn, expected_body in (
+        ("kept", retained, "Current and voltage."),
+        ("removed", deleted, "Withdraw me."),
+    ):
+        if name == "removed" and withdrawn:
+            assert turn.withdrawn and turn.answer is None and not turn.citations
+        else:
+            [citation] = turn.citations
+            assert citation.page == 1 and citation.document_id == UUID(data[name])
+            assert citation.text == turn.answer == expected_body
+
+
 async def exercise(stage, data, quiz):
+    if stage == "reconcile" and data.get("candidate") and "receipt" in data:
+        incomplete = data.copy()
+        del incomplete["receipt"]
+        try:
+            await exercise(stage, incomplete, quiz)
+        except RuntimeError as error:
+            if str(error) != "withdrawal reconciliation incomplete":
+                raise
+        else:
+            raise AssertionError("incomplete withdrawal accepted")
     url = os.environ["DATABASE_URL"]
     dsn = url.replace("postgresql+psycopg:", "postgresql:")
     owner, other = UUID(data["owner"]), UUID(data["other"])
@@ -100,12 +151,16 @@ async def exercise(stage, data, quiz):
                         )
                         == 1
                     )
+                if data.get("candidate"):
+                    await linked_turns(sessions, owner, data, withdrawn=True)
                 if stage == "withdraw":
                     return dict(data, receipt=expected)
                 if stage == "reconcile":
                     return data
             else:
                 assert stage == "paused"
+                if data.get("candidate"):
+                    await linked_turns(sessions, owner, data)
                 assert (await docs.page(owner, removed, 1)).text == "Withdraw me."
 
         async with (
@@ -135,6 +190,8 @@ async def exercise(stage, data, quiz):
                     await worker.execute(await jobs.claim(worker.identity, 60))
                     assert (await docs.page(owner, doc.id, 1)).text == body.decode()
                     data[name] = str(doc.id)
+                if data.get("candidate"):
+                    await linked_turns(sessions, owner, data, seed=True)
                 prep = await commands.prepare(principal, "ohms-law", "start")
                 await worker.execute(await jobs.claim(worker.identity, 60))
                 lesson = await app.get_lesson(owner, prep.lesson_id)

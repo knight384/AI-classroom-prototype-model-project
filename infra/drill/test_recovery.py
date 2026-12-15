@@ -20,7 +20,8 @@ def compact_root():
 @pytest.mark.skipif(
     not os.getenv("DR_PG_BIN"), reason="requires disposable native PostgreSQL binaries"
 )
-def test_cold_application_stages(tmp_path, monkeypatch, compact_root):
+@pytest.mark.parametrize("candidate", [False, True])
+def test_cold_application_stages(tmp_path, monkeypatch, compact_root, candidate):
     import subprocess
     import sys
 
@@ -40,7 +41,9 @@ def test_cold_application_stages(tmp_path, monkeypatch, compact_root):
     )
     data = {"owner": str(uuid4()), "other": str(uuid4())}
     prior = compact_root / "old"
-    archive(prior, REVISIONS["prior"])
+    if candidate:
+        data["candidate"] = True
+    archive(prior, REVISIONS["current" if candidate else "prior"])
     probe_files(prior / "probe", prior / "apps/api")
 
     def rollback(stage):
