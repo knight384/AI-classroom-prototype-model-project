@@ -22,7 +22,9 @@ class TutorQuestion(DomainModel):
 
 class GeneratedAnswer(DomainModel):
     answer: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=3000)]
-    citations: tuple[int, ...] = Field(default=(), max_length=6)
+    citations: tuple[Annotated[int, Field(strict=True, ge=1, le=6)], ...] = Field(
+        default=(), max_length=6
+    )
 
 
 class TutorCitation(DomainModel):

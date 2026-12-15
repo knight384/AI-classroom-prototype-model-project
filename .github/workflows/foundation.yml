@@ -12,28 +12,37 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:18.7
+        image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
         env:
           POSTGRES_USER: classroom
           POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_DB: classroom_ci
         ports:
-          - 5432:5432
+          - "127.0.0.1:5432:5432"
         options: >-
           --health-cmd "pg_isready -U classroom -d classroom_ci"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.12.21"
-      - uses: actions/setup-node@v4
+          python-version: "3.12"
+          enable-cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24.15.0"
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
+      - name: Check locked runtime dependency boundaries
+        working-directory: apps/api
+        run: |
+          uv sync --locked --no-dev --no-editable
+          PYTHONTZPATH="" .venv/bin/python ../../infra/staging/check_runtime.py
       - name: Verify backend and regenerate contract
         working-directory: apps/api
         env:

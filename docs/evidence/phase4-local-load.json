@@ -1,0 +1,58 @@
+{
+  "python": "3.12.14",
+  "os": "Windows",
+  "wall_s": 3.867,
+  "process_cpu_s": 3.438,
+  "peak_process_kib": 168948,
+  "documents_per_second": 17.691,
+  "errors": 0,
+  "samples": {
+    "ready_1": {
+      "n": 10,
+      "max_ms": 139.139,
+      "p50_ms": 6.3
+    },
+    "empty_library_1": {
+      "n": 10,
+      "max_ms": 5.878,
+      "p50_ms": 2.835
+    },
+    "ready_10": {
+      "n": 100,
+      "max_ms": 217.734,
+      "p50_ms": 96.32,
+      "p95_ms": 200.539,
+      "p99_ms": 217.272
+    },
+    "empty_library_10": {
+      "n": 100,
+      "max_ms": 75.326,
+      "p50_ms": 23.714,
+      "p95_ms": 49.735,
+      "p99_ms": 65.302
+    },
+    "submit": {
+      "n": 10,
+      "max_ms": 28.128,
+      "p50_ms": 22.249
+    },
+    "schedule": {
+      "n": 100,
+      "max_ms": 0.128,
+      "p50_ms": 0.018,
+      "p95_ms": 0.098,
+      "p99_ms": 0.108
+    },
+    "age_at_claim": {
+      "n": 10,
+      "max_ms": 596.005,
+      "p50_ms": 438.307
+    },
+    "document": {
+      "n": 10,
+      "max_ms": 57.644,
+      "p50_ms": 36.583
+    }
+  },
+  "sqlite_bytes": 532480
+}

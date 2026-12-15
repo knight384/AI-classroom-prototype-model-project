@@ -1,5 +1,20 @@
 # Phase 4 release decision
 
+## Local engineering review, 15 December 2026
+
+**NO-GO for production and real learners.** PR 28 merged at 3e68be6. The [execution tracker](PHASE_4_EXECUTION_STATUS.md) separates its hosted evidence from the local follow-up. The [Phase 5 handover](PHASE_5_HANDOVER.md) is preparation only.
+
+| Classification | Scope |
+|---|---|
+| Engineering complete | Local CI definitions, candidate image recipes, bounded circuit checks, citation validation, signed adversarial fixture, narrow keyboard and token regressions, local benchmark and handover |
+| Synthetic verification complete | Historical Docker integration and recovery on their pinned inputs, current native regressions and workstation load sample within recorded limits |
+| External verification required | Hosted push and PR for the new SHA, candidate Docker build and scanner output, staging network, alerts, off-host recovery and key operations, physical Chrome/Edge voice, authorized Gemini and Supabase tests |
+| Independent acceptance required | Dependency fork and licenses, security, privacy and age policy, accessibility, educator holdout and formal Phase 2, capacity, recovery objectives and cost envelope |
+| Explicit authorization required | Service accounts, region, spending limits, pilot cohort, support plan, release, OCR and podcast decisions. Video remains deferred |
+| Blocked | Production and enrollment, multi-worker operation without distributed checkpoint fencing, permanent erasure guarantees without approved retention and a durable withdrawal ledger |
+
+Keep one graph worker per database. A successful local fixture does not certify the vendor, classroom outcomes, accessibility or deployment. No automatic release or merge.
+
 ## Phase 4C decision, 14 December 2026
 
 **Production and pilot NO-GO.** Synthetic infrastructure engineering is complete. Earlier pending container entries below are historical. Operations still needs off-host storage, key custody and rotation, a durable withdrawal ledger and historical backup erasure, recovery targets, external alerts, production workload and capacity verification, independent security review and distributed checkpoint fencing. Keep one graph worker per database. Live Gemini, Supabase, physical voice, educational quality, privacy, accessibility and real pilot approval remain open. Video remains deferred. Podcast and OCR decisions remain open.

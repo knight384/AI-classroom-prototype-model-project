@@ -4,6 +4,29 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 
 ## Current engineering status
 
+PR #28 merged at 3e68be6a2bc0845e2eab7a1cdfc6ff3cb86f6037. Local main, origin/main and feature matched before work. Owner reports [Foundation job](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49365213814/job/151922905919) passed 264 backend in 90.65 s, 24 Chromium in 41.5 s and 14 integrations in 1.5 min. This baseline excludes later local commits.
+
+### Local follow-up, 15 December 2026
+
+Implemented on feature/phase-4-production-readiness. CI changes d8749ba and 1feba6b, web hardening 51b4916 and registry pins 4397de8, education 4b721df, citation handling 2ef970a and 5a9fdf8, accessibility 51a5a4e, privacy and audit bbe5619, workload 482bb34. The earlier plan to leave recipes unchanged was revised when a real production-only npm install retained optional Playwright tooling. Historical Docker measurements apply to the original inputs only.
+
+- Windows Python 3.12.14, disposable SQLite and PostgreSQL. The initial full run had two failures (see [4E](PHASE_4E_REPORT.md)). After correction, from apps/api, python -m pytest -q tests/test_study_documents.py tests --tb=short passed 285 in 335.59 s, zero failures/skips, exit 0. The signed PDF control ran first. Logs in sibling work folder p4-post28-full.log and p4-post28-final.log.
+- Staged web tree matching tracked inputs, Playwright Chromium 159.0.8154.6, synthetic local auth, one worker. Original standalone 24 passed in 2.9 min, signed integrations 14 passed in 3.6 min. New accessibility file 3 passed in 18.8 s separately. Signed tutor and notes rerun after handler changes 2 passed in 35.8 s. No failures or skips, each exit 0. Sibling logs p4-next-standalone.log, p4-next-integration.log, p4-mobile.log and p4-signed-final.log. Do not sum overlapping runs.
+- Ruff lint and format (169 Python files), regenerated OpenAPI comparison, generated TypeScript comparison, ESLint, typecheck, Next production build, staging verifier, drill --check, runtime dependency probe and YAML permission checks passed. The generated web type file remained unchanged. Fresh Python and npm advisory checks exited 0. See [4A](PHASE_4A_REPORT.md) for packaging limits.
+- Native infrastructure regression with DR_PG_BIN, python -m pytest -c pyproject.toml -q ../../infra/drill --tb=short from apps/api, passed 20 in 57.19 s, zero failures or skips, exit 0. No Docker daemon used. All 70 relative links in changed Markdown resolved. A branch scan for common credential signatures and restricted paths found no matches. Independent review remains open.
+- [Benchmark](PERFORMANCE_BENCHMARK_REPORT.md) passed one bounded synthetic workload. No capacity target approved. The [gate matrix](PHASE_4_FINAL_REPORT.md) remains NO-GO. [Phase 5 handover](PHASE_5_HANDOVER.md) inventories installed candidates without initiating a redesign.
+- Next safe action is owner review and draft publication, followed by hosted Foundation checks and a rebuilt candidate image inspection on an authorized Docker host. The sandbox cannot access the Linux engine pipe. Do not rerun the historical encrypted restore just to validate documentation. Preserve one graph worker and obtain separate external approvals.
+
+### Priorities and exit evidence
+
+1. Verify official Node 24 action runtimes and immutable refs, enforce read-only CI and locked installs, check runtime dependency boundaries without changing the verified network or application images.
+2. Extend the eight existing educational fixtures with an independent key oracle over all twelve bank items. Test adversarial grounding, inference and retest controls. Separate automated checks from human judgments.
+3. Trace identity through gateway, worker and private resources. Test adverse inputs and critical keyboard/viewport paths. Record any reproducer and correction before closing a finding.
+4. Exercise concurrent synthetic learners, submissions, document backlog and recovery with one worker. Report distributions, errors and resource limitations. No extrapolation to pilot capacity.
+5. Recheck affected suites and document the gate matrix and Phase 5 preservation baseline. No pilot, redesign or release.
+
+## Earlier Phase 4C status
+
 Phase 4C synthetic infrastructure engineering is complete. Owner Docker results were 2/2 focused, 14/14 full and 16/16 recovery entries including Linux preflight and both rollback checks, with eight scoped cleanup entries removed. [Evidence and limitations](PHASE_4C_REPORT.md). Next prepare draft PR #28 for owner publication. No deployment or pilot. One graph worker per database.
 
 ## Earlier checkpoints before successful host recovery

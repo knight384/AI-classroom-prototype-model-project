@@ -5,6 +5,7 @@ from contextlib import AbstractAsyncContextManager
 from typing import Any
 from uuid import UUID
 
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from classroom.job_contracts import JobError, Lease
@@ -86,12 +87,16 @@ class TutorService(TutorRepository):
                 async with self._owned_write(owner) as (session, _):
                     await owned_turns(session, owner, identifier)
             async with asyncio.timeout(25), provider_factory() as provider:
-                generated = await provider.generate_structured(
-                    GenerationRequest(
-                        prompt=prompt, system_instruction=SYSTEM, max_output_tokens=1024
-                    ),
-                    GeneratedAnswer,
-                )
+                try:
+                    generated = await provider.generate_structured(
+                        GenerationRequest(
+                            prompt=prompt, system_instruction=SYSTEM, max_output_tokens=1024
+                        ),
+                        GeneratedAnswer,
+                    )
+                except ValidationError:
+                    raise TutorEvidenceError("Invalid structured response") from None
+
             if any(not 1 <= number <= len(sources) for number in generated.value.citations):
                 raise TutorEvidenceError("Tutor returned an unknown source")
             citations = tuple(
