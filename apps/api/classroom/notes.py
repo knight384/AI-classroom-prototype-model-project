@@ -3,6 +3,7 @@ import hashlib
 import json
 from uuid import UUID, uuid4
 
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from classroom.adaptive.catalog import MVP_CURRICULUM
@@ -97,16 +98,19 @@ class NoteService(NoteRepository):
             metadata["topic"] = source.topic
 
         async with asyncio.timeout(25), provider() as active:
-            generated = (
-                await active.generate_structured(
-                    GenerationRequest(
-                        prompt=json.dumps(inputs),
-                        system_instruction=SYSTEM,
-                        max_output_tokens=2048,
-                    ),
-                    GeneratedNote,
-                )
-            ).value
+            try:
+                generated = (
+                    await active.generate_structured(
+                        GenerationRequest(
+                            prompt=json.dumps(inputs),
+                            system_instruction=SYSTEM,
+                            max_output_tokens=2048,
+                        ),
+                        GeneratedNote,
+                    )
+                ).value
+            except ValidationError:
+                raise TutorEvidenceError("Invalid structured response") from None
 
         if any(not 1 <= number <= len(sources) for number in generated.citations) or (
             sources and not generated.citations
