@@ -1,5 +1,16 @@
 # Phase 4 candidate verification
 
+## Two owner runs at 6c7188f
+
+[Sanitized extracts](evidence/phase4-candidates.json) preserve the original report hashes, exact current, prior and web IDs, stages and outcomes. Both runs passed AES-256-GCM integrity negatives, fresh transactional PostgreSQL restore, withdrawal reconciliation including missing receipt rejection, retained and withdrawn citations, owner boundaries, accepted score of three, queued work recovery, stale lease rejection and paused and completed rollback. Final target signals were 200/200/200. Transient queue 503 during recovery was permitted before worker progress. Both removed all nine resources. Neither command passed overall. These synthetic samples establish no production RTO or RPO.
+
+| Attempt | Encrypted bytes | Dump + encryption s | Snapshot age s | Restore s | Through validation s | Cleanup s | API timeout s | Web ValueError s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 84595 | 0.959 | 30.747 | 1.302 | 44.740 | 18.483 | 819.180 | 556.159 |
+| 2 | 84611 | 6.759 | 76.093 | 5.595 | 86.575 | 18.250 | 608.158 | 278.463 |
+
+Both API inventories contain 69 packages. Both Linux web inventories contain 41. Starting from the Windows 40, remove @img/sharp-win32-x64 and @next/swc-win32-x64-msvc and add @img/sharp-libvips-linux-x64, @img/sharp-linux-x64 and @next/swc-linux-x64-gnu. No shared versions changed. Both rebuilds matched the runtime checks but had different IDs from the original deleted images. The original full inventory remains unknown.
+
 ## Decision
 
 Use afb1fb2 for the rebuild. The application and staging tree matches merged b97643c, but the Git archive also identifies its revision. The controller requires the [original input digest and base references](evidence/phase4-hardened.json). It targets Linux amd64 and compares the user, non-root UID, runtime probes and package counts. A different ID means a different image. Build metadata including a per-run ownership label can change identity. Equal counts cannot prove equal inventories. Only the rebuild has full package lists. Compare the web delta against the [40 lock-matched manifests on Windows](evidence/phase4-native-web.json). Original Linux package names cannot be reconstructed from its count of 41.

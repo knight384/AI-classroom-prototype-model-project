@@ -1,5 +1,9 @@
 # 4C · Infrastructure
 
+## Candidate evidence after 6c7188f
+
+Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.
+
 ## Verified hardened host run
 
 [Sanitized runtime record](evidence/phase4-hardened.json) for afb1fb2bbdf010e4fdee5693f234760c03be066c. The owner ran hardened.py --run, exit 0. Recreating git archive for apps/api, apps/web and infra/staging matched b56919b3c080c6d187aee7ad9015903ec5896f8bf3cd20c1cfd3540ce7d1bd1f. All 14 discovered signed cases passed, Playwright exit 0. Service IDs matched. Project down and all three tag removals succeeded. Scan was not run.

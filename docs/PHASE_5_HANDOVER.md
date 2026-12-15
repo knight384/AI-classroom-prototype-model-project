@@ -1,14 +1,18 @@
 # Phase 5 handover baseline
 
+## Candidate evidence after 6c7188f
+
+Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.
+
 ## PR 30 evidence checkpoint
 
-The [verified hardened run](PHASE_4C_REPORT.md) covers signed fixture integration on afb1fb2. Use the [candidate procedure](PHASE_4_CANDIDATE.md) for the rebuilt production images and encrypted recovery to a disposable database with cf69f8f rollback. One-off Scout metadata analysis is authorized only with existing access at no extra charge. Rebuilt IDs, advisory results and container recovery evidence remain pending. Keep draft review open until the sanitized report and cleanup have been checked.
+The [verified hardened run](PHASE_4C_REPORT.md) covers signed fixture integration on afb1fb2. Use the [candidate procedure](PHASE_4_CANDIDATE.md) for the rebuilt production images and encrypted recovery to a disposable database with cf69f8f rollback. One-off Scout metadata analysis is authorized only with existing access at no extra charge. Both candidate rehearsals passed recovery and rollback. Advisory results remain incomplete. Keep draft review open until the sanitized report and cleanup have been checked.
 
 Production and pilot remain NO-GO. One graph worker per database. Preserve live Gemini, Supabase, physical voice, independent education, security, privacy, accessibility, capacity, off-host recovery, key management and pilot approval gates. Video remains deferred. Podcast and OCR decisions remain open. No Phase 5 implementation.
 
 ## Verified runtime baseline
 
-Preserve the [afb1fb2 host evidence](PHASE_4C_REPORT.md) and PR 29 functional checks. The signed scenarios use the fixture API and worker. Recheck browser behavior and runtime dependency boundaries after future changes. Scanning, candidate recovery and independent approval remain separate. No redesign has started.
+Preserve the [afb1fb2 host evidence](PHASE_4C_REPORT.md) and PR 29 functional checks. The signed scenarios use the fixture API and worker. Recheck browser behavior and runtime dependency boundaries after future changes. Scanning and independent approval remain open. No redesign has started.
 
 
 ## PR 29 functional baseline

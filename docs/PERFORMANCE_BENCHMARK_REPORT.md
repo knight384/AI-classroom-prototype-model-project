@@ -1,5 +1,9 @@
 # Local measurement protocol
 
+## Candidate evidence after 6c7188f
+
+Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.
+
 ## Hardened host observations
 
 Owner-reported single run afb1fb2. Memory samples in MiB were API fixture 160.4, worker fixture 169.1, web 64.94, PostgreSQL 38.14 and ingress 10.4, totaling 442.98. Nine succeeded jobs averaged 0.464805 s elapsed. API build 80.017 s, fixture 9.780 s, Compose startup 48.300 s and cleanup 46.478 s.
