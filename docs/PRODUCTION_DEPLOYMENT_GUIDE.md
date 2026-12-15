@@ -1,5 +1,11 @@
 # Private staging runbook
 
+## PR 30 evidence checkpoint
+
+The [verified hardened run](PHASE_4C_REPORT.md) covers signed fixture integration on afb1fb2. Use the [candidate procedure](PHASE_4_CANDIDATE.md) for the rebuilt production images and encrypted recovery to a disposable database with cf69f8f rollback. One-off Scout metadata analysis is authorized only with existing access at no extra charge. Rebuilt IDs, advisory results and container recovery evidence remain pending. Keep draft review open until the sanitized report and cleanup have been checked.
+
+Production and pilot remain NO-GO. One graph worker per database. Preserve live Gemini, Supabase, physical voice, independent education, security, privacy, accessibility, capacity, off-host recovery, key management and pilot approval gates. Video remains deferred. Podcast and OCR decisions remain open. No Phase 5 implementation.
+
 ## PR 29 hardened runtime verification
 
 From the outputs repository root on the existing Windows host, use Docker Desktop in Linux mode. The following single PowerShell block selects the previously installed matching integration client and Chromium. It does not install software or change Docker contexts. It restores the caller's environment afterwards.

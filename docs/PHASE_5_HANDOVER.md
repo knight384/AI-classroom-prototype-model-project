@@ -1,5 +1,11 @@
 # Phase 5 handover baseline
 
+## PR 30 evidence checkpoint
+
+The [verified hardened run](PHASE_4C_REPORT.md) covers signed fixture integration on afb1fb2. Use the [candidate procedure](PHASE_4_CANDIDATE.md) for the rebuilt production images and encrypted recovery to a disposable database with cf69f8f rollback. One-off Scout metadata analysis is authorized only with existing access at no extra charge. Rebuilt IDs, advisory results and container recovery evidence remain pending. Keep draft review open until the sanitized report and cleanup have been checked.
+
+Production and pilot remain NO-GO. One graph worker per database. Preserve live Gemini, Supabase, physical voice, independent education, security, privacy, accessibility, capacity, off-host recovery, key management and pilot approval gates. Video remains deferred. Podcast and OCR decisions remain open. No Phase 5 implementation.
+
 ## Verified runtime baseline
 
 Preserve the [afb1fb2 host evidence](PHASE_4C_REPORT.md) and PR 29 functional checks. The signed scenarios use the fixture API and worker. Recheck browser behavior and runtime dependency boundaries after future changes. Scanning, candidate recovery and independent approval remain separate. No redesign has started.

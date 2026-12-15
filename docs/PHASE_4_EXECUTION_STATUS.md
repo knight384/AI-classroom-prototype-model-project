@@ -1,5 +1,11 @@
 # Phase 4 execution status
 
+## PR 30 evidence checkpoint
+
+The [verified hardened run](PHASE_4C_REPORT.md) covers signed fixture integration on afb1fb2. Use the [candidate procedure](PHASE_4_CANDIDATE.md) for the rebuilt production images and encrypted recovery to a disposable database with cf69f8f rollback. One-off Scout metadata analysis is authorized only with existing access at no extra charge. Rebuilt IDs, advisory results and container recovery evidence remain pending. Keep draft review open until the sanitized report and cleanup have been checked.
+
+Production and pilot remain NO-GO. One graph worker per database. Preserve live Gemini, Supabase, physical voice, independent education, security, privacy, accessibility, capacity, off-host recovery, key management and pilot approval gates. Video remains deferred. Podcast and OCR decisions remain open. No Phase 5 implementation.
+
 ## Hardened verification supersedes earlier host blocker
 
 Owner run afb1fb2 passed 14/14 with both production probes. [Reviewed evidence](PHASE_4C_REPORT.md). Scanner and candidate recovery remain separate. No new browser run required. One graph worker per database. Production NO-GO.
@@ -92,3 +98,7 @@ Disposable Docker harness prepared after 26ffa45. Static checks and two fixture 
 2026-12-14 local harness checkpoint 30af87a9fc4bdc0df3f36dfe586426b03282f633 on feature/phase-4-production-readiness. Native regression passed 264/24/14. See PHASE_4C_REPORT.md for timings, commands and limitations. Preserve video deferral, pending podcast and OCR decisions, physical voice and live-service gates. Next verify the disposable runner in an authorized Docker terminal, then separately test container restoration and rollback.
 2026-12-14 local checks for 139b559 and 553acb6 passed 264 backend, 24 isolated standalone and 14 integrated cases, all exit 0. See Phase 4C report for the negative controls and inherited-environment failure. No new Docker resources or hosted results. Next run infra/drill/run.py --run --focused then --run on the authorized Windows host.
 2026-12-14 · aeadc7b preserves sanitized API timezone evidence in both focused and full runs. 15 local drill tests passed in 24.48 s, exit 0. Network unchanged. Sandbox pipe denied. Next run the focused pair and, on success, the full host suite per the deployment guide. Container acceptance remains open.
+
+### Candidate follow-up
+
+See [the candidate runbook and local results](PHASE_4_CANDIDATE.md). Controller tests passed 19/19. The full recovery rerun passed 5/6 and the separate candidate and decryption selection passed 2/2. Preserve the intermittent readiness and initialization failures as unresolved. Docker recovery and scanner findings remain pending.
