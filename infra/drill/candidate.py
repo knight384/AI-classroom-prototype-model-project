@@ -14,7 +14,7 @@ from typing import ClassVar
 
 import recovery
 from hardened import check_probe
-from scout_report import scan, token
+from scout_report import preflight, scan, token
 
 ROOT = recovery.ROOT
 HERE = recovery.HERE
@@ -91,6 +91,10 @@ def probe(identity, command, payload=b""):
     )
 
 
+class IncompleteScan(RuntimeError):
+    """Mark the timed stage failed while retaining the adapter diagnostics."""
+
+
 class Candidate(recovery.Drill):
     revisions: ClassVar[dict[str, str]] = {
         "current": CURRENT,
@@ -110,7 +114,7 @@ class Candidate(recovery.Drill):
         if rev != CURRENT or role not in {"current", "web"}:
             raise ValueError("unknown build")
         name = "api" if role == "current" else "web"
-        if name == "api":
+        if name == "api" and self.report.get("mode") != "scan_only":
             recovery.probe_files(self.folder / "probe", self.inputs / "apps/api")
         tag = self.name + ":" + role
         self.resources.append(("image", tag))
@@ -189,13 +193,24 @@ class Candidate(recovery.Drill):
             )
 
     def verify(self, authorized, scan_only):
+        if authorized != scan_only:
+            raise ValueError("Scout requires authorized scan-only mode")
+        self.report.update(
+            mode="scan_only" if scan_only else "recovery", recovery_status="not_run"
+        )
+        if scan_only:
+            self.file = self.file.with_name(self.name + "-scan.json")
+            with self.step("Scout CLI and parser preflight"):
+                self.report["scanner"] = preflight()
         with self.step("verify archived inputs"):
             self.baseline = sources(self.inputs)
         if scan_only:
             with self.step("build current"):
                 self.build("current", CURRENT)
         else:
+            self.report["recovery_status"] = "incomplete"
             self.execute()
+            self.report["recovery_status"] = "verified"
             self.report["recovery_verified"] = True
         with self.step("build web"):
             self.build("web", CURRENT)
@@ -208,8 +223,13 @@ class Candidate(recovery.Drill):
                 with self.step("scout " + role):
                     result = scan(self.report["images"][role]["id"])
                     self.report["scan"][role] = result
+                    if result["status"] == "incomplete":
+                        code = 1
+                        raise IncompleteScan("incomplete scan")
                     if result["exit"] and not code:
                         code = 2
+            except IncompleteScan:
+                continue
             except (
                 OSError,
                 ValueError,
@@ -237,10 +257,12 @@ def main():
         help="Owner approved external metadata processing with existing no-extra-cost access",
     )
     args = parser.parse_args()
-    if args.scan_only and not args.authorized_scout:
-        parser.error("scan-only requires separate owner approval")
+    if args.scan_only != args.authorized_scout:
+        parser.error("use --scan-only with --authorized-scout, or --run alone")
     with tempfile.TemporaryDirectory(prefix="cd-") as folder:
         drill = Candidate(Path(folder))
+        if args.scan_only:
+            drill.file = drill.file.with_name(drill.name + "-scan.json")
         print(drill.file, flush=True)
         code = 1
         try:
@@ -249,7 +271,8 @@ def main():
             drill.report["failure"] = type(exc).__name__
         finally:
             start = perf_counter()
-            if not drill.cleanup():
+            drill.report["cleanup_ok"] = drill.cleanup()
+            if not drill.report["cleanup_ok"]:
                 code = 1
             drill.report["cleanup_seconds"] = round(perf_counter() - start, 3)
             drill.report.update(exit=code, passed=code == 0)

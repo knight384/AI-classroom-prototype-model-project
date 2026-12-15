@@ -17,19 +17,27 @@ Use afb1fb2 for the rebuild. The application and staging tree matches merged b97
 
 The earlier cf69f8f to d5a5d4b rehearsal stands with the UTC-only qualification for d5a5d4b. For this rehearsal use cf69f8f for rollback because it shares schema 0023_mock_exam_attempts and includes the timezone correction. Validate retained and withdrawn tutor citations after restore and rollback. A failed compatibility check blocks acceptance. Keep the database closed to learners throughout.
 
-## One isolated host operation
+## Remaining host operation
 
-From the outputs root with Docker Desktop on Linux containers, existing project Python environment and Git history. Confirm the existing Docker ID has Scout access with no additional charge and that automatic repository analysis is disabled. Authorization covers one-off package metadata analysis only. Do not sign in, enable a repository, upload layers or buy access. If eligibility or data scope is uncertain, omit --authorized-scout. That runs the recovery and inventory checks alone.
+From the outputs root with Docker Desktop Linux containers, the existing Python environment and the same signed-in no-extra-charge Scout entitlement. Do not sign in, enroll a repository, purchase access, upload image layers or enable automatic analysis. Stop if the entitlement or data scope changed.
 
 ~~~powershell
-.\apps\api\.venv\Scripts\python.exe .\infra\drill\candidate.py --run --authorized-scout
-$code = $LASTEXITCODE
-Write-Output "Candidate exit $code"
+.\apps\api\.venv\Scripts\python.exe .\infra\drill\candidate.py --scan-only --authorized-scout
 ~~~
 
-Use the printed logs/drill/*-candidate.json from that invocation and its exit code. Never forward raw console logs, Docker configuration, database data or keys. The runner builds the current API once, uses the prior API for paused and completed readback and builds web once. No browser repetition. Recovery uses disposable private PostgreSQL clusters with sequential application processes and one graph worker per database. It checks AES-256-GCM context binding, separate decryption, alteration, truncation, wrong key and context, withdrawal reconciliation including a missing receipt, stale leases, pending work, scores and ownership. Cleanup is scoped to this project. Inspect cleanup even on failure.
+Return the printed logs/drill/*-scan.json and process exit only. Never send raw scanner output or configuration. The controller verifies CLI capabilities, report parsing and archive hash, builds and probes only current production API and web, then requests one local analysis per inspected ID. No database, backup, rollback, fixture, browser, automatic retry or prior image. The combined invocation is rejected. Recovery status must read not_run. Check cleanup_ok and both tag removals.
 
-Exit 1 indicates incomplete verification or cleanup failure. Exit 2 indicates findings requiring review when both scans returned usable results. Exit 0 applies only to requested checks. Require recovery_verified, both rollback flags, successful cleanup, both scan records and review of any differences before closeout. If scanning was omitted, only after eligibility confirmation use --scan-only --authorized-scout in place of --run to rebuild and scan without repeating restoration. No automatic retry. Never treat missing results as zero vulnerabilities.
+Exit 0 requires complete reports without findings and successful cleanup. Exit 2 means at least one report contains findings and both are usable. Exit 1 means an incomplete operation or cleanup failure. Findings still require review if the other scan fails. No further automatic scan is authorized.
+
+## Investigation at 6c7188f
+
+The API stages exceeded the nominal subprocess budget. The recorded stage wraps version discovery, CVE analysis and process teardown. The historical evidence cannot locate the stall. A Windows plugin descendant holding an inherited pipe could delay timeout cleanup, but there is no process trace to confirm that. The new invocation keeps the 600-second CVE deadline, uses temporary file handles instead of captured pipes for that command and disables interactive stdin. The deadline bounds the direct process, not all descendant activity or total wall time.
+
+The two web ValueErrors were Python-side exceptions. A CLI failure ordinarily raises CalledProcessError. The old adapter also accepted exit 2 and parsed stdout. Among possible ValueError sites are version recognition, report status, exit mismatch, severity and package validation. The earlier JSON contains neither the failing line nor the original exit and payload. A particular parser defect or service failure cannot be established retrospectively.
+
+Installed v1.24.0 help and the [Docker CLI reference](https://docs.docker.com/reference/cli/docker/scout/cves/) support local://, GitLab JSON, --output and --exit-code with 2 for findings. SARIF, SPDX and SBOM are distinct formats. The adapter consumes a subset of the [GitLab container report structure](https://docs.gitlab.com/development/integrations/secure/), not a complete schema validator. No real Scout payload was available for schema verification. It reads only the designated temporary report up to 32 MiB. It checks vulnerability rows, dependency package and version, identifiers or row ID, severity, solution hints and exit consistency. An empty collection needs explicit analysis success. Unsupported variants fail closed.
+
+Sanitized diagnostic fields distinguish process exit, timeout, missing or invalid JSON, unsupported schema, parser errors, findings and cleanup. Only byte counts and allowlisted signal names from the last 16 KiB of stdout and stderr are retained. Authentication, connectivity, access, service limits, image lookup and argument signals are hints. They cannot identify a specific endpoint or prove an outage. Incomplete scans have no severity totals. If blocked, preserve the JSON and request separate authorization before any offline alternative or additional attempt.
 
 ## Scanner boundary
 

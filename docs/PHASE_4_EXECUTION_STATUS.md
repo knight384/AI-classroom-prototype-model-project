@@ -106,3 +106,7 @@ Disposable Docker harness prepared after 26ffa45. Static checks and two fixture 
 ### Candidate follow-up
 
 See [the candidate runbook and local results](PHASE_4_CANDIDATE.md). Controller tests passed 19/19. The full recovery rerun passed 5/6 and the separate candidate and decryption selection passed 2/2. Preserve the intermittent readiness and initialization failures as unresolved. Docker recovery subsequently passed twice. Scanner findings remain pending.
+
+### Scan-only controller checks
+
+The final candidate and hardened selection passed 37 tests in 9.69 seconds, exit 0. Ruff lint and changed-file formatting passed. Installed Scout v1.24.0 version, help and local parser preflight passed. Scanner process behavior was simulated in tests. The Docker Desktop Linux engine pipe denied access, so no external analysis ran here. Keep scan acceptance open. Neither recovery nor the browser suite was repeated.
