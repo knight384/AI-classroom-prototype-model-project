@@ -38,3 +38,20 @@ Reported builds in seconds were API 16.103, web 19.280 and fixture 4.476, totali
 
 Focused API/web/fixture builds took 8.207/10.337/3.121 s and Compose startup took 45.95 s. Full builds took 6.735/7.528/3.339 s (17.602 s combined), startup 34.538 s, Playwright 131.429 s and cleanup 44.187 s. Full-run memory samples were API 159.5, PostgreSQL 40.42, ingress 10.41, web 65.12 and worker 161.5 MiB (436.95 combined). Nine successful jobs averaged 0.380276 s elapsed. Single synthetic observations do not establish peak usage, capacity, live latency or cost acceptance.
 The recovery measurements above supersede the earlier pending status. The isolated runner reports dump plus encryption, age at restore start, decrypt plus restore, time through validation, per-process maximum RSS in KiB, sampled database memory and scoped cleanup time. Do not substitute native pytest durations for these measurements.
+
+## Phase 4F bounded benchmark v1
+
+Run `python -m experiments.local_load` from apps/api in the locked environment. No supplied database is used. [Sanitized observation](evidence/phase4-local-load.json) was taken during native regression work on Windows Python 3.12.14. CPU contention was uncontrolled. A fresh database was migrated before timing. Wall time includes account seeding and in-process ASGI lifespan. It excludes migration and deletion. No network, model latency or billing was measured.
+
+| Operation | n | p50 ms | p95 ms | p99 ms |
+|---|---:|---:|---:|---:|
+| Readiness, one then ten readers | 10 / 100 | 6.300 / 96.320 | - / 200.539 | - / 217.272 |
+| Empty owner library, one then ten | 10 / 100 | 2.835 / 23.714 | - / 49.735 | - / 65.302 |
+| Persist three-answer exam submission | 10 | 22.249 | - | - |
+| New-card Good scheduling | 100 | 0.018 | 0.098 | 0.108 |
+| Age from creation to successful worker claim | 10 | 438.307 | - | - |
+| Text processing through worker return | 10 | 36.583 | - | - |
+
+Nearest rank with p95 for at least 20 samples and p99 for at least 100. Ten rounds per tier include the first cold request. Empty-library results include repository and connection overhead. Exam timing excludes start. Card timing excludes storage. Ten 840-byte documents queued before draining. The first worker abandoned a zero-duration lease, released admission and a replacement reclaimed with a higher generation. One document worker at a time, zero graph work. Page readbacks and claims are included in drain throughput of 17.691 documents/s.
+
+All timed operations completed without error (0% observed, fail-fast run exits without a success report on error). 3.867 s wall, 3.438 s process CPU, 168948 KiB peak process working set and 532480 SQLite bytes. Ten concurrent reads increased median readiness latency over fifteenfold. Profile database waits and query plans on isolated staging before considering indexes. No peak capacity, cost, hard restart or pilot limit can be inferred.
