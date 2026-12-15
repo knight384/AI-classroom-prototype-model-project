@@ -1,5 +1,20 @@
 # 4C · Infrastructure
 
+## Verified hardened host run
+
+[Sanitized runtime record](evidence/phase4-hardened.json) for afb1fb2bbdf010e4fdee5693f234760c03be066c. The owner ran hardened.py --run, exit 0. Recreating git archive for apps/api, apps/web and infra/staging matched b56919b3c080c6d187aee7ad9015903ec5896f8bf3cd20c1cfd3540ce7d1bd1f. All 14 discovered signed cases passed, Playwright exit 0. Service IDs matched. Project down and all three tag removals succeeded. Scan was not run.
+
+| Role | Original image ID | Observations |
+|---|---|---|
+| Production API | sha256:fba79cc362cf0c013e1d0974f0d990d093aa352319415efd84a202a3cfc014ed | classroom, UID 1000, 69 distributions, initialization |
+| Production web | sha256:ca2f1bc3f88afd741b77322777cb11a316a5d6e5ccf6db283b7f58550e790b5b | node, UID 1000, 41 packages, synthetic browser authentication |
+| Test fixture | sha256:eec205b9d3a989b64c2885356ec8cee8641023718e3274d88fad6f498143a1d2 | classroom, API and worker during signed tests |
+
+Both production probes passed runtime, lock, tool exclusion, layout and import checks. API timezone checks passed. Signed integration does not establish full production entrypoint acceptance. The owner's operational observations supplement the JSON. Docker 29.7.2 Linux x86_64, loopback 60620, schema 0023_mock_exam_attempts, both initializers exited 0. Local stopped-worker alert, outage 200/503/503, recovery and final health 200/200/200, API and worker restart succeeded. Cleanup removed seven containers, two networks, one volume and three tags.
+
+The previous filtered native copy contains @img/sharp-win32-x64 and @next/swc-win32-x64-msvc. The unchanged lock permits @img/sharp-linux-x64, @img/sharp-libvips-linux-x64 and @next/swc-linux-x64-gnu on Linux glibc x64. That substitution would yield 41 instead of 40. The original report omitted the package list, so the specific delta cannot be established from the count. A new inventory describes only its rebuilt image.
+
+
 ## PR 29 runtime closeout
 
 The active feature branch, main and origin/main matched b97643c001bc01c8fad02d3966a31e9085593281 at entry. No uncommitted changes or unpublished work against main. The tracked feature branch lagged by the merge commit alone. The owner verified [Foundation job 152237635104](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49454990459/job/152237635104) with 285 backend, 27 standalone Chromium and 14 signed integration passes (326 total). The previous Node 20 warning was resolved. That run predates this controller.

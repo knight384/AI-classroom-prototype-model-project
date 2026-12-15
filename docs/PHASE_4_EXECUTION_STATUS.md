@@ -1,5 +1,10 @@
 # Phase 4 execution status
 
+## Hardened verification supersedes earlier host blocker
+
+Owner run afb1fb2 passed 14/14 with both production probes. [Reviewed evidence](PHASE_4C_REPORT.md). Scanner and candidate recovery remain separate. No new browser run required. One graph worker per database. Production NO-GO.
+
+
 ## Current checkpoint after PR 29
 
 Entry b97643c, matched both main refs with no local changes. Owner-hosted regression passed 326 tests and the Node 20 warning was resolved. The older entries below are historical. Hardened controller 595f928 and regression checks fc672fc are local. Read the [closeout evidence](PHASE_4C_REPORT.md) and run the [isolated host verification](PRODUCTION_DEPLOYMENT_GUIDE.md#pr-29-hardened-runtime-verification). Static checks passed, Docker runtime remains blocked here by engine permissions. Next review the sanitized runtime report, resolve any failures, then separately arrange an authorized image scan. Do not infer a release approval. NO-GO.

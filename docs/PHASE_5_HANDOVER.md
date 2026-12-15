@@ -1,5 +1,10 @@
 # Phase 5 handover baseline
 
+## Verified runtime baseline
+
+Preserve the [afb1fb2 host evidence](PHASE_4C_REPORT.md) and PR 29 functional checks. The signed scenarios use the fixture API and worker. Recheck browser behavior and runtime dependency boundaries after future changes. Scanning, candidate recovery and independent approval remain separate. No redesign has started.
+
+
 ## PR 29 functional baseline
 
 Preserve the 285 backend, 27 standalone and 14 integrated cases reported at b97643c. Retain strict citation handling, the 320 CSS pixel keyboard path, both theme contrast checks, reduced motion and one graph worker. Review [outstanding runtime evidence](PHASE_4C_REPORT.md) before treating the hardened image as verified. No redesign has started.
