@@ -1,5 +1,13 @@
 # Phase 4 candidate verification
 
+## Owner decision of 16 December 2026
+
+The procedures below are preserved for future reference. Do not run them during transition. Reassess the scope and candidate pins after 5I.
+
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01–DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Earlier record
+
 ## Two owner runs at 6c7188f
 
 [Sanitized extracts](evidence/phase4-candidates.json) preserve the original report hashes, exact current, prior and web IDs, stages and outcomes. Both runs passed AES-256-GCM integrity negatives, fresh transactional PostgreSQL restore, withdrawal reconciliation including missing receipt rejection, retained and withdrawn citations, owner boundaries, accepted score of three, queued work recovery, stale lease rejection and paused and completed rollback. Final target signals were 200/200/200. Transient queue 503 during recovery was permitted before worker progress. Both removed all nine resources. Neither command passed overall. These synthetic samples establish no production RTO or RPO.

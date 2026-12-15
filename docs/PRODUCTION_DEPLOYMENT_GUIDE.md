@@ -1,5 +1,13 @@
 # Private staging runbook
 
+## Owner decision of 16 December 2026
+
+Deployment remains blocked. Historical commands below are reference procedures only. Do not invoke Scout or repeat combined recovery during this transition. After 5I validate new artifact identities and approvals before any authorized verification.
+
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01–DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Earlier record
+
 ## Candidate evidence after 6c7188f
 
 Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.

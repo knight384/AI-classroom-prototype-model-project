@@ -1,5 +1,13 @@
 # Phase 4 execution status
 
+## Owner decision of 16 December 2026
+
+At f5b0b80 the working tree was clean, 0 behind and 8 ahead of local origin/main, 9 ahead of the tracked branch. Prepare draft PR #30 for engineering review. Wait for owner-approved merge and synchronized main before creating feature/phase-5-ui-ux-excellence.
+
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01–DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Earlier record
+
 ## Candidate evidence after 6c7188f
 
 Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.

@@ -1,5 +1,13 @@
 # 4C · Infrastructure
 
+## Owner decision of 16 December 2026
+
+Preserve the pinned recovery and scan-only controllers unchanged. Both synthetic restorations passed. The prior native failures and incomplete Scout attempts remain open. Reassess image pins, assets, dependency inventories and compatibility at Phase 5 handback.
+
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01–DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Earlier record
+
 ## Candidate evidence after 6c7188f
 
 Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.
