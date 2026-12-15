@@ -1,4 +1,4 @@
-FROM node:24.15.0-bookworm-slim AS build
+FROM node:24.15.0-bookworm-slim@sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703576d55459e45efcbc9c5f5d AS build
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -13,7 +13,7 @@ RUN rm -rf node_modules/@playwright/test node_modules/playwright node_modules/pl
     && npm ls --omit=dev --all >/dev/null \
     && node -e "for (const p of ['next', 'react', 'react-dom']) require.resolve(p)"
 
-FROM node:24.15.0-bookworm-slim
+FROM node:24.15.0-bookworm-slim@sha256:4e6b70dd6cbfc88c8157ba19aa3d9f9cce6ba4703576d55459e45efcbc9c5f5d
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 COPY --from=build /app/package.json ./package.json
