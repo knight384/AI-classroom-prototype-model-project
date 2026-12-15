@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-14T17:42:19.043065+00:00",
+  "checked": "2026-12-15T02:25:18.161886+00:00",
   "scanned": 76,
   "findings": {},
   "orjson": [
@@ -31,6 +31,15 @@
     [
       [
         {
+          "type": "GIT",
+          "repo": "https://github.com/ijl/orjson",
+          "events": [
+            {
+              "introduced": "0c281a0625c91cb7fe53561ce782940483b04f96"
+            }
+          ]
+        },
+        {
           "type": "ECOSYSTEM",
           "events": [
             {
@@ -50,8 +59,15 @@
     null,
     [
       [
-        "3.12.0",
-        "3.13.0"
+        {
+          "type": "GIT",
+          "repo": "https://github.com/ijl/orjson",
+          "events": [
+            {
+              "introduced": "c2a6e8ff7b898635fb68a85bd5a62df1edf61cfc"
+            }
+          ]
+        }
       ]
     ]
   ],
@@ -61,6 +77,15 @@
     null,
     [
       [
+        {
+          "type": "GIT",
+          "repo": "https://github.com/ijl/orjson",
+          "events": [
+            {
+              "introduced": "eb12818af9a71164632ef438c3f2519778966720"
+            }
+          ]
+        },
         {
           "type": "ECOSYSTEM",
           "events": [
@@ -81,6 +106,21 @@
     null,
     [
       [
+        {
+          "type": "GIT",
+          "repo": "https://github.com/ijl/orjson",
+          "events": [
+            {
+              "introduced": "728c464fa594dd868ac3449df601292fb1d7ca89"
+            },
+            {
+              "fixed": "506b3fa44aee9c6e2eb09255270a7d40a5fd5e45"
+            },
+            {
+              "introduced": "c369ea44820e2e0798f17f99a0dff65bec2186a9"
+            }
+          ]
+        },
         {
           "type": "ECOSYSTEM",
           "events": [
