@@ -78,17 +78,19 @@ class Audit:
         self.file.write_text(json.dumps(self.report, indent=2), encoding="ascii")
 
     def prepare(self):
-        self.stage("source and client")
+        self.stage("clean application and drill inputs")
         rev = git("rev-parse", "HEAD").decode().strip()
         if git(
             "status", "--porcelain", "--untracked-files=normal", "--", "apps", "infra"
         ):
             raise RuntimeError("commit inputs before verification")
         self.report["revision"] = rev
+        self.stage("export committed inputs")
         tree = git("archive", rev, "apps/api", "apps/web", "infra/staging")
         with tarfile.open(fileobj=io.BytesIO(tree)) as tar:
             tar.extractall(self.root, filter="data")
         self.report["inputs_sha256"] = hashlib.sha256(tree).hexdigest()
+        self.stage("match client and locked Playwright")
         self.client = Path(os.environ.get("DRILL_WEB_TESTS", run.WEB)).resolve()
         web = self.root / "apps/web"
         expected = {
@@ -123,6 +125,7 @@ class Audit:
                 != lock[path]["version"]
             ):
                 raise ValueError("Playwright version mismatch")
+        self.stage("verify pinned bases")
         for role in ("api", "web"):
             recipe = (self.root / "infra/staging" / (role + ".Dockerfile")).read_text()
             refs = re.findall(r"^FROM (\S+)", recipe, re.MULTILINE)
@@ -132,6 +135,7 @@ class Audit:
                 raise ValueError("unpinned image")
             self.report[role + "_bases"] = refs
         env = {**os.environ, "BROWSER_EXTERNAL_SERVERS": "1", "CI": "1"}
+        self.stage("discover signed scenarios")
         listed = subprocess.run(
             [
                 "node",
