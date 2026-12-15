@@ -1,5 +1,9 @@
 # Phase 5 handover baseline
 
+## PR 29 functional baseline
+
+Preserve the 285 backend, 27 standalone and 14 integrated cases reported at b97643c. Retain strict citation handling, the 320 CSS pixel keyboard path, both theme contrast checks, reduced motion and one graph worker. Review [outstanding runtime evidence](PHASE_4C_REPORT.md) before treating the hardened image as verified. No redesign has started.
+
 Planning only. No new design, pilot, curriculum, deployment or production approval is implied.
 
 ## Scope and order

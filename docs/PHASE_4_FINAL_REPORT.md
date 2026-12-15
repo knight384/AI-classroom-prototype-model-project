@@ -1,5 +1,9 @@
 # Phase 4 release decision
 
+## Latest decision after PR 29
+
+Local verification procedure implemented. Historical synthetic recovery remains accepted for its recorded images only. Candidate execution, image analysis and production acceptance remain open. The [Phase 4C closeout](PHASE_4C_REPORT.md) supersedes prior publication instructions. The [handover](PHASE_5_HANDOVER.md) is for planning. Production and real pilot NO-GO.
+
 ## Local engineering review, 15 December 2026
 
 **NO-GO for production and real learners.** PR 28 merged at 3e68be6. The [execution tracker](PHASE_4_EXECUTION_STATUS.md) separates its hosted evidence from the local follow-up. The [Phase 5 handover](PHASE_5_HANDOVER.md) is preparation only.
