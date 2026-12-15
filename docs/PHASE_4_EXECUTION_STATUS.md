@@ -4,6 +4,18 @@ Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a
 
 ## Current engineering status
 
+PR #28 merged at 3e68be6a2bc0845e2eab7a1cdfc6ff3cb86f6037. Local main, origin/main and feature matched before work. Owner reports [Foundation job](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49365213814/job/151922905919) passed 264 backend in 90.65 s, 24 Chromium in 41.5 s and 14 integrations in 1.5 min. This baseline excludes later local commits.
+
+### Priorities and exit evidence
+
+1. Verify official Node 24 action runtimes and immutable refs, enforce read-only CI and locked installs, check runtime dependency boundaries without changing the verified network or application images.
+2. Extend the eight existing educational fixtures with an independent key oracle over all twelve bank items. Test adversarial grounding, inference and retest controls. Separate automated checks from human judgments.
+3. Trace identity through gateway, worker and private resources. Test adverse inputs and critical keyboard/viewport paths. Record any reproducer and correction before closing a finding.
+4. Exercise concurrent synthetic learners, submissions, document backlog and recovery with one worker. Report distributions, errors and resource limitations. No extrapolation to pilot capacity.
+5. Recheck affected suites and document the gate matrix and Phase 5 preservation baseline. No pilot, redesign or release.
+
+## Earlier Phase 4C status
+
 Phase 4C synthetic infrastructure engineering is complete. Owner Docker results were 2/2 focused, 14/14 full and 16/16 recovery entries including Linux preflight and both rollback checks, with eight scoped cleanup entries removed. [Evidence and limitations](PHASE_4C_REPORT.md). Next prepare draft PR #28 for owner publication. No deployment or pilot. One graph worker per database.
 
 ## Earlier checkpoints before successful host recovery
