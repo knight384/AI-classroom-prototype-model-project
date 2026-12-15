@@ -1058,6 +1058,8 @@
           "citations": {
             "default": [],
             "items": {
+              "maximum": 6.0,
+              "minimum": 1.0,
               "type": "integer"
             },
             "maxItems": 6,

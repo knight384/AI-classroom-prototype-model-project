@@ -39,7 +39,9 @@ class GeneratedNote(DomainModel):
     examples: Lines
     mistakes: Lines
     revision_questions: Lines
-    citations: tuple[int, ...] = Field(default=(), max_length=6)
+    citations: tuple[Annotated[int, Field(strict=True, ge=1, le=6)], ...] = Field(
+        default=(), max_length=6
+    )
 
 
 class NoteEdit(DomainModel):
