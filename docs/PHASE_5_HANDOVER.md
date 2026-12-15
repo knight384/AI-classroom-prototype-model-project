@@ -1,0 +1,23 @@
+# Phase 5 handover baseline
+
+Planning only. No new design, pilot, curriculum, deployment or production approval is implied.
+
+## Scope and order
+
+1. Record the current authenticated and signed-out desktop, 320/390 CSS pixel mobile, keyboard, reduced motion and dark/light states using synthetic accounts. Include pending, offline, empty, expired and withdrawn states. Keep screenshots and traces free of private content.
+2. Define visual identity, navigation, typography and contrast on sign-in and the dashboard first. Check that dense controls reflow and that the mobile drawer restores focus. Share tokens across classroom and study workspaces.
+3. Review lesson, interruption, answer selection, acknowledgment, processing, completed result and retest as one keyboard path. Keep stable headings, error announcements and alternatives for diagrams. No forced delays or decorative motion during timed work.
+4. Review upload, source preview, conversations, notes and flashcards together. Maintain explicit draft acceptance, stable citation links and clear source withdrawal. Preserve confirmed transcript and text-only paths, cancellation and local-only speech recognition. Keep speaking states tied to audio.
+5. Validate schedules, practice and timed examinations at small widths. Preserve server time, persisted snapshots, clear submission status and recoverable navigation. Do not invent retention, mastery, readiness or resolution scores.
+
+## Installed skill candidates
+
+Local SKILL.md presence was checked on 15 December 2026. Recheck the active inventory before use. For identity and layout consider design-taste-frontend, better-typography, better-layout and better-colors. For task flows consider baseline-ui, better-interface and better-writing. For keyboard and motion consider fixing-accessibility, better-accessibility, better-motion and fixing-motion-performance. No design skill was applied to this checkpoint.
+
+## Regression contract
+
+- Preserve same-origin writes, ownership checks, bounded parsing, escaped untrusted text, redacted errors, source provenance, account switching and epoch-aware deletion. Never cache another learner's responses or expose keys before completion.
+- Keep retries idempotent, separate self-reported recall from scored evidence, and preserve one graph worker per database. UI changes cannot bypass server validation, polling recovery or job fencing.
+- Run the complete browser and signed integration suites without loosening deadlines. Run API tests and regenerate contracts if data changes. Include keyboard focus restoration, reflow, token contrast, screen-reader review, 200% zoom, touch targets, non-color cues and reduced-motion variants. Keep the [accessibility limitations](ACCESSIBILITY_REPORT.md) visible.
+- Compare route payloads, transfer sizes, interactive latency and memory before and after each slice on the same machine. The [SQLite benchmark](PERFORMANCE_BENCHMARK_REPORT.md) does not measure browser interactivity. Obtain owner targets before enforcing budgets.
+- Video remains deferred. OCR and podcast scope are undecided. Never advertise unsupported functionality. See the [release decision](PHASE_4_FINAL_REPORT.md).
