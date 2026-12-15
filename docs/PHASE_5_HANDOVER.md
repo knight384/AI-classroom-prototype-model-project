@@ -4,7 +4,11 @@
 
 Planning only on the Phase 4 branch. After owner-approved review and merge, branch from synchronized main and begin the route and state audit. Establish baseline evidence and prioritize the backlog before redesign. Return change impact, final revision, regression evidence and remaining risks at 5I.
 
-[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01–DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01â€“DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Phase 5 planning set
+
+Start with [requirements](PHASE_5_MASTER_REQUIREMENTS.md) and the [roadmap](PHASE_5_IMPLEMENTATION_ROADMAP.md). Use [research tasks](PHASE_5_DESIGN_RESEARCH_PLAN.md), [skill selection](PHASE_5_SKILL_SELECTION_PLAN.md) and [acceptance criteria](PHASE_5_ACCEPTANCE_CRITERIA.md). No baseline screenshots or UX acceptance are claimed at this checkpoint.
 
 ## Earlier record
 
