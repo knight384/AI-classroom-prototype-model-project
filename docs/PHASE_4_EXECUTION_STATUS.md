@@ -1,5 +1,44 @@
 # Phase 4 execution status
 
+## Owner decision of 16 December 2026
+
+At f5b0b80 the working tree was clean, 0 behind and 8 ahead of local origin/main, 9 ahead of the tracked branch. Prepare draft PR #30 for engineering review. Wait for owner-approved merge and synchronized main before creating feature/phase-5-ui-ux-excellence.
+
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01â€“DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Transition checks on 16 December
+
+The initial repository-root selection returned 50 passed, two failed and one marker warning in 748.56 seconds, exit 1. The pinned git archive timed out and the SQLite idle-monitor fixture used a relative alembic.ini absent at the root. The archive delay remains unexplained. From apps/api with the project configuration and original deadlines all 52 passed in 300.46 seconds, exit 0. These are local controller and fixture checks using simulated scanner cases. No Scout invocation, Docker rehearsal or browser repeat.
+
+~~~powershell
+Set-Location apps/api
+$env:PYTHONPATH=".;tests;../../infra/drill"
+.venv/Scripts/python.exe -m pytest -q -c pyproject.toml ../../infra/drill/test_candidate.py ../../infra/drill/test_hardened.py ../../infra/drill/test_preflight.py ../../infra/drill/test_fixture.py --tb=short
+~~~
+
+Ruff passed for infra/drill. The transition review checked 14 documentation files, 125 relative file links, DV01–DV14 ordering, staged whitespace and selected sensitive patterns and restricted paths against local origin/main. This is a bounded check, not independent security acceptance. The Phase 5 plan is ready for review with the Phase 4 checkpoint. No UI implementation has started.
+
+## Earlier record
+
+## Candidate evidence after 6c7188f
+
+Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.
+
+## PR 30 evidence checkpoint
+
+The [verified hardened run](PHASE_4C_REPORT.md) covers signed fixture integration on afb1fb2. Use the [candidate procedure](PHASE_4_CANDIDATE.md) for the rebuilt production images and encrypted recovery to a disposable database with cf69f8f rollback. One-off Scout metadata analysis is authorized only with existing access at no extra charge. Both candidate rehearsals passed recovery and rollback. Advisory results remain incomplete. Keep draft review open until the sanitized report and cleanup have been checked.
+
+Production and pilot remain NO-GO. One graph worker per database. Preserve live Gemini, Supabase, physical voice, independent education, security, privacy, accessibility, capacity, off-host recovery, key management and pilot approval gates. Video remains deferred. Podcast and OCR decisions remain open. No Phase 5 implementation.
+
+## Hardened verification supersedes earlier host blocker
+
+Owner run afb1fb2 passed 14/14 with both production probes. [Reviewed evidence](PHASE_4C_REPORT.md). Scanner and candidate recovery remain separate. No new browser run required. One graph worker per database. Production NO-GO.
+
+
+## Current checkpoint after PR 29
+
+Entry b97643c, matched both main refs with no local changes. Owner-hosted regression passed 326 tests and the Node 20 warning was resolved. The older entries below are historical. Hardened controller 595f928 and regression checks fc672fc are local. Read the [closeout evidence](PHASE_4C_REPORT.md) and run the [isolated host verification](PRODUCTION_DEPLOYMENT_GUIDE.md#pr-29-hardened-runtime-verification). Static checks passed, Docker runtime remains blocked here by engine permissions. Next review the sanitized runtime report, resolve any failures, then separately arrange an authorized image scan. Do not infer a release approval. NO-GO.
+
 Branch `feature/phase-4-production-readiness` starts from PR #25 merge `21fee01a90513dd1688a7aee2065e3f843534122`. On 2026-12-13 the clean Phase 3 branch and main matched freshly fetched origin/main (0/0). The supplied [Foundation evidence](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/48866696361) records 259 backend tests in 97.13 s, 24 standalone cases in 41.9 s and 14 integrations in 1.5 min. Earlier Windows backend regression had 257 passes and two timeouts. Both isolated reruns passed. Root cause remains open.
 
 ## Current engineering status
@@ -55,7 +94,7 @@ PR #28 local review checkpoint 624734c. [Recovery verification](PHASE_4C_REPORT.
 
 ## Historical pre-merge evidence
 
-Application candidate e0f32f7, inventory 897aceb. [Local matrix](PHASE_4A_REPORT.md). Phase 4B–4H protocols are preliminary. [Release decision](PHASE_4_FINAL_REPORT.md) remains NO-GO. Keep one graph worker per database.
+Application candidate e0f32f7, inventory 897aceb. [Local matrix](PHASE_4A_REPORT.md). Phase 4Bâ€“4H protocols are preliminary. [Release decision](PHASE_4_FINAL_REPORT.md) remains NO-GO. Keep one graph worker per database.
 
 Local Windows regression passed 259 backend, 24 standalone and 14 integrated cases, all exit 0. Bidirectional paused classroom recovery passed on SQLite and PostgreSQL. The historical timing issue remains open. GitHub CLI authentication failed. Next publish a draft against main after authentication and verify both hosted workflows. Continue with an isolated prior-schema migration and restore rehearsal, degraded queue readiness checks and independent dependency review. Docker runtime and live projects are unavailable for acceptance. No pilot, deployment or release authorized.
 
@@ -67,7 +106,7 @@ Local Windows regression passed 259 backend, 24 standalone and 14 integrated cas
 
 4B and 4C protocols prepared while 4A compatibility testing runs. Live service and device checks await authorization and access. Docker topology verified, runtime blocked.
 
-4D–4G review protocols prepared. Independent educational, security, privacy, accessibility, capacity, cost and real participant gates remain blocked.
+4Dâ€“4G review protocols prepared. Independent educational, security, privacy, accessibility, capacity, cost and real participant gates remain blocked.
 
 4H preliminary decision is NO-GO. Review [the gate matrix](PHASE_4_FINAL_REPORT.md). Checkpoint compatibility and regression evidence are being collected separately.
 
@@ -82,4 +121,12 @@ Extended opt-in recovery test at f0369d2 verified stopped database and expired l
 Disposable Docker harness prepared after 26ffa45. Static checks and two fixture checks passed. The next step is the host procedure in PRODUCTION_DEPLOYMENT_GUIDE.md. Container execution is blocked here by named pipe access. Live providers, independent reviews, distributed fencing, pilot and release gates remain open.
 2026-12-14 local harness checkpoint 30af87a9fc4bdc0df3f36dfe586426b03282f633 on feature/phase-4-production-readiness. Native regression passed 264/24/14. See PHASE_4C_REPORT.md for timings, commands and limitations. Preserve video deferral, pending podcast and OCR decisions, physical voice and live-service gates. Next verify the disposable runner in an authorized Docker terminal, then separately test container restoration and rollback.
 2026-12-14 local checks for 139b559 and 553acb6 passed 264 backend, 24 isolated standalone and 14 integrated cases, all exit 0. See Phase 4C report for the negative controls and inherited-environment failure. No new Docker resources or hosted results. Next run infra/drill/run.py --run --focused then --run on the authorized Windows host.
-2026-12-14 · aeadc7b preserves sanitized API timezone evidence in both focused and full runs. 15 local drill tests passed in 24.48 s, exit 0. Network unchanged. Sandbox pipe denied. Next run the focused pair and, on success, the full host suite per the deployment guide. Container acceptance remains open.
+2026-12-14 Â· aeadc7b preserves sanitized API timezone evidence in both focused and full runs. 15 local drill tests passed in 24.48 s, exit 0. Network unchanged. Sandbox pipe denied. Next run the focused pair and, on success, the full host suite per the deployment guide. Container acceptance remains open.
+
+### Candidate follow-up
+
+See [the candidate runbook and local results](PHASE_4_CANDIDATE.md). Controller tests passed 19/19. The full recovery rerun passed 5/6 and the separate candidate and decryption selection passed 2/2. Preserve the intermittent readiness and initialization failures as unresolved. Docker recovery subsequently passed twice. Scanner findings remain pending.
+
+### Scan-only controller checks
+
+The final candidate and hardened selection passed 37 tests in 9.69 seconds, exit 0. Ruff lint and changed-file formatting passed. Installed Scout v1.24.0 version, help and local parser preflight passed. Scanner process behavior was simulated in tests. The Docker Desktop Linux engine pipe denied access, so no external analysis ran here. Keep scan acceptance open. Neither recovery nor the browser suite was repeated.

@@ -1,0 +1,20 @@
+# Character tutor verification plan
+
+All cases are planned. Use synthetic A and B accounts, two ready sources with overlapping terms, a deleted source, a pending command, a paused lesson, a due card and an active timed attempt. Seed no real learner material. Run existing assertions and deadlines unchanged. Record revision, device, browser, fixture, owner boundary, expected and observed state, evidence, command, process exit and failures. Redact all private data.
+
+| Case | Coverage | Expected evidence |
+|---|---|---|
+| T01 · 5G.1 | Unit-test approved, missing, duplicate, cyclic, expired and incompatible pack manifests and roles. | Safe text fallback, zero unapproved asset requests and unchanged canonical role. |
+| T02 · 5G.1 | Compare all seven profiles against identical synthetic facts, citations and scoring fixtures. | Presentation differs in the specified way. Numerical results, units, source IDs, grading and permissions remain unchanged. Queue independent teaching review under DV07. |
+| T03 · 5G.2 | J1. Select, preview, skip, reset and change roles by keyboard in both themes, including a pack that fails to load. | Role stays visible. Focus returns to the trigger. No lesson mutation or generation on preview. |
+| T04 · 5G.3 | J2. Upload duplicates, pending files, prompt-injection text and conflicting sources. Attempt unauthorized IDs and fabricated citations with synthetic service fixtures. | Reject unauthorized content and invalid references. Unsupported questions disclose the gap. Inspect page and offset. No hidden instruction or credential exposure. |
+| T05 · 5G.3 | J3. Vary depth, request hints and examples, then withdraw a source before publication and during narration. | No stale answer, citation, replay or narration. Independent notes survive according to policy. Diagram has equivalent text. |
+| T06 · 5G.4 | J4. Delay parallel responses, switch twice, refresh and submit twice. Inspect the signed gateway responses and durable record. | One accepted result, correct join and role order, no answer keys before acceptance, unchanged memory epoch on switch. |
+| T07 · 5G.4 | J5. Ask for another perspective, accept or reject drafts and replay a card rating across midnight. | No invented speakers, duplicate drafts or extra review. FSRS state and assessed evidence remain separate. |
+| T08 · 5G.4 | J6. Ask every character for a solution during a timed attempt. Switch identity, change device time and reconnect. | No additional in-exam hints or answer previews. Server expiry, question snapshot and score remain authoritative. |
+| T09 · 5G.5 | Drop graphics capability, revoke a pack, interrupt a transition and enable reduced motion. | Immediate readable state, no focus loss, continuous idle animation or blocked controls. Measure against agreed budgets. |
+| T10 · 5G.6 | J7. Simulate unavailable voice, denied mic, missing local model, cancellation, overlapping playback, late completion and muted audio. | No cloud substitution or automatic send. Only the active utterance drives speech. Stop releases resources. Keep synthetic audio events separate from physical DV06. |
+| T11 · 5G.7 | J1–J7. Race a preference save with logout, switch to B, restore A, then clear memory and remove a pack. | No cross-owner state, resurrected source or overwritten progress. Verify documented session-only or approved persistent semantics. |
+| T12 · 5H–5I | Repeat core paths with text only, keyboard, screen reader, narrow view, zoom, both themes and reduced motion. | Same educational outcomes, no frame-by-frame announcements. Attach reviewed screenshots, compatibility and performance evidence. |
+
+Trace CT01 to T01–03 and T11, CT02 to T04, CT03 to T02 and T04–05, CT04 to T06–08 and CT05 to T06 and T09–12. Follow the [journeys](PHASE_5_CHARACTER_TUTOR_USER_JOURNEYS.md) and [general acceptance matrix](PHASE_5_ACCEPTANCE_CRITERIA.md). Automation cannot establish independent review, device performance or licensing. Return affected [DV01–DV14](DEFERRED_VERIFICATION_REGISTER.md) evidence at 5I.

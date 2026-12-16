@@ -1,5 +1,16 @@
 # Local measurement protocol
 
+## Candidate evidence after 6c7188f
+
+Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.
+
+## Hardened host observations
+
+Owner-reported single run afb1fb2. Memory samples in MiB were API fixture 160.4, worker fixture 169.1, web 64.94, PostgreSQL 38.14 and ingress 10.4, totaling 442.98. Nine succeeded jobs averaged 0.464805 s elapsed. API build 80.017 s, fixture 9.780 s, Compose startup 48.300 s and cleanup 46.478 s.
+
+Web BuildKit reported 62.2 s. The controller reported 977.499 s, a 915.299 s difference. In infra/drill/run.py execute samples perf_counter immediately before subprocess.run through process return. This includes Docker CLI start, build input and output handling, waiting and process exit. Image inspection is separate. BuildKit progress covers its own reported build interval. No synchronized trace, substage timings or raw console timeline establish where the difference occurred. Preserve both observations and do not infer a stall cause, capacity or SLA.
+
+
 ## Recovery measurements
 
 On 14 December the owner reported 2/2 focused and 14/14 full Docker passes. The [separate recovery run](PHASE_4C_REPORT.md) passed with an 84,208-byte encrypted archive. Times are seconds from a single synthetic run.

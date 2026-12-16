@@ -1,5 +1,51 @@
 # 4C · Infrastructure
 
+## Owner decision of 16 December 2026
+
+Preserve the pinned recovery and scan-only controllers unchanged. Both synthetic restorations passed. The prior native failures and incomplete Scout attempts remain open. Reassess image pins, assets, dependency inventories and compatibility at Phase 5 handback.
+
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01–DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Earlier record
+
+## Candidate evidence after 6c7188f
+
+Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.
+
+## Verified hardened host run
+
+[Sanitized runtime record](evidence/phase4-hardened.json) for afb1fb2bbdf010e4fdee5693f234760c03be066c. The owner ran hardened.py --run, exit 0. Recreating git archive for apps/api, apps/web and infra/staging matched b56919b3c080c6d187aee7ad9015903ec5896f8bf3cd20c1cfd3540ce7d1bd1f. All 14 discovered signed cases passed, Playwright exit 0. Service IDs matched. Project down and all three tag removals succeeded. Scan was not run.
+
+| Role | Original image ID | Observations |
+|---|---|---|
+| Production API | sha256:fba79cc362cf0c013e1d0974f0d990d093aa352319415efd84a202a3cfc014ed | classroom, UID 1000, 69 distributions, initialization |
+| Production web | sha256:ca2f1bc3f88afd741b77322777cb11a316a5d6e5ccf6db283b7f58550e790b5b | node, UID 1000, 41 packages, synthetic browser authentication |
+| Test fixture | sha256:eec205b9d3a989b64c2885356ec8cee8641023718e3274d88fad6f498143a1d2 | classroom, API and worker during signed tests |
+
+Both production probes passed runtime, lock, tool exclusion, layout and import checks. API timezone checks passed. Signed integration does not establish full production entrypoint acceptance. The owner's operational observations supplement the JSON. Docker 29.7.2 Linux x86_64, loopback 60620, schema 0023_mock_exam_attempts, both initializers exited 0. Local stopped-worker alert, outage 200/503/503, recovery and final health 200/200/200, API and worker restart succeeded. Cleanup removed seven containers, two networks, one volume and three tags.
+
+The previous filtered native copy contains @img/sharp-win32-x64 and @next/swc-win32-x64-msvc. The unchanged lock permits @img/sharp-linux-x64, @img/sharp-libvips-linux-x64 and @next/swc-linux-x64-gnu on Linux glibc x64. That substitution would yield 41 instead of 40. The original report omitted the package list, so the specific delta cannot be established from the count. A new inventory describes only its rebuilt image.
+
+
+## PR 29 runtime closeout
+
+The active feature branch, main and origin/main matched b97643c001bc01c8fad02d3966a31e9085593281 at entry. No uncommitted changes or unpublished work against main. The tracked feature branch lagged by the merge commit alone. The owner verified [Foundation job 152237635104](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/49454990459/job/152237635104) with 285 backend, 27 standalone Chromium and 14 signed integration passes (326 total). The previous Node 20 warning was resolved. That run predates this controller.
+
+[Host procedure](PRODUCTION_DEPLOYMENT_GUIDE.md#pr-29-hardened-runtime-verification) prepared. Docker Desktop denied access to dockerDesktopLinuxEngine from the sandbox. Docker Scout v1.24.0 responded to a version query. No standalone Trivy, Grype, Syft or Snyk executable was found on PATH. No tools were installed. No vulnerability assessment ran. Review scanner credentials, data sharing and billing before authorizing image analysis. A lock audit cannot substitute for scanning the built layers.
+
+Historical synthetic integration and recovery remain valid for their recorded inputs. From cf69f8f to b97643c the migration tree, workflow, storage, Python lock and schema are unchanged. Note and tutor response validation and both runtime recipes changed. Preserve the prior synthetic recovery result. No repeat is needed to validate the controller. To assert candidate-specific recovery or release rollback, separately test the actual hardened candidate digest against an approved compatible previous image, add a source-linked tutor or note readback, and validate the withdrawal path. Running the old fixed-revision recovery command again cannot supply that evidence. The historical prior is still UTC-only.
+
+The [Phase 5 handover](PHASE_5_HANDOVER.md) is planning only. Independent education, security, privacy, accessibility, production operations, capacity and pilot decisions, live Gemini and Supabase, physical voice, formal Phase 2 approval and distributed checkpoint fencing remain open. Keep one graph worker per database. Video deferred, podcast and OCR undecided. No deployment or real enrollment. **Production and pilot NO-GO.**
+
+### Local controller evidence
+
+The initial source check stopped during uncommitted test development. After commit, discovery succeeded but one Compose config subprocess timed out. A separate native API probe also timed out. The isolated repeats passed without changing deadlines. Host contention is unconfirmed.
+
+- Controller fc672fc, Windows, Python 3.12. From apps/api with PYTHONPATH .;tests;../../infra/drill the hardened, preflight and fixture modules passed 30 cases in 136.83 s, exit 0. These include negative controls for root execution, malformed reports, development tools, incorrect service IDs and incomplete browser counts. Ruff and Node syntax passed.
+- Sanitized local file classdrf31dacfc67b04834957af550449eaac7-runtime.json, mode check, exit 0. The controller matched the existing staged client, listed 14 cases and verified the requested loopback-to-ingress mapping on 61981. Compose render took 3.221 s. This did not publish the port. Docker info exited 1, permission denied. No containers were created.
+- Separate native checks exercised the Python probe on the disposable locked no-dev environment (69 packages, package-only timezone lookup, exit 0) and the Node probe against a previously filtered production copy (40 packages, exit 0). Windows lacks Linux UID calls. The local adapter substituted null for Python and a test value for Node. Neither verifies a container user. Production probes have no UID override.
+- No PR 29 regression or expensive Docker drill was repeated. No scan, candidate runtime pass or candidate rollback is claimed. For final image verification use the owner procedure above and preserve the report from mode run.
+
 ## Final synthetic checkpoint, 14 December 2026
 
 **Disposable engineering complete. Production and pilot NO-GO.** The owner reported exit 0 for the focused 2/2 and full 14/14 Linux integrations and for the separate recovery command. The two earlier integration failures (1/14 and 12/14, exit 1) remain below. The exact historical cause remains unconfirmed.

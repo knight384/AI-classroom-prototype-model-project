@@ -176,8 +176,9 @@ print(json.dumps(data))
     print("API timezone evidence", folder / "zones.json", flush=True)
 
 
-def run(folder, check, focused=False):
-    project = "classdr" + uuid4().hex
+def run(folder, check, focused=False, *, audit=None):
+    project = audit.project if audit else "classdr" + uuid4().hex
+    build_root = audit.root if audit else ROOT
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
@@ -216,8 +217,12 @@ def run(folder, check, focused=False):
         json.loads(compose("config", "--format", "json", capture=True)), project, port
     )
     print("Verified requested mapping", origin(port), "-> ingress:3000/tcp -> web:3000")
+    if audit:
+        audit.report["loopback_port"] = port
     if check:
         return
+    if audit:
+        audit.stage("Docker Desktop Linux engine")
 
     def docker(*args, **kwargs):
         return execute(
@@ -232,7 +237,6 @@ def run(folder, check, focused=False):
         "--format",
         "{{.ServerVersion}} {{.OSType}} {{.Architecture}} {{.MemTotal}}",
     )
-    docker("stats", "--no-stream", "--format", "{{.CPUPerc}} {{.MemUsage}}")
     if docker(
         "image",
         "ls",
@@ -272,9 +276,11 @@ def run(folder, check, focused=False):
     try:
         for name in ("api", "web", "fixture"):
             base = "api" if name == "fixture" else name
-            recipe = (HERE.parent / "staging" / f"{base}.Dockerfile").read_text(
-                encoding="utf8"
-            )
+            if audit:
+                audit.stage("build " + name)
+            recipe = (
+                build_root / "infra" / "staging" / f"{base}.Dockerfile"
+            ).read_text(encoding="utf8")
             if name == "fixture":
                 recipe += "\nUSER root\nENV UV_NO_DEV=0\nRUN uv sync --locked --group dev --no-editable\nUSER classroom\n"
             tag = f"{project}-{name}:local"
@@ -286,7 +292,7 @@ def run(folder, check, focused=False):
                 tag,
                 "-f",
                 "-",
-                ROOT / "apps" / base,
+                build_root / "apps" / base,
                 input=recipe,
             )
             created.append(tag)
@@ -301,13 +307,23 @@ def run(folder, check, focused=False):
             print(name, identity)
             if identity.split()[-1] not in {"classroom", "node"}:
                 raise RuntimeError("unexpected image user")
+            if audit:
+                audit.image(name, identity, client_env)
         stage = "startup"
+        if audit:
+            audit.stage(stage)
         started = True
         compose("up", "-d", "--wait", "--wait-timeout", "240")
         compose("ps", "-a")
+        if audit:
+            audit.verify_running(compose, docker)
         stage = "initial host preflight"
+        if audit:
+            audit.stage(stage)
         preflight(compose, docker, port)
         stage = "recovery"
+        if audit:
+            audit.stage(stage)
 
         def probe():
             compose(
@@ -405,8 +421,12 @@ while True:
             raise RuntimeError("missing project containers")
         docker("stats", "--no-stream", *ids)
         stage = "pre-browser host preflight"
+        if audit:
+            audit.stage(stage)
         preflight(compose, docker, port)
         stage = "API timezone diagnostics"
+        if audit:
+            audit.stage(stage)
         evidence = ROOT / "logs" / "drill" / project
         record_zones(compose, evidence)
         stage = "Playwright focused" if focused else "Playwright"
@@ -419,7 +439,8 @@ while True:
             if focused
             else []
         )
-        execute(
+        browser = audit.browser if audit else execute
+        browser(
             [
                 "node",
                 "node_modules/playwright/cli.js",
@@ -428,7 +449,7 @@ while True:
                 "playwright.integration.config.ts",
                 "--workers",
                 "1",
-                "--reporter=list",
+                "--reporter=json" if audit else "--reporter=list",
                 *selection,
                 "--output",
                 folder / "results",
@@ -442,6 +463,8 @@ while True:
                 "CI": "1",
             },
         )
+        if audit:
+            audit.stage("final health")
         probe()
         compose(
             "exec",
@@ -467,6 +490,8 @@ while True:
     finally:
         if started:
             compose("down", "--volumes", "--timeout", "40")
+            if audit:
+                audit.report["down"] = True
         for tag in created:
             label = docker(
                 "image",
@@ -478,6 +503,10 @@ while True:
             ).strip()
             if label == project:
                 docker("image", "rm", tag)
+                if audit:
+                    audit.report["removed_tags"].append(
+                        tag.removeprefix(project + "-").split(":")[0]
+                    )
 
 
 if __name__ == "__main__":

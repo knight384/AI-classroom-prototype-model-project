@@ -1,5 +1,13 @@
 # Phase 4 — Production readiness and pilot verification
 
+## Owner decision of 16 December 2026
+
+This amendment supersedes earlier sequencing only. Close the engineering checkpoint for review, complete Phase 5A through 5I, then reopen Phase 4 acceptance against the resulting candidate. All original safeguards remain binding.
+
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01–DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Earlier record
+
 ## 0. Mandate and authority
 
 Act as a senior AI engineer, security engineer, QA lead and release engineer for the Multi-Agent Adaptive AI Learning Platform. Complete the final engineering and verification phase without unnecessarily redesigning the application. This brief authorizes repository-local engineering, documentation, and safe synthetic tests in disposable environments. It does not authorize purchases, paid API usage, creation of external infrastructure, public deployment, production data access, changes to remote repository protection settings, automatic merges, real enrollment, or release. Ask the owner for separate explicit authorization before any such action. Never request that credentials be pasted into chat or committed. Independent human approvals cannot be supplied by Codex.

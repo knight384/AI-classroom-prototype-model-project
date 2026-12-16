@@ -1,0 +1,500 @@
+[
+  {
+    "project": "classdr40fa9ae5826a4be6afe401bfdced2074",
+    "candidate": "afb1fb2bbdf010e4fdee5693f234760c03be066c",
+    "schema": "0023_mock_exam_attempts",
+    "inputs_sha256": "b56919b3c080c6d187aee7ad9015903ec5896f8bf3cd20c1cfd3540ce7d1bd1f",
+    "snapshot_age_seconds": 30.747,
+    "through_validation_seconds": 44.74,
+    "cleanup_seconds": 18.483,
+    "paused_rollback": true,
+    "completed_rollback": true,
+    "recovery_verified": true,
+    "exit": 1,
+    "passed": false,
+    "scan": {
+      "current": {
+        "status": "incomplete",
+        "error": "TimeoutExpired"
+      },
+      "web": {
+        "status": "incomplete",
+        "error": "ValueError"
+      }
+    },
+    "report_sha256": "083081ced8d3cb05490c287da81afa7a2829aac4b035e7f040b4623f99c54c2a",
+    "removed": 9,
+    "images": {
+      "current": {
+        "id": "sha256:aebaa770fa3fd3cc3eba19f9f1115cd17a8ab1688062ddbeab296843c1356d2b",
+        "revision": "afb1fb2bbdf010e4fdee5693f234760c03be066c",
+        "previous": "sha256:fba79cc362cf0c013e1d0974f0d990d093aa352319415efd84a202a3cfc014ed",
+        "same_id": false,
+        "user": "classroom",
+        "platform": "linux/amd64",
+        "build_seconds": 19.279,
+        "checks": {
+          "runtime": true,
+          "locked": true,
+          "tools_absent": true,
+          "layout": true,
+          "imports": true,
+          "zones": true,
+          "uid": 1000,
+          "packages": 69
+        },
+        "checks_match": true
+      },
+      "prior": {
+        "revision": "cf69f8f97777666c1cd0445da8741f3b8609b0f3",
+        "id": "sha256:1b7b3066694c8dad7a87e4bab2ebd0d7d93343c37907f08fb51de36f5a728534",
+        "user": "classroom"
+      },
+      "web": {
+        "id": "sha256:d68bc5875e2344b8da1aa5fcac0fc16819479a3a208f8246bf0b0076ef20cc00",
+        "revision": "afb1fb2bbdf010e4fdee5693f234760c03be066c",
+        "previous": "sha256:ca2f1bc3f88afd741b77322777cb11a316a5d6e5ccf6db283b7f58550e790b5b",
+        "same_id": false,
+        "user": "node",
+        "platform": "linux/amd64",
+        "build_seconds": 17.342,
+        "checks": {
+          "uid": 1000,
+          "packages": 41,
+          "locked": true,
+          "imports": true,
+          "runtime": true,
+          "layout": true,
+          "tools_absent": true
+        },
+        "checks_match": true,
+        "native_only": [
+          "node_modules/@img/sharp-win32-x64",
+          "node_modules/@next/swc-win32-x64-msvc"
+        ],
+        "linux_only": [
+          "node_modules/@img/sharp-libvips-linux-x64",
+          "node_modules/@img/sharp-linux-x64",
+          "node_modules/@next/swc-linux-x64-gnu"
+        ],
+        "changed_versions": []
+      }
+    },
+    "steps": [
+      {
+        "stage": "verify archived inputs",
+        "ok": true,
+        "seconds": 1.577
+      },
+      {
+        "stage": "desktop linux",
+        "ok": true,
+        "seconds": 1.312
+      },
+      {
+        "stage": "build current",
+        "ok": true,
+        "seconds": 42.215
+      },
+      {
+        "stage": "build prior",
+        "ok": true,
+        "seconds": 13.199
+      },
+      {
+        "stage": "source database",
+        "ok": true,
+        "seconds": 8.611
+      },
+      {
+        "stage": "source current seed",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 24.392
+      },
+      {
+        "stage": "source prior paused",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 21.066
+      },
+      {
+        "stage": "source current paused",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 21.519
+      },
+      {
+        "stage": "consistent dump and encryption",
+        "encrypted_bytes": 84595,
+        "ok": true,
+        "seconds": 0.959
+      },
+      {
+        "stage": "reject alteration truncation wrong key and context",
+        "ok": true,
+        "seconds": 2.42
+      },
+      {
+        "stage": "source current withdraw",
+        "container_exit": 0,
+        "ok": true,
+        "seconds": 21.96
+      },
+      {
+        "stage": "fresh target",
+        "ok": true,
+        "seconds": 5.396
+      },
+      {
+        "stage": "decrypt and transactional restore",
+        "ok": true,
+        "seconds": 1.302
+      },
+      {
+        "stage": "target current reconcile",
+        "container_exit": 0,
+        "ok": true,
+        "seconds": 20.821
+      },
+      {
+        "stage": "target current recover",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            503
+          ],
+          [
+            200,
+            200,
+            503
+          ],
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 22.601
+      },
+      {
+        "stage": "target prior completed",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 20.857
+      },
+      {
+        "stage": "target current completed",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 16.609
+      },
+      {
+        "stage": "build web",
+        "ok": true,
+        "seconds": 23.515
+      },
+      {
+        "stage": "scout current",
+        "ok": false,
+        "error": "TimeoutExpired",
+        "exit": null,
+        "seconds": 819.18
+      },
+      {
+        "stage": "scout web",
+        "ok": false,
+        "error": "ValueError",
+        "exit": null,
+        "seconds": 556.159
+      }
+    ]
+  },
+  {
+    "project": "classdr79552e6a8d27484b8157e9f0b31aa780",
+    "candidate": "afb1fb2bbdf010e4fdee5693f234760c03be066c",
+    "schema": "0023_mock_exam_attempts",
+    "inputs_sha256": "b56919b3c080c6d187aee7ad9015903ec5896f8bf3cd20c1cfd3540ce7d1bd1f",
+    "snapshot_age_seconds": 76.093,
+    "through_validation_seconds": 86.575,
+    "cleanup_seconds": 18.25,
+    "paused_rollback": true,
+    "completed_rollback": true,
+    "recovery_verified": true,
+    "exit": 1,
+    "passed": false,
+    "scan": {
+      "current": {
+        "status": "incomplete",
+        "error": "TimeoutExpired"
+      },
+      "web": {
+        "status": "incomplete",
+        "error": "ValueError"
+      }
+    },
+    "report_sha256": "16a8998ffbf6ab1e993fe7d228c551328818d25ad01d479f0dae2c060b663eae",
+    "removed": 9,
+    "images": {
+      "current": {
+        "id": "sha256:4e98b71a7c9692a3a851620fd15ed7f4ae5290910d6d462c3eecb63f70a77d58",
+        "revision": "afb1fb2bbdf010e4fdee5693f234760c03be066c",
+        "previous": "sha256:fba79cc362cf0c013e1d0974f0d990d093aa352319415efd84a202a3cfc014ed",
+        "same_id": false,
+        "user": "classroom",
+        "platform": "linux/amd64",
+        "build_seconds": 41.441,
+        "checks": {
+          "runtime": true,
+          "locked": true,
+          "tools_absent": true,
+          "layout": true,
+          "imports": true,
+          "zones": true,
+          "uid": 1000,
+          "packages": 69
+        },
+        "checks_match": true
+      },
+      "prior": {
+        "revision": "cf69f8f97777666c1cd0445da8741f3b8609b0f3",
+        "id": "sha256:37ccef8a4d06d1af0d66ae4ae103c16815312d3af1678606b664af5872afc028",
+        "user": "classroom"
+      },
+      "web": {
+        "id": "sha256:70137c76950bbde12029f8a43a07f1127da5e6e8d63ad49f4a25004c5aceeb1d",
+        "revision": "afb1fb2bbdf010e4fdee5693f234760c03be066c",
+        "previous": "sha256:ca2f1bc3f88afd741b77322777cb11a316a5d6e5ccf6db283b7f58550e790b5b",
+        "same_id": false,
+        "user": "node",
+        "platform": "linux/amd64",
+        "build_seconds": 22.69,
+        "checks": {
+          "uid": 1000,
+          "packages": 41,
+          "locked": true,
+          "imports": true,
+          "runtime": true,
+          "layout": true,
+          "tools_absent": true
+        },
+        "checks_match": true,
+        "native_only": [
+          "node_modules/@img/sharp-win32-x64",
+          "node_modules/@next/swc-win32-x64-msvc"
+        ],
+        "linux_only": [
+          "node_modules/@img/sharp-libvips-linux-x64",
+          "node_modules/@img/sharp-linux-x64",
+          "node_modules/@next/swc-linux-x64-gnu"
+        ],
+        "changed_versions": []
+      }
+    },
+    "steps": [
+      {
+        "stage": "verify archived inputs",
+        "ok": true,
+        "seconds": 4.178
+      },
+      {
+        "stage": "desktop linux",
+        "ok": true,
+        "seconds": 1.216
+      },
+      {
+        "stage": "build current",
+        "ok": true,
+        "seconds": 77.113
+      },
+      {
+        "stage": "build prior",
+        "ok": true,
+        "seconds": 63.075
+      },
+      {
+        "stage": "source database",
+        "ok": true,
+        "seconds": 29.001
+      },
+      {
+        "stage": "source current seed",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 36.533
+      },
+      {
+        "stage": "source prior paused",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 34.895
+      },
+      {
+        "stage": "source current paused",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            503
+          ]
+        ],
+        "ok": true,
+        "seconds": 55.168
+      },
+      {
+        "stage": "consistent dump and encryption",
+        "encrypted_bytes": 84611,
+        "ok": true,
+        "seconds": 6.759
+      },
+      {
+        "stage": "reject alteration truncation wrong key and context",
+        "ok": true,
+        "seconds": 4.523
+      },
+      {
+        "stage": "source current withdraw",
+        "container_exit": 0,
+        "ok": true,
+        "seconds": 47.163
+      },
+      {
+        "stage": "fresh target",
+        "ok": true,
+        "seconds": 17.451
+      },
+      {
+        "stage": "decrypt and transactional restore",
+        "ok": true,
+        "seconds": 5.595
+      },
+      {
+        "stage": "target current reconcile",
+        "container_exit": 0,
+        "ok": true,
+        "seconds": 35.686
+      },
+      {
+        "stage": "target current recover",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            503
+          ],
+          [
+            200,
+            200,
+            503
+          ],
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 45.171
+      },
+      {
+        "stage": "target prior completed",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 35.718
+      },
+      {
+        "stage": "target current completed",
+        "container_exit": 0,
+        "live_ready_queue": [
+          [
+            200,
+            200,
+            200
+          ]
+        ],
+        "ok": true,
+        "seconds": 40.606
+      },
+      {
+        "stage": "build web",
+        "ok": true,
+        "seconds": 33.164
+      },
+      {
+        "stage": "scout current",
+        "ok": false,
+        "error": "TimeoutExpired",
+        "exit": null,
+        "seconds": 608.158
+      },
+      {
+        "stage": "scout web",
+        "ok": false,
+        "error": "ValueError",
+        "exit": null,
+        "seconds": 278.463
+      }
+    ]
+  }
+]

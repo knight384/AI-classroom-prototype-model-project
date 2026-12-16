@@ -62,6 +62,8 @@ def docker(*args, payload=b"", env=None, timeout=180):
 
 
 class Drill:
+    revisions = REVISIONS
+
     def __init__(self, folder: Path):
         self.name = "classdr" + uuid4().hex
         self.label = "classroom.drill=" + self.name
@@ -285,7 +287,7 @@ class Drill:
         with self.step("desktop linux"):
             if docker("info", "--format", "{{.OSType}}").strip() != b"linux":
                 raise RuntimeError("requires Linux engine")
-        for role, rev in REVISIONS.items():
+        for role, rev in self.revisions.items():
             with self.step("build " + role):
                 self.build(role, rev)
         with self.step("source database"):

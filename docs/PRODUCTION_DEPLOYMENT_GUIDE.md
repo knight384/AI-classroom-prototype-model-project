@@ -1,5 +1,49 @@
 # Private staging runbook
 
+## Owner decision of 16 December 2026
+
+Deployment remains blocked. Historical commands below are reference procedures only. Do not invoke Scout or repeat combined recovery during this transition. After 5I validate new artifact identities and approvals before any authorized verification.
+
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01–DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Earlier record
+
+## Candidate evidence after 6c7188f
+
+Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.
+
+## PR 30 evidence checkpoint
+
+The [verified hardened run](PHASE_4C_REPORT.md) covers signed fixture integration on afb1fb2. Use the [candidate procedure](PHASE_4_CANDIDATE.md) for the rebuilt production images and encrypted recovery to a disposable database with cf69f8f rollback. One-off Scout metadata analysis is authorized only with existing access at no extra charge. Both candidate rehearsals passed recovery and rollback. Advisory results remain incomplete. Keep draft review open until the sanitized report and cleanup have been checked.
+
+Production and pilot remain NO-GO. One graph worker per database. Preserve live Gemini, Supabase, physical voice, independent education, security, privacy, accessibility, capacity, off-host recovery, key management and pilot approval gates. Video remains deferred. Podcast and OCR decisions remain open. No Phase 5 implementation.
+
+## PR 29 hardened runtime verification
+
+From the outputs repository root on the existing Windows host, use Docker Desktop in Linux mode. The following single PowerShell block selects the previously installed matching integration client and Chromium. It does not install software or change Docker contexts. It restores the caller's environment afterwards.
+
+```powershell
+$client = $env:DRILL_WEB_TESTS
+$browsers = $env:PLAYWRIGHT_BROWSERS_PATH
+try {
+    $env:DRILL_WEB_TESTS = (Resolve-Path -LiteralPath '..\work\phase3m-final-web' -ErrorAction Stop).Path
+    $env:PLAYWRIGHT_BROWSERS_PATH = (Resolve-Path -LiteralPath '..\work\playwright-browsers' -ErrorAction Stop).Path
+    .\apps\api\.venv\Scripts\python.exe .\infra\drill\hardened.py --run
+    if ($LASTEXITCODE -ne 0) { throw "Hardened runtime verification failed with exit $LASTEXITCODE" }
+} finally {
+    $env:DRILL_WEB_TESTS = $client
+    $env:PLAYWRIGHT_BROWSERS_PATH = $browsers
+}
+```
+
+Use --check in place of --run for discovery and configuration only. A successful check does not certify any container. The application inputs must be committed. The controller records the exact checkout SHA and Git archive hash. It builds from the archive, compares the complete integration test tree, package manifests, configuration and three installed Playwright package versions, and requires discovery of exactly 14 cases. It refuses changed app or infrastructure inputs. A new count requires explicit review.
+
+Inspect only the printed logs/drill/PROJECT-runtime.json and the existing sanitized project diagnostics on failure. Never share raw console transcripts, inspect dumps, browser traces, tokens, keys or database content. Require mode run, passed true, finished stage, two successful production probe records, matching service images, 14 expected, no skips or flaky cases, Playwright exit 0, successful project down and all three tag removals. Treat a partial file as incomplete. No global prune or unrelated project operations. If interrupted, review only resources carrying the exact project label.
+
+The controller runs one-shot checks by image ID with no network, mounts or user override, read-only root and all capabilities dropped. Both configured account and positive effective UID are required. The API checks the active Python 3.12 environment, direct dependencies, installed distribution versions against uv.lock, selected test tools, application imports and timezone offsets at local noon 14 December 2026 with both normal and package-only lookup. Web checks Node 24.15.0, production mode, build layout, direct resolution and recursive installed manifests against package-lock.json, including optional Playwright tooling. The API check does not ban the retained uv executable. These checks do not enumerate all OS binaries, hidden layers or vulnerabilities.
+
+The real API image runs migrations and checkpoint initialization. The signed scenarios use a separate deliberately development-enabled fixture for API and worker, plus the production web image with synthetic auth. The controller checks their service identities. The fixture is excluded from production dependency assertions. One graph worker per database, loopback-only ingress and the existing operational checks remain mandatory. The controller does not contact paid services or run an external scanner.
+
 ## Image review
 
 The [owner evidence](PHASE_4C_REPORT.md) covers focused 2/2, full 14/14 and successful isolated encrypted restoration with prior and current image readbacks. No repeat is required for documentation changes. The prior image is UTC-only. Keep one graph worker per database.

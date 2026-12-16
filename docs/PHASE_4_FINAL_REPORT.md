@@ -1,5 +1,27 @@
 # Phase 4 release decision
 
+## Owner decision of 16 December 2026
+
+Engineering evidence is ready for review. Production acceptance remains incomplete. The 326 hosted passes, inspected images, synthetic signed integration, two successful recovery rehearsals and 37 controller passes have separate scopes. Neither combined scan attempt passed.
+
+[Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01–DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
+
+## Earlier record
+
+## Candidate evidence after 6c7188f
+
+Both [owner reports](evidence/phase4-candidates.json) confirm encrypted restore, paused and completed application rollback, and nine scoped removals each. Both overall commands exited 1 because Scout remained incomplete. Use only the [scan-only procedure](PHASE_4_CANDIDATE.md). The intermittent native failures remain unexplained. Production and pilot remain NO-GO.
+
+## PR 30 evidence checkpoint
+
+The [verified hardened run](PHASE_4C_REPORT.md) covers signed fixture integration on afb1fb2. Use the [candidate procedure](PHASE_4_CANDIDATE.md) for the rebuilt production images and encrypted recovery to a disposable database with cf69f8f rollback. One-off Scout metadata analysis is authorized only with existing access at no extra charge. Both candidate rehearsals passed recovery and rollback. Advisory results remain incomplete. Keep draft review open until the sanitized report and cleanup have been checked.
+
+Production and pilot remain NO-GO. One graph worker per database. Preserve live Gemini, Supabase, physical voice, independent education, security, privacy, accessibility, capacity, off-host recovery, key management and pilot approval gates. Video remains deferred. Podcast and OCR decisions remain open. No Phase 5 implementation.
+
+## Latest decision after PR 29
+
+Local verification procedure implemented. Historical synthetic recovery remains accepted for its recorded images only. Signed fixture integration passed 14/14. Image analysis and production acceptance remain open. The [Phase 4C closeout](PHASE_4C_REPORT.md) supersedes prior publication instructions. The [handover](PHASE_5_HANDOVER.md) is for planning. Production and real pilot NO-GO.
+
 ## Local engineering review, 15 December 2026
 
 **NO-GO for production and real learners.** PR 28 merged at 3e68be6. The [execution tracker](PHASE_4_EXECUTION_STATUS.md) separates its hosted evidence from the local follow-up. The [Phase 5 handover](PHASE_5_HANDOVER.md) is preparation only.
