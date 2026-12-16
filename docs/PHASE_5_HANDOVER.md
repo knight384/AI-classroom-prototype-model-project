@@ -6,6 +6,16 @@ Planning only on the Phase 4 branch. After owner-approved review and merge, bran
 
 [Deferred verification register](DEFERRED_VERIFICATION_REGISTER.md) governs DV01â€“DV14 after Phase 5. Production and pilot remain **NO-GO**. Continue dependency checks, security regressions and serious vulnerability remediation throughout. One graph worker per database.
 
+## Expanded character checkpoint
+
+Stop for owner review. PR #29 is merged. The local planning baseline was c224f9f. PR #30 is a proposed review number only. No new PR, application code, assets, dependency changes or deployment are part of this planning revision.
+
+Treat character tutoring as core educational interaction. Review the [original cast and eight modes](PHASE_5_CHARACTER_TUTOR_REQUIREMENTS.md), [architecture](PHASE_5_CHARACTER_ARCHITECTURE.md), [journeys](PHASE_5_CHARACTER_TUTOR_USER_JOURNEYS.md), [asset policy](PHASE_5_ASSET_AND_LICENSING_POLICY.md), [technology evaluation](PHASE_5_ANIMATION_TECHNOLOGY_RESEARCH_PLAN.md) and [test cases](PHASE_5_CHARACTER_TUTOR_TEST_PLAN.md). The roadmap supersedes the historical order below.
+
+Owner decisions for review include provisional identities and defaults, preference persistence across devices, boundaries for evaluated style controls and group turns, rights and production budget for assets, acceptable voice locality, and whether to investigate enhanced rendering after measured still portraits. No paid platform or licensed franchise integration is assumed.
+
+After approved merge, verify synchronized main before branching. Start 5A with the audit, service gaps, baseline evidence and renderer criteria. Complete 5G.1 before dependent interfaces. Return all DV01–DV14 decisions after 5I. Do not run deferred infrastructure checks during planning.
+
 ## Phase 5 planning set
 
 Start with [requirements](PHASE_5_MASTER_REQUIREMENTS.md) and the [roadmap](PHASE_5_IMPLEMENTATION_ROADMAP.md). Use [research tasks](PHASE_5_DESIGN_RESEARCH_PLAN.md), [skill selection](PHASE_5_SKILL_SELECTION_PLAN.md) and [acceptance criteria](PHASE_5_ACCEPTANCE_CRITERIA.md). No baseline screenshots or UX acceptance are claimed at this checkpoint.

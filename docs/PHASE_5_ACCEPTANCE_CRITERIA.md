@@ -10,9 +10,17 @@ All checks start **unverified**. For each ID record revision, route/state, fixtu
 | 5D | Reload before and after submission, interrupt polling, double-submit and resume as the owner. Observe exactly one accepted result and unchanged scoring, feedback and retest. Verify no pre-acceptance answer key, internal prompt or cross-owner access. |
 | 5E | Verify upload limits, pending, duplicate, failed and ready states. Open citations to the correct page. Edit notes with revision conflicts. Withdraw a source during generation and verify no stale publication. Check second-owner denial and keyboard access to saved diagrams. |
 | 5F | Confirm deck CRUD, draft acceptance, four ratings, due times across local midnight, single review on replay and no false mastery. Validate missed tasks, practice separation, server expiry on refresh, fixed questions and deterministic topic results. |
-| 5G | All four original characters have distinct text labels. Speaking follows playback and ends on cancel, failure or navigation. Reduced motion preserves meaning. Unsupported audio leaves complete text controls. Never emulate actual device verification. |
+| 5G.1 | T01–T02. Reject unsafe manifests and prove factual and role parity for all seven teaching styles before dependent UI work. |
+| 5G.2 | T03. Preview, customize, skip, switch and reset remain operable without audio, graphics or persistence. |
+| 5G.3 | T04–T05. Authoritative page evidence, unsupported-answer handling, worked examples and withdrawal hold across modes. |
+| 5G.4 | T06–T08. All four AI roles remain clear and the eight modes preserve classroom, recall and examination boundaries. |
+| 5G.5 | T09. Original approved assets only. Verify state transitions, static fallback, disposal and absence of distractions during timed work. |
+| 5G.6 | T10. Verify real playback events drive speaking, cancel stale sessions and distinguish amplitude from verified timed cues. Document unavailable synchronization explicitly. |
+| 5G.7 | T11. No identity change resets learning state. Verify account isolation and agreed preference lifetime. |
 | 5H | Check 320 CSS px through desktop, tablet landscape, both themes, keyboard-only, screen reader and touch. Require logical tab order, visible unobscured focus, dialog trap and restoration, labeled errors, announced asynchronous changes and accessible equivalents for diagrams. |
 | 5I | Run final visual, interaction, responsive and contract checks. Compare performance to the agreed baseline, document residual risks and hand back all deferred decisions. |
+
+Use the [character test plan](PHASE_5_CHARACTER_TUTOR_TEST_PLAN.md) as the test index. Follow [roadmap dependency order](PHASE_5_IMPLEMENTATION_ROADMAP.md) even though this checklist groups the IDs numerically. At 5A require a capability and rights gap map. Carry T12 across 5H and 5I. Report blocked modes and unavailable voice or rendering tiers separately. No accepted outcome may depend on a missing rights grant.
 
 ## Measurement rules
 
