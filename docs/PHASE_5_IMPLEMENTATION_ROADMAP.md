@@ -2,6 +2,10 @@
 
 Planning baseline only. Start 5A after the [entry gate](PHASE_5_MASTER_REQUIREMENTS.md). Work in sequence with small reviewable commits. Update the evidence ledger after each slice. A failed safety or data integrity check blocks advancement.
 
+## 5A.4 reconciliation pending owner review
+
+Use the [delivery checkpoints](phase-5a4/15_IMPLEMENTATION_DEPENDENCY_AND_DELIVERY_ROADMAP.md) after planning approval. E1 and E2 are isolated evaluation work before 5G.1. Record explicit owner disposition if E2 is held. E3 is optional and never a UI prerequisite. Keep the sequence below. Resolve F01 and F02 in 5B, F04 first in 5E and F03 first in 5F. Capture missing baseline states before each route migration. No source import or scope extension implied.
+
 ## Dependency order
 
 The 5G numbers group character work by responsibility. They do not impose a late start. Follow **5A → 5G.1 → 5B → 5G.2 → 5C → 5D → 5E → 5F → 5G.3 → 5G.4 → 5G.5 → 5G.6 → 5G.7 → 5H → 5I**. Agree the preference and cancellation contracts in 5G.1. Exercise them from 5G.2 onward. Reserve 5G.7 for persistence decisions and cross-surface recovery. Baseline modes in 5D–5F must work without enhanced media.
