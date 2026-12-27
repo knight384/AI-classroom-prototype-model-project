@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## E1 - Offline retrieval evaluation ready for owner review
+
+PR #34 baseline f0fb00d. Foundation 52110879531 verified successful for that SHA. [E1 report](phase-5e1/PHASE_5E1_REPORT.md) records 22 focused, 16 related and 307 full backend passes with overlapping coverage. Nine scripted probes produced byte-identical reports twice. Four deliberately invalid rankings were detected. No production retrieval quality claim. Stop before [E2](phase-5e1/07_E2_BENCHMARK_INTEGRATION_HANDOVER.md) pending owner approval. No production changes. Preserve one graph worker per database, DV01-DV14 and NO-GO for production and real pilots.
+
 ## 5A.4 - Final blueprint ready for owner review
 
 PR #33 baseline 74db25d. Foundation 52083126190 independently verified successful on the exact merge SHA. [Final package](phase-5a4/PHASE_5A4_REPORT.md) supersedes earlier planning next steps. Stop before code. Recommend E1 synthetic retrieval evaluation after owner review. No upstream transfers, deployment or release approval. All DV01-DV14 remain open. One graph worker per database. Production and real pilot NO-GO.
