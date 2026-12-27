@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## 5A.4 - Final blueprint ready for owner review
+
+PR #33 baseline 74db25d. Foundation 52083126190 independently verified successful on the exact merge SHA. [Final package](phase-5a4/PHASE_5A4_REPORT.md) supersedes earlier planning next steps. Stop before code. Recommend E1 synthetic retrieval evaluation after owner review. No upstream transfers, deployment or release approval. All DV01-DV14 remain open. One graph worker per database. Production and real pilot NO-GO.
+
 ## 5A.3 - Audit ready for owner review
 
 PR #32 baseline 774bc5d matches main and origin/main locally. Foundation 52077281008 success reported by owner. [Audit and design package](phase-5a3/PHASE_5A3_REPORT.md) covers 15 page modules, 18 route variants and 126 synthetic captures. Both browser probes exited 0. Four P1 findings need review. Enlarged text, device and populated recovery scenarios require follow-up. Next decision is 5A.4 sequencing, subject to owner review. No redesign, dependency change or transfer. Preserve DV01-DV14, one graph worker per database and production and real pilot NO-GO.
