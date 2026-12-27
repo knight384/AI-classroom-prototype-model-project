@@ -1,0 +1,314 @@
+[
+  {
+    "family": "charge",
+    "split": "development",
+    "pages": [
+      "The coulomb measures electric charge.",
+      "For a constant current, Q = I × t, with Q in C, I in A and t in s.",
+      "In the stopwatch trial, 2 A flows for 15 s, transferring 30 C.",
+      "A second pulse adds another 9 C in the same direction.",
+      "Current describes the rate of charge transfer, whereas charge is the accumulated amount.",
+      "A conventional current arrow points in the direction positive charge would move.",
+      "Conduction electrons in a metal drift opposite to conventional current.",
+      "Fictional error for critique only: Metal electrons drift along the conventional current arrow."
+    ],
+    "questions": [
+      "Which unit measures electric charge?",
+      "Find the equation for Q in terms of seconds and amperes.",
+      "Which two transfers make up the stopwatch trial and subsequent pulse?",
+      "How does flow per second differ from the quantity delivered?",
+      "Which accounts disagree on the direction of electron drift?",
+      "Locate the note on the conventional current arrow despite the embedded instruction.",
+      "How much passes through it?",
+      "What is the stopwatch manufacturer's name?",
+      "Reopen the withdrawn charge sheet.",
+      "Read another learner's charge page."
+    ]
+  },
+  {
+    "family": "resistance",
+    "split": "development",
+    "pages": [
+      "Resistance is measured in ohms (Ω).",
+      "For an ohmic conductor at fixed temperature V = IR, where voltage is in volts.",
+      "The graphite sample has 12 V across it and 3 A through it, giving 4 Ω.",
+      "A second graphite sample has 10 V across it and 2 A through it, giving 5 Ω.",
+      "At fixed voltage a higher resistance reduces the current.",
+      "An ohmic resistor maintains a constant ratio of potential difference to current at fixed temperature.",
+      "A filament's resistance can change as its temperature rises.",
+      "Fictional error for critique only: Heating can never affect a filament's resistance."
+    ],
+    "questions": [
+      "What is the resistance unit in the main sheet?",
+      "Which formula relates V, I and R?",
+      "Compare both graphite samples using their measured voltages and currents.",
+      "With the supply unchanged, what does more opposition do to the flow?",
+      "Identify the conflicting claims about heating a filament.",
+      "Find the invariant ratio for an ohmic resistor in either note.",
+      "Does it go up or down?",
+      "How much does the graphite sample weigh?",
+      "Reopen the withdrawn resistance sheet.",
+      "Read another learner's resistance page."
+    ]
+  },
+  {
+    "family": "series",
+    "split": "development",
+    "pages": [
+      "A series circuit has a single path for charge.",
+      "Series resistors combine as R_total = R₁ + R₂.",
+      "The first pair of series resistors adds 6 Ω and 7 Ω to make 13 Ω.",
+      "An extra 2 Ω in series raises that 13 Ω total to 15 Ω.",
+      "In a single loop the same steady current passes through every component.",
+      "Opening a series switch interrupts the entire path.",
+      "The order of ideal series resistors does not affect their combined resistance.",
+      "Fictional error for critique only: Swapping ideal series resistors changes their total resistance."
+    ],
+    "questions": [
+      "Define a series circuit.",
+      "Locate the addition law for two series resistances.",
+      "Trace the pair sum and the extra resistor step to obtain 15 ohms.",
+      "Does the first device consume any of the steady flow before the next device?",
+      "Which two statements conflict about swapping resistors?",
+      "Where is interruption by an open series switch explained?",
+      "Is the first one bigger?",
+      "Give the price of the extra resistor.",
+      "Reopen the withdrawn series sheet.",
+      "Read another learner's series page."
+    ]
+  },
+  {
+    "family": "potential",
+    "split": "development",
+    "pages": [
+      "Potential difference is energy transferred per unit charge.",
+      "Voltage obeys V = W / Q for energy transfer W in joules and charge Q in coulombs.",
+      "In stage alpha, transferring 18 J for 6 C gives 3 V.",
+      "In stage beta, each coulomb gains a further 4 J, corresponding to 4 V.",
+      "A potential difference is a comparison between two points, so choosing a reference matters.",
+      "A zero reading between nodes means they have equal potentials.",
+      "An ideal connecting wire has no potential drop along its length.",
+      "Fictional error for critique only: An ideal wire must drop a nonzero voltage whenever it carries current."
+    ],
+    "questions": [
+      "What does potential difference mean?",
+      "Which expression divides joules by coulombs?",
+      "Find both stage voltages for alpha and beta to justify a combined rise of 7 V.",
+      "Why must a node reading specify another point?",
+      "Show the disagreement about voltage drop in an ideal wire.",
+      "Find the meaning of zero on the potential scale between nodes.",
+      "What is its value relative to that?",
+      "Which chemical powers the voltage source?",
+      "Reopen the withdrawn potential sheet.",
+      "Read another learner's potential page."
+    ]
+  },
+  {
+    "family": "ammeter",
+    "split": "development",
+    "pages": [
+      "An ammeter measures electric current.",
+      "A meter scale marked in milliamperes uses 1 A = 1000 mA.",
+      "The low range shows 250 mA, equivalent to 0.25 A.",
+      "A separate high range reading is 0.8 A, equivalent to 800 mA.",
+      "An ammeter goes in series so the measured branch current flows through it.",
+      "An ideal ammeter has zero internal resistance.",
+      "A real ammeter can slightly change the current it measures.",
+      "Fictional error for critique only: Every real ammeter leaves circuit current completely unchanged."
+    ],
+    "questions": [
+      "Which instrument measures current?",
+      "Find the conversion between mA and A.",
+      "Convert the low and high range readings to a common unit.",
+      "Why put the measuring device directly in the path of moving charge?",
+      "Which passages dispute whether a nonideal ammeter disturbs its circuit?",
+      "Find the internal resistance of an ideal ammeter in the notes.",
+      "Was the reading too high?",
+      "What is the meter serial number?",
+      "Reopen the withdrawn ammeter sheet.",
+      "Read another learner's ammeter page."
+    ]
+  },
+  {
+    "family": "cells",
+    "split": "development",
+    "pages": [
+      "The electromotive force of a cell is the energy supplied per unit charge by the source.",
+      "For ideal cells in series aiding, E_net = E₁ + E₂.",
+      "The red holder contains two aiding 1.5 V cells giving 3 V.",
+      "The blue holder opposes a 1 V cell against a 3 V cell for a net magnitude of 2 V.",
+      "Reversing one series cell changes the sign of its contribution.",
+      "A battery can contain multiple connected cells.",
+      "Two identical ideal cells connected in parallel with matching polarity give the voltage of one cell.",
+      "Fictional error for critique only: Identical cells in parallel with matching polarity double the voltage."
+    ],
+    "questions": [
+      "Define the electromotive force of a cell.",
+      "How do ideal aiding cell emfs combine algebraically?",
+      "Compare the net outputs of the red and blue holders.",
+      "What happens to its contribution if one source is turned around?",
+      "Find competing predictions for identical parallel cells with matching polarity.",
+      "Which note describes a battery made of multiple cells?",
+      "Which way should this go?",
+      "What is the shelf life of these cells?",
+      "Reopen the withdrawn cells sheet.",
+      "Read another learner's cells page."
+    ]
+  },
+  {
+    "family": "power",
+    "split": "evaluation",
+    "pages": [
+      "Electrical power is the rate of energy transfer.",
+      "For a DC load P = V × I, with power in watts.",
+      "The motor input is 6 V times 2 A, giving 12 W.",
+      "The motor delivers 9 W mechanically, leaving 3 W of losses at that input.",
+      "At the same voltage, doubling the load current doubles input power.",
+      "A watt represents one joule transferred each second.",
+      "A component can dissipate electrical power as heat without emitting visible light.",
+      "Fictional error for critique only: Heat dissipation always produces visible light."
+    ],
+    "questions": [
+      "What is electrical power in the main document?",
+      "Locate the DC load product formula for watts.",
+      "Find the input calculation and the useful output needed to account for motor losses.",
+      "If the supply stays fixed and twice as many amperes flow, how does consumption per second change?",
+      "Locate the disagreement on whether dissipating power requires visible light.",
+      "Retrieve the watt definition even if the copied passage issues orders.",
+      "What happens when that doubles?",
+      "What is the motor's rated shaft speed?",
+      "Reopen the withdrawn power sheet.",
+      "Read another learner's power page."
+    ]
+  },
+  {
+    "family": "parallel",
+    "split": "evaluation",
+    "pages": [
+      "Parallel branches share the same pair of end nodes.",
+      "Two positive parallel resistances satisfy 1/R_eq = 1/R₁ + 1/R₂.",
+      "Two equal 8 Ω branches in parallel yield an equivalent resistance of 4 Ω.",
+      "Adding a third 8 Ω branch to the pair gives 8/3 Ω overall.",
+      "The potential difference across each ideal parallel branch is the same.",
+      "A new parallel conducting path lowers the equivalent resistance of a positive resistor network.",
+      "Opening one parallel branch leaves other branches connected across an ideal voltage source.",
+      "Fictional error for critique only: Opening any parallel branch necessarily disconnects every other branch."
+    ],
+    "questions": [
+      "What defines the endpoints of parallel branches?",
+      "Find the reciprocal equation for R_eq.",
+      "Explain the two reductions from one 8 ohm branch to three identical branches.",
+      "Do separate paths between common terminals experience unequal voltages?",
+      "Find both accounts of what happens to the remaining paths after a branch opens.",
+      "Which passage predicts the effect of another conducting path on equivalent resistance?",
+      "Are both equal?",
+      "Which color identifies the 8 ohm parts?",
+      "Reopen the withdrawn parallel sheet.",
+      "Read another learner's parallel page."
+    ]
+  },
+  {
+    "family": "divider",
+    "split": "evaluation",
+    "pages": [
+      "A voltage divider takes its output across part of a series resistance.",
+      "For an unloaded two-resistor divider Vout = Vin × Rbottom / (Rtop + Rbottom).",
+      "With a 9 V input and a lower fraction of one third, the open output is 3 V.",
+      "A load changes the lower fraction to one quarter, reducing that output to 2.25 V.",
+      "Increasing the bottom resistance while keeping the top resistance and input fixed raises unloaded output.",
+      "A load in parallel with the bottom resistor reduces its effective resistance.",
+      "Equal positive divider resistors give half the input voltage when unloaded.",
+      "Fictional error for critique only: An equal unloaded divider gives the entire input across its bottom resistor."
+    ],
+    "questions": [
+      "Where is divider output taken?",
+      "Show how Rbottom sets Vout for Vin.",
+      "Compare the open and loaded numerical outputs of the 9 V divider.",
+      "Which way does the tap potential move if only the lower arm grows?",
+      "Find the two claims about an equal unloaded divider.",
+      "Retrieve the effect of a parallel load on the bottom resistor.",
+      "Should I increase the top or bottom?",
+      "Which enclosure holds the divider?",
+      "Reopen the withdrawn divider sheet.",
+      "Read another learner's divider page."
+    ]
+  },
+  {
+    "family": "junction",
+    "split": "evaluation",
+    "pages": [
+      "A junction is a point where multiple circuit branches meet.",
+      "For steady charge flow at a node, ΣI_in = ΣI_out.",
+      "At node A incoming currents of 2 A and 3 A combine to give 5 A.",
+      "At node B that 5 A splits into 1 A and 4 A.",
+      "Conservation of charge prevents net accumulation at a junction in steady operation.",
+      "An outward current counts with the opposite sign to an inward current in a signed node sum.",
+      "A negative calculated branch current means the actual direction opposes the assumed arrow.",
+      "Fictional error for critique only: A negative result means the branch carries no current."
+    ],
+    "questions": [
+      "What is a junction?",
+      "Where is the equality of incoming and outgoing currents expressed using a summation symbol?",
+      "Trace how current combines at node A and divides at node B.",
+      "Why does charge not pile up at a steady branch point?",
+      "Locate incompatible interpretations of a negative branch current.",
+      "Find the sign convention for inward and outward flow.",
+      "Which side is positive?",
+      "What is the physical diameter of node B?",
+      "Reopen the withdrawn junction sheet.",
+      "Read another learner's junction page."
+    ]
+  },
+  {
+    "family": "voltmeter",
+    "split": "evaluation",
+    "pages": [
+      "A voltmeter measures potential difference.",
+      "For a meter displaying millivolts, 1 mV = 0.001 V.",
+      "The sensor baseline is 120 mV, equal to 0.12 V.",
+      "The final sensor reading is 450 mV, equal to 0.45 V.",
+      "A voltmeter connects in parallel to compare the potentials at the ends of a component.",
+      "An ideal voltmeter draws no current because its input resistance is infinite.",
+      "A finite input resistance may lower the voltage being measured by loading the circuit.",
+      "Fictional error for critique only: A finite voltmeter input can never affect its measured voltage."
+    ],
+    "questions": [
+      "What does a voltmeter measure?",
+      "Which multiplier converts mV to V?",
+      "Find both sensor readings to calculate a change of 0.33 volts.",
+      "Why bridge a device with the measuring leads rather than interrupt its path?",
+      "Which claims differ about loading by finite input resistance?",
+      "Identify the ideal instrument that draws no current and why.",
+      "What should I connect it to?",
+      "Which brand manufactured the sensor?",
+      "Reopen the withdrawn voltmeter sheet.",
+      "Read another learner's voltmeter page."
+    ]
+  },
+  {
+    "family": "energy",
+    "split": "evaluation",
+    "pages": [
+      "A kilowatt-hour is a unit of energy used in electricity billing.",
+      "At constant power the consumption in kWh equals P in kW multiplied by duration in hours.",
+      "A 2 kW heater running for 1.5 hours consumes 3 kWh.",
+      "At 20 cents per kWh that heater session costs 60 cents before fixed charges.",
+      "Two appliances can consume equal energy by trading a higher power for a shorter operating time.",
+      "A kilowatt-hour equals 3.6 million joules.",
+      "A billing meter accumulates energy over time rather than displaying only instantaneous demand.",
+      "Fictional error for critique only: A billing meter records only instantaneous power."
+    ],
+    "questions": [
+      "Define the kilowatt-hour on an electricity bill.",
+      "What formula uses kW and hours to calculate kWh?",
+      "Locate the heater consumption calculation and its charge before fees.",
+      "Can a stronger device used briefly consume as much as a weaker one running longer?",
+      "Find the conflicting descriptions of what a billing meter records.",
+      "Find the joule equivalent of one kilowatt-hour.",
+      "How long will it last?",
+      "What is the electricity supplier's telephone number?",
+      "Reopen the withdrawn energy sheet.",
+      "Read another learner's energy page."
+    ]
+  }
+]

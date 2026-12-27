@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## E2 - Synthetic lexical baseline ready for owner review
+
+PR #35 baseline d38d076 and successful Foundation 52118218034 verified. [E2 report](phase-5e2/PHASE_5E2_REPORT.md) records 120 frozen cases, repeatable quality, 31 focused and 316 full backend passes. At three results 59/72 answerable cases had complete evidence. 3/24 abstentions and 24/24 denials were correct. Engineering baseline only. Independent educational review remains open. Retain lexical ranking and await separate owner approval before E3. No production change. Preserve one graph worker per database, DV01-DV14 and production and real pilot NO-GO.
+
 ## E1 - Offline retrieval evaluation ready for owner review
 
 PR #34 baseline f0fb00d. Foundation 52110879531 verified successful for that SHA. [E1 report](phase-5e1/PHASE_5E1_REPORT.md) records 22 focused, 16 related and 307 full backend passes with overlapping coverage. Nine scripted probes produced byte-identical reports twice. Four deliberately invalid rankings were detected. No production retrieval quality claim. Stop before [E2](phase-5e1/07_E2_BENCHMARK_INTEGRATION_HANDOVER.md) pending owner approval. No production changes. Preserve one graph worker per database, DV01-DV14 and NO-GO for production and real pilots.

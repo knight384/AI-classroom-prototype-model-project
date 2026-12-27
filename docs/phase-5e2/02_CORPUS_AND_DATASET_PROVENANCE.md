@@ -1,0 +1,9 @@
+# Authorship and corpus
+
+[Family records](../../apps/api/experiments/retrieval/benchmark/families.json) are original synthetic circuit study pages and queries. They contain neither participant content nor copied course materials. The corpus exercises circuit vocabulary, not approval of any new curriculum. Deliberately incorrect assertions are explicitly marked fictional for conflict tests. The sole untrusted margin instruction per family is inert text.
+
+Each of 12 families has one eight-page main sheet, a two-page private study note with a duplicate and an injection, a one-page withdrawn copy and a one-page foreign copy. 48 document records, 144 page anchors, 9,715 bytes of UTF-8 page text including controls. Of these 36 documents with 132 pages are present in SQLite. Only 120 pages are selectable by their corresponding reader for normal scoring. There are 24 synthetic owner aliases. No PDF parser or learner file was used.
+
+[Catalog](evidence/catalog.json) expands the frozen input into opaque UUID keys, source family, role, ownership, status, revision, ordered page digests, lengths and passage IDs. Each page spans [0,length) in Unicode code points. Document UUID is the source key. Revision is the canonical page-array SHA-256. The catalog's judgments map each case to selected IDs and positive groups. Every other selected eligible page is explicitly zero in the compiled case. Rebuild by loading dataset.load(), enumerating document pages from 1 with UUID5(document, text-v1:page:0) and projecting positive E1 judgments. No real operational timestamps. Snapshot v1 uses a fixed synthetic creation instant 2026-01-01 UTC.
+
+Arithmetic cross-checks covered 26 equalities including 2 A × 15 s = 30 C, 12 V / 3 A = 4 Ω, three equal 8 Ω parallel branches = 8/3 Ω, 9 V × 1/4 = 2.25 V, 450 mV minus 120 mV = 0.33 V, and 2 kW × 1.5 h × 20 cents/kWh = 60 cents. These checks do not constitute independent subject review.
