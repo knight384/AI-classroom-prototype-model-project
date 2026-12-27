@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## 5A.3 - Audit ready for owner review
+
+PR #32 baseline 774bc5d matches main and origin/main locally. Foundation 52077281008 success reported by owner. [Audit and design package](phase-5a3/PHASE_5A3_REPORT.md) covers 15 page modules, 18 route variants and 126 synthetic captures. Both browser probes exited 0. Four P1 findings need review. Enlarged text, device and populated recovery scenarios require follow-up. Next decision is 5A.4 sequencing, subject to owner review. No redesign, dependency change or transfer. Preserve DV01-DV14, one graph worker per database and production and real pilot NO-GO.
+
 ## 5A.2 - Research ready for owner review
 
 PR #31 merge f2ad8a6 matches local main and origin/main. Foundation 52063923455 passed per owner. [Integration review](phase-5a2/PHASE_5A2_REPORT.md) covers 39 candidates at unchanged upstream 37d9d98. One direct numeric subset, twelve modified subsets, nine adapters, nine references, five deferred and three rejected. Static review only. No transfer or implementation approved. Next decision is whether to authorize isolated evaluation after provenance review. Continue the existing 5A audit under its entry gates. Keep DV01-DV14, production and real pilot NO-GO and one graph worker per database.
@@ -10,6 +14,6 @@ Baseline c334724fcba766ba09fd2b8e8bba9fdb4252c5ed on feature/phase-5-ui-ux-excel
 
 This checkpoint adds research documents only. No code, packages, models, data, deployment, remote writes or upstream changes. Existing [Phase 5 requirements](PHASE_5_MASTER_REQUIREMENTS.md), [roadmap](PHASE_5_IMPLEMENTATION_ROADMAP.md), [acceptance criteria](PHASE_5_ACCEPTANCE_CRITERIA.md) and [deferred register](DEFERRED_VERIFICATION_REGISTER.md) remain authoritative. Production and real pilot NO-GO. Keep one graph worker per database.
 
-## Next decision
+## Historical decision after 5A.1
 
 Stop for owner review. Proposed 5A.2 is a source suitability, attribution and evaluation design review. No source import until separately approved. Resolve metric denominator policy, source identity checks and the allowed selection helper subset. Record unresolved runtime and licensing issues before changing dependencies. The route audit, baseline captures, skills review and prioritized visual backlog remain outstanding under [5A](PHASE_5_DESIGN_RESEARCH_PLAN.md).
