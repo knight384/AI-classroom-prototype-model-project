@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## E3 - Controlled comparison for owner review
+
+PR #36 baseline 2b55dfb and Foundation 52144456431 verified. [E3 report](phase-5e3/PHASE_5E3_REPORT.md) records an exact E2 replay and a frozen BM25 rejection. Recall@3 improved by 5.56 points but MRR@3 fell by 1.85 points. Both abstained correctly on only 3/24. Retain lexical retrieval. 46 focused passes. Full backend result — 331 passed in 445.13 s, exit 0. No production changes. Await approval for Phase 5G.1. DV01–DV14 open, production and pilot NO-GO.
+
 ## E2 - Synthetic lexical baseline ready for owner review
 
 PR #35 baseline d38d076 and successful Foundation 52118218034 verified. [E2 report](phase-5e2/PHASE_5E2_REPORT.md) records 120 frozen cases, repeatable quality, 31 focused and 316 full backend passes. At three results 59/72 answerable cases had complete evidence. 3/24 abstentions and 24/24 denials were correct. Engineering baseline only. Independent educational review remains open. Retain lexical ranking and await separate owner approval before E3. No production change. Preserve one graph worker per database, DV01-DV14 and production and real pilot NO-GO.
