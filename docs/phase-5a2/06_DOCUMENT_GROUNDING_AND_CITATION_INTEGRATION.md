@@ -1,0 +1,18 @@
+# 06 · From selection to verifiable citation
+
+## Observed boundaries
+
+[S045, S078 and S079](14_SOURCE_EVIDENCE_INDEX.md) separate resolving source files, locating a substring and handling annotations. Digest and access checks are useful. A resolved filesystem path, first matching occurrence or client highlight cannot prove entitlement or uniquely identify evidence.
+
+[Local retrieval](../../apps/api/classroom/study_retrieval.py) uses extracted pages, 800-character windows and up to six results. Passage UUID5 depends on document ID, extraction version, page and offset. Identical offsets after a content change could name different evidence. [TutorCitation](../../apps/api/classroom/tutor_contracts.py) carries passage and document identity, page, offset and excerpt without an immutable content revision. [Tutor service](../../apps/api/classroom/tutor.py) provides ownership, readiness and leased completion boundaries. Preserve them. Do not infer revision safety from a UUID.
+
+## Proposed extension requiring approval
+
+1. Derive owner from verified session. Resolve opaque document ID through the existing ready-page read. Bind an immutable server generation and internal page digest at extraction. Never expose paths or use a digest as authorization. Disable anchors for unversioned pages pending a reviewed backfill.
+2. Render escaped extracted text. Send document, generation, page and half-open start/end in Unicode scalar values with selected quote. Convert browser UTF-16 offsets explicitly, including split text nodes. Reject split surrogate or grapheme boundaries, empty spans, invalid bounds and selections over 500 scalars. Require separate confirmation per page. Never search every owned document for a missing selection.
+3. Verify exact slice first. For layout drift map NFC clusters and collapsed whitespace back to original start **and end**. Enumerate overlaps within the same page. Keep case, signs, superscripts, units and operators. Never fold compatibility characters. Exact math only. On multiple hits show accessible authorized page snippets for explicit reselection. On zero, partial normalization or unsupported mapping require reselection. A partial sentence may be quoted exactly with marked surrounding context.
+4. Server builds a bounded evidence set of intersecting authorized windows. Reject uncovered gaps or excess rather than silently shortening. Store anchor and revision on owner-scoped turn metadata only after approval. Bind anchor to idempotency payload. Existing question-only calls stay unchanged. Until extended, offer preview without promising selected-span generation.
+5. Before inference and inside fenced publication recheck active owner, live conversation, current generation, ready sources, job lease and applicable epoch. Serialize withdrawal and publication against the same source revision using transactional conditional writes on both databases. Abort on any mismatch. Allow only issued evidence IDs. Derive excerpt, page and offsets from stored text. Reject invented references. A valid location alone does not establish entailment.
+6. Preview uses authorized re-resolution on every open. Carry focus to the exact range and return on dismissal. Cancel audio and clear previews on logout, revocation or account change. Ignore late requests by generation. Never cache private excerpts across sessions. Deleted and foreign IDs share an unavailable response. Withdraw dependent references and pending jobs through existing policies. Keep independent notes. Never auto-reanchor a new edition.
+
+Acceptance requires repeated phrases on one and two pages, decomposed accents, emoji, line wraps, minus versus plus, stale same-offset replacement and deletion races in [V3](13_INTEGRATION_ACCEPTANCE_TEST_PLAN.md).

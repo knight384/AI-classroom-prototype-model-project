@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## 5A.2 - Research ready for owner review
+
+PR #31 merge f2ad8a6 matches local main and origin/main. Foundation 52063923455 passed per owner. [Integration review](phase-5a2/PHASE_5A2_REPORT.md) covers 39 candidates at unchanged upstream 37d9d98. One direct numeric subset, twelve modified subsets, nine adapters, nine references, five deferred and three rejected. Static review only. No transfer or implementation approved. Next decision is whether to authorize isolated evaluation after provenance review. Continue the existing 5A audit under its entry gates. Keep DV01-DV14, production and real pilot NO-GO and one graph worker per database.
+
 ## 5A.1 · Source research ready for owner review
 
 Baseline c334724fcba766ba09fd2b8e8bba9fdb4252c5ed on feature/phase-5-ui-ux-excellence includes PR #30. Local main and origin/main matched that commit. The read-only HKUDS/DeepTutor reference was on main at 37d9d984683e014a17c01751baf391dbe2933eec. See the [research report](phase-5a1/PHASE_5A1_REPORT.md) and [source inventory](phase-5a1/12_SOURCE_EVIDENCE_INDEX.md).
