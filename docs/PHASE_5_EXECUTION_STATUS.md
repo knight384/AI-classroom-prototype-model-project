@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## 5G.1 - Character contracts ready for review
+
+PR #37 baseline 693641d and Foundation 52150547743 verified. [G1 report](phase-5g1/PHASE_5G1_REPORT.md) covers seven text-only profiles, fixed role boundaries and isolated prompt previews. 20 focused and 351 full backend passes including the focused cases. No production integration or persistence. Keep lexical retrieval and the 3/24 abstention limitation visible. Await approval for 5B. DV01-DV14 open. Production and real pilot NO-GO.
+
 ## E3 - Controlled comparison for owner review
 
 PR #36 baseline 2b55dfb and Foundation 52144456431 verified. [E3 report](phase-5e3/PHASE_5E3_REPORT.md) records an exact E2 replay and a frozen BM25 rejection. Recall@3 improved by 5.56 points but MRR@3 fell by 1.85 points. Both abstained correctly on only 3/24. Retain lexical retrieval. 46 focused passes. Full backend result — 331 passed in 445.13 s, exit 0. No production changes. Await approval for Phase 5G.1. DV01–DV14 open, production and pilot NO-GO.
