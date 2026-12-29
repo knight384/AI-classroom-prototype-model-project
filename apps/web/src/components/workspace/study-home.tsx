@@ -64,10 +64,17 @@ export function StudyHome({ dashboard = false }: { dashboard?: boolean }) {
   const query = search.trim().toLocaleLowerCase();
   const filtered = topics?.value?.filter((item) => (item.label + " " + item.description).toLocaleLowerCase().includes(query));
   return <>
-    {dashboard ? <section className="study-hero p-6 sm:p-10">
-      <p className="mb-3 text-sm font-semibold text-red-100">Your classroom</p>
+    {dashboard ? <section className="study-hero">
+      <svg aria-hidden="true" viewBox="0 0 260 200" fill="none" stroke="currentColor">
+        <g opacity=".24">
+          <circle cx="130" cy="100" r="92" />
+          <path d="M8 100h244M130 2v196M40 10l180 180M40 190 220 10" strokeDasharray="3 5" />
+        </g>
+        {[-35, 35, 90].map(angle => <ellipse key={angle} cx="130" cy="100" rx="96" ry="37" transform={`rotate(${angle} 130 100)`} strokeWidth="1.6" />)}
+        <g fill="currentColor"><circle cx="130" cy="100" r="9" /><circle cx="209" cy="45" r="5" /><circle cx="51" cy="45" r="5" /><circle cx="130" cy="196" r="3" /></g>
+      </svg>
       <h1 className="max-w-xl text-4xl font-bold tracking-tight sm:text-5xl">Learning dashboard</h1>
-      <p className="mt-3 max-w-md text-red-50">Pick up a recent lesson or explore a reviewed topic at your own pace.</p>
+      <p className="mt-3 max-w-md text-muted-foreground">Pick up a recent lesson or explore a reviewed topic at your own pace.</p>
       <Link className="action mt-6" href="/classroom">Browse topics <span aria-hidden="true" className="ml-2">→</span></Link>
     </section> : <header>
       <p className="mb-2 text-sm font-semibold text-primary">AI Classroom</p>
@@ -99,7 +106,7 @@ export function StudyHome({ dashboard = false }: { dashboard?: boolean }) {
         : !filtered?.length ? <p className="surface p-6 text-muted-foreground">{query ? "No topics match your search." : "No reviewed topics are currently available."}</p>
         : <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {(dashboard ? filtered.slice(0, 3) : filtered).map((topic) => <li id={"topic-" + topic.id} tabIndex={-1} key={topic.id} className="surface scroll-mt-20 flex min-w-0 flex-col items-start gap-3 p-5">
-            <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-lg bg-[var(--accent)] text-xl text-primary">◈</span>
+
             {dashboard ? <h3 className="text-lg font-bold">{topic.label}</h3> : <h2 className="text-lg font-bold">{topic.label}</h2>}
             <p className="mb-2 text-sm leading-relaxed text-muted-foreground">{topic.description}</p>
             <button type="button" className="action mt-auto" disabled={starting !== null} onClick={() => void start(topic)} aria-label={(starting === topic.id ? "Starting " : "Start ") + topic.label}>
