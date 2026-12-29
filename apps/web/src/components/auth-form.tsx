@@ -9,10 +9,10 @@ const titles = { login: "Sign in", register: "Create account", forgot: "Send res
 const button = "action";
 const field = "field w-full";
 
-function Feedback({ state }: { state: FormState }) {
+function Feedback({ state, id }: { state: FormState; id?: string }) {
   return (
     <>
-      {state.error && <p role="alert" className="text-sm font-medium text-primary">{state.error}</p>}
+      {state.error && <p id={id} role="alert" className="text-sm font-medium text-primary">{state.error}</p>}
       {state.success && <p role="status" className="text-sm text-muted-foreground">{state.success}</p>}
     </>
   );
@@ -27,7 +27,7 @@ export function AuthForm({ mode, next }: { mode: AuthMode; next?: string }) {
       {mode !== "reset" && (
         <label className="grid gap-1 text-sm font-semibold">
           Email
-          <input name="email" type="email" autoComplete="email" required maxLength={254} className={field} />
+          <input name="email" type="email" autoComplete="email" required maxLength={254} aria-describedby={state.error ? "auth-error" : undefined} className={field} />
         </label>
       )}
       {mode !== "forgot" && (
@@ -36,17 +36,17 @@ export function AuthForm({ mode, next }: { mode: AuthMode; next?: string }) {
           <input
             id="password" name="password" required type={visible ? "text" : "password"}
             autoComplete={mode === "login" ? "current-password" : "new-password"}
-            minLength={mode === "login" ? undefined : 8} maxLength={72} className={field}
+            minLength={mode === "login" ? undefined : 8} maxLength={72} aria-describedby={state.error ? "auth-error" : undefined} className={field}
           />
           <button
             type="button" aria-pressed={visible} onClick={() => setVisible(!visible)}
-            className="justify-self-start rounded px-1 py-1 text-sm font-semibold text-primary focus-visible:outline-2"
+            className="quiet justify-self-start text-sm"
           >
             {visible ? "Hide password" : "Show password"}
           </button>
         </section>
       )}
-      <Feedback state={state} />
+      <Feedback state={state} id="auth-error" />
       <button type="submit" className={button} disabled={pending}>
         {pending ? "Please wait…" : titles[mode]}
       </button>

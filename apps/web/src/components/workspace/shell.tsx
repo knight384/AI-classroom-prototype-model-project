@@ -10,24 +10,24 @@ export type Theme = "system" | "light" | "dark";
 
 const sections = [
   { label: "Learn", links: [
-    { href: "/dashboard", label: "Dashboard", icon: "▦" },
-    { href: "/classroom", label: "Classroom", icon: "◫" },
-    { href: "/tutor", label: "Ask Anything", icon: "?" },
-    { href: "/visuals", label: "Visual learning", icon: "V" },
+    { href: "/dashboard", label: "Dashboard", icon: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" },
+    { href: "/classroom", label: "Classroom", icon: "M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14" },
+    { href: "/tutor", label: "Ask Anything", icon: "M4 4h16v13H9l-5 4zM8 9h8M8 13h5" },
+    { href: "/visuals", label: "Visual learning", icon: "M3 3v18h18M6 16l5-6 4 2 6-8" },
   ] },
   { label: "Study", links: [
-    { href: "/study", label: "Study materials", icon: "▤" },
-    { href: "/notes", label: "Study notes", icon: "≡" },
-    { href: "/flashcards", label: "Flashcards", icon: "▱" },
+    { href: "/study", label: "Study materials", icon: "M2 6h8l2 3h10v11H2zM2 10h20" },
+    { href: "/notes", label: "Study notes", icon: "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3" },
+    { href: "/flashcards", label: "Flashcards", icon: "M6 4h15v12H6zM3 8v12h14" },
   ] },
   { label: "Exam preparation", links: [
-    { href: "/exams", label: "Goals and planner", icon: "▣" },
-    { href: "/exams/mock", label: "Timed mock exams", icon: "T" },
+    { href: "/exams", label: "Goals and planner", icon: "M4 5h16v16H4zM8 3v5M16 3v5M4 10h16M8 15l3 3 5-5" },
+    { href: "/exams/mock", label: "Timed mock exams", icon: "M12 6a8 8 0 1 0 .01 0M10 2h4M12 6V2M12 14l3-4" },
   ] },
   { label: "My progress", links: [
-    { href: "/history", label: "History", icon: "◷" },
-    { href: "/memory", label: "Memory", icon: "◈" },
-    { href: "/account", label: "Account", icon: "◎" },
+    { href: "/history", label: "History", icon: "M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2" },
+    { href: "/memory", label: "Memory", icon: "M12 3l10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5" },
+    { href: "/account", label: "Account", icon: "M12 3a4 4 0 1 0 .01 0M4 21v-2a8 5 0 0 1 16 0v2z" },
   ] },
 ];
 
@@ -51,7 +51,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
           <Link key={href} href={href} aria-label={label} title={label}
             aria-current={current?.href === href ? "page" : undefined}
             onClick={() => { if (mobile) drawer.current?.close(); }}>
-            <span aria-hidden="true" className="text-lg">{icon}</span><span className="nav-label">{label}</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round"><path d={icon} /></svg><span className="nav-label">{label}</span>
           </Link>
           ))}
         </div>)}
@@ -72,7 +72,11 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:m-2 action">Skip to content</a>
       <aside className="workspace-side p-4">
         <Link href="/dashboard" aria-label="Adaptive Classroom dashboard" className="mb-8 flex items-center gap-3 rounded-lg">
-          <span aria-hidden="true" className="action min-w-11 !p-0">A</span>
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+              <path d="m5 24 11-19 11 19M5 24l11 3 11-3M11 17l5 2 5-2M16 19v8" />
+            </svg>
+          </span>
           <span className="nav-label leading-tight font-bold">Adaptive<br />Classroom</span>
         </Link>
         {navigation()}
@@ -85,7 +89,12 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
         <header className="workspace-head flex min-h-18 items-center justify-between gap-3 px-4 sm:px-8">
           <button ref={drawerTrigger} type="button" className="control mobile-menu" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}>Menu</button>
           <span className="hidden text-sm font-semibold text-muted-foreground lg:block">Learning workspace</span>
-          <details className="relative ml-auto">
+          <details className="relative ml-auto" onKeyDown={(event) => {
+            if (event.key === "Escape" && event.currentTarget.open) {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}>
             <summary className="control cursor-pointer">Account menu</summary>
             <div className="surface absolute right-0 z-20 mt-2 grid w-56 gap-3 p-4">
               <Link className="text-primary underline" href="/account">Account details</Link>

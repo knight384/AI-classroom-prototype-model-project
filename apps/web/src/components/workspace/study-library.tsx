@@ -152,11 +152,11 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
     <form className="surface grid justify-items-start gap-4 p-5 sm:p-7" onSubmit={upload}>
       <label htmlFor="study-file" className="font-semibold">Study document</label>
       <input ref={input} id="study-file" className="field w-full max-w-md" type="file" accept=".txt,.pdf,.docx,.pptx"
-        required aria-describedby="study-limits" disabled={Boolean(activity)} />
+        required aria-describedby={actionError ? "study-limits study-error" : "study-limits"} disabled={Boolean(activity)} />
       <p id="study-limits" className="text-sm text-muted-foreground">UTF-8 plain text, text-based PDF, DOCX or PPTX up to 2 MiB.</p>
       <button className="action" disabled={Boolean(activity) || !documents}>Upload document</button>
       <p role="status">{activity === "upload" ? "Uploading document…" : activity === "delete" ? "Deleting document…" : notice}</p>
-      {actionError ? <Problem error={actionError} /> : null}
+      {actionError ? <div id="study-error"><Problem error={actionError} /></div> : null}
     </form>
     {!documents && !loadError && <LoadingPanel label="Loading study materials…" />}
     {loadError ? <section className="surface grid justify-items-start gap-3 p-5"><Problem error={loadError} />

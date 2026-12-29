@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## 5B - Shared design foundations ready for review
+
+PR #38 baseline 2d6e9de. [Report](phase-5b/PHASE_5B_REPORT.md) records 351 backend, 31 standalone, 14 integrated passes and 180 route screenshots. F01 and F02 passed measured checks. F04 remains 5E and F03 remains 5F. Await approval for 5G.2. DV01-DV14 open. Production and pilot NO-GO.
+
 ## 5G.1 - Character contracts ready for review
 
 PR #37 baseline 693641d and Foundation 52150547743 verified. [G1 report](phase-5g1/PHASE_5G1_REPORT.md) covers seven text-only profiles, fixed role boundaries and isolated prompt previews. 20 focused and 351 full backend passes including the focused cases. No production integration or persistence. Keep lexical retrieval and the 3/24 abstention limitation visible. Await approval for 5B. DV01-DV14 open. Production and real pilot NO-GO.

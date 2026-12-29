@@ -22,7 +22,7 @@ export type AgentRole = keyof typeof roles;
 export function AgentPortrait({ role, speaking = false }: { role: AgentRole; speaking?: boolean }) {
   const { color, details } = roles[role];
   return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"
-    className={"h-10 w-10 shrink-0 rounded-xl " + color + (speaking ? " motion-safe:animate-pulse" : "")}
+    data-speaking={speaking} className={"h-10 w-10 shrink-0 rounded-xl " + color + (speaking ? " motion-safe:animate-pulse" : "")}
     fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M7 10v2a5 5 0 0 0 10 0v-2" />
     <path d={details} />
@@ -30,16 +30,17 @@ export function AgentPortrait({ role, speaking = false }: { role: AgentRole; spe
   </svg>;
 }
 
-export function AgentLabel({ role }: { role: AgentRole }) {
-  return <p className="flex items-center gap-3 font-semibold">
-    <AgentPortrait role={role} />
-    {roles[role].label}
+export function AgentLabel({ role, guide, activity }: { role: AgentRole; guide?: string; activity?: "speaking" | "listening" | "thinking" }) {
+  return <p className="flex flex-wrap items-center gap-3 font-semibold">
+    <AgentPortrait role={role} speaking={activity === "speaking"} />
+    {roles[role].label}{guide && <span>{guide} (AI)</span>}
+    {activity && <span role="status" className="status-chip">{activity}</span>}
   </p>;
 }
 
 /** Render a deliberately limited block format as React text nodes. */
 export function LessonText({ text }: { text: string }) {
-  return <div className="grid min-w-0 gap-4 break-words leading-relaxed [overflow-wrap:anywhere]">
+  return <div className="lesson-copy grid min-w-0 gap-4 break-words [overflow-wrap:anywhere]">
     {text.trim().split(/\r?\n\s*\r?\n/).map((block, index) => {
       const lines = block.split(/\r?\n/);
       if (block.startsWith("```") && lines.length >= 3 && lines.at(-1)?.trim() === "```") {
