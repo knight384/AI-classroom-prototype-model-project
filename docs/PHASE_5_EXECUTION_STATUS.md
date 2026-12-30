@@ -1,5 +1,11 @@
 # Phase 5 execution status
 
+## 5D — Conditional engineering closeout
+
+[Functional implementation](phase-5d/PHASE_5D_REPORT.md) is complete at the local review checkpoint based on PR #41 merge ad7368c. Ready for a draft PR only. No hosted verification of these edits. The prior 417 passes and 27 overlapping targeted passes remain separate [regression evidence](phase-5d/11_FUNCTIONAL_REGRESSION_AND_SECURITY_VERIFICATION.md). The approved [product reference backlog](WAIFU_STUDY_CLUB_PRODUCT_REFERENCE.md) remains unchanged.
+
+[Phase 5I](PHASE_5_ACCEPTANCE_CRITERIA.md#phase-5i-performance-handover) owns final acceptance. [Measured](phase-5d/10_PERFORMANCE_AND_VISUAL_QUALITY_REPORT.md#conditional-closeout) p75 navigation exceeded 500 ms for constrained mobile results (538.1 ms) and desktop practice (1,924.5 ms). Desktop variation, load time, cause attribution, full INP and device checks remain open. Preserve the [Phase 4 handback](DEFERRED_VERIFICATION_REGISTER.md#handback) and all DV01–DV14 gates. Production and real-pilot readiness remain NO-GO. No 5E work started.
+
 ## 5C - Dashboard and navigation for owner review
 
 PR #40 at 20e66ad passed hosted Foundation 52668515097 (357 backend, 36 standalone, 15 signed). [Local 5C evidence](phase-5c/PHASE_5C_REPORT.md) records 357 backend, 41 standalone and 16 signed passes. F05, F06 and F13 implemented. No API change. DV01–DV14 remain open. Production and real pilot NO-GO. Stop before 5D.

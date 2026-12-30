@@ -18,8 +18,9 @@ export function AssessmentResults({ lesson }: { lesson: Detail }) {
   const content = new Map(lesson.content?.questions.map((item) => [item.question_id, item]));
   return <section className="surface grid gap-5 p-5 sm:p-7" aria-labelledby="result-heading">
     <AgentLabel role="tracker" />
-    <h2 id="result-heading" className="text-2xl font-bold">Assessment results</h2>
+    <h2 id="result-heading" tabIndex={-1} className="text-2xl font-bold">Assessment results</h2>
     {score ? <>
+      <p className="font-semibold text-primary">Verified score</p>
       <p className="text-3xl font-bold">{score.correct_count} of {score.total_count} correct
         {score.total_count > 0 && <span className="ml-3 text-lg text-muted-foreground">({Math.round(100 * score.correct_count / score.total_count)}%)</span>}
       </p>
@@ -37,14 +38,19 @@ export function AssessmentResults({ lesson }: { lesson: Detail }) {
               <dt className="font-semibold">Your answer</dt><dd>{label(item.selected_choice)}</dd>
               <dt className="font-semibold">Correct answer</dt><dd>{label(item.correct_choice)}</dd>
             </dl>
-            {item.possible_misconception && <div><p className="font-semibold">Possible misconception</p><LessonText text={item.possible_misconception} /></div>}
             {item.correction && <div><p className="font-semibold">Explanation</p><LessonText text={item.correction} /></div>}
+            {item.possible_misconception && <aside className="rounded-lg bg-[var(--ai-surface)] p-4">
+              <p className="font-semibold">Possible misconception</p>
+              <p className="mb-2 text-sm">A tentative interpretation, separate from your grade.</p>
+              <LessonText text={item.possible_misconception} />
+            </aside>}
           </li>;
         })}
       </ol> : <p className="text-muted-foreground">Individual question results are unavailable.</p>}
     </> : <p className="text-muted-foreground">The classroom has no score to display for this lesson.</p>}
     <nav aria-label="Continue learning" className="flex flex-wrap gap-2">
       <Link href="/classroom" className="action">Choose another topic</Link>
+      {score && score.correct_count < score.total_count && <Link className="control" href={"/classroom#topic-" + encodeURIComponent(lesson.topic_id)}>Revisit this topic</Link>}
       <Link href="/dashboard" className="control">Dashboard</Link>
     </nav>
   </section>;

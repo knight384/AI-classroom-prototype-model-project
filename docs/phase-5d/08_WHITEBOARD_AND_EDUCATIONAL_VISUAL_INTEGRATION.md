@@ -1,0 +1,5 @@
+# 08 Whiteboard And Educational Visual Integration
+
+The board is opt-in for the reviewed topics electric-circuits, ohms-law and electric-power. A current catalog match enables the control. The authorized, uncached GET uses the same study gateway and a ten-second client deadline. Topic ID, current catalog version and nonempty bounded steps are checked before rendering. The lesson contract does not supply a historical scene version. The resource is a current curriculum example.
+
+The server validates the discriminated block model. SceneBlock and GraphReplay were extracted from VisualWorkspace so both surfaces share the same fixed renderer. No HTML injection, generated script or independent narration. Descriptions, ordered circuit components and graph tables supplement diagrams. Next step and Show all focus the newest heading. Closing returns focus to Board. Missing or mismatched scenes offer retry. Block rendering failures are contained. Full editing, annotation and pan remain in VisualWorkspace.

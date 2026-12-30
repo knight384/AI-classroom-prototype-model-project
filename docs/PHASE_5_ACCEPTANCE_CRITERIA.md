@@ -37,3 +37,18 @@ The final report must link before/after captures, coverage, remaining defects, d
 ## 5G.2 owner revision
 
 Require parity of generated metadata, fail-closed authorization, synthetic multi-collection scale, keyboard selection and no educational side effects. See the [roster verification plan](phase-5g2/04_AUTHORIZED_ANIME_COLLECTION_INTEGRATION_PLAN.md).
+
+## Phase 5I performance handover
+
+Phase 5D is conditionally ready for draft PR review. Carry these open items into 5I alongside the existing requirements. Use the [original measurements and diagnostics](phase-5d/10_PERFORMANCE_AND_VISUAL_QUALITY_REPORT.md#conditional-closeout) and [unchanged budgets](phase-5a4/13_FRONTEND_PERFORMANCE_BUDGETS.md).
+
+| Open item | Required 5I evidence |
+|---|---|
+| Constrained mobile results | Remeasure Reviewed topics to enabled catalog action. Latest p75 was 538.1 ms against ≤500 ms. Retain practice as a control (480.7 ms). |
+| Desktop practice | Resolve or explicitly report the p75 misses for navigation (1,924.5 ms against ≤500 ms) and loopback load (1,055.4 ms against ≤1,000 ms). |
+| Timing variation and attribution | Compare isolated 178.6 ms with alternating 1,757.5 ms before and 1,924.5 ms after optimization. Capture host load, route and API timing, hydration, rendering and observation delay. Host and application causes remain unconfirmed. |
+| Interaction and devices | Measure full INP against the 200 ms target and verify on physical devices. Separate keyboard and pointer evidence, emulation and device results. Record missing modes explicitly. |
+
+Repeat at least 20 matched cold and 20 warm trials per critical path on the final candidate and comparison build. Record conditions, raw samples, failures, replacements, median, p75, p95 and worst. Preserve LCP p75 ≤2,500 ms, CLS ≤0.10 and initial compressed JavaScript growth ≤15 KiB per route. Recheck authenticated topic reads and account switching. Report each unmet budget independently.
+
+Return the final revision, change-to-gate map, updated immutable artifact manifest, regression evidence and residual risks through the [Phase 4 handback](DEFERRED_VERIFICATION_REGISTER.md#handback). Keep DV01–DV14 open pending separate decisions. Preserve the original scan pin and obtain fresh authorization for changed artifacts. Keep one graph worker per database. Production and real-pilot readiness remain NO-GO.
