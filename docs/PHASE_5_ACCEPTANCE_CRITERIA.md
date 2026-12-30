@@ -33,3 +33,7 @@ Compare like-for-like screenshots with fixed synthetic data, browser build, font
 Retain lint, types, production build, generated contract consistency, standalone and signed browser tests, backend regression, dependency and security checks. No timeout inflation, weakened assertions or hidden skips. Attach counts and process exits. Keep API contracts, authentication, cross-owner denial, withdrawal, durable jobs and one graph worker per database invariant.
 
 The final report must link before/after captures, coverage, remaining defects, dependency and artifact changes, release risks and a DV01–DV14 impact matrix. Return to [Phase 4](DEFERRED_VERIFICATION_REGISTER.md) without triggering any external action. Engineering completion does not authorize pilot or production.
+
+## 5G.2 owner revision
+
+Require parity of generated metadata, fail-closed authorization, synthetic multi-collection scale, keyboard selection and no educational side effects. See the [roster verification plan](phase-5g2/04_AUTHORIZED_ANIME_COLLECTION_INTEGRATION_PLAN.md).

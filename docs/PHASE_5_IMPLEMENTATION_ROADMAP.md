@@ -33,3 +33,7 @@ At 5A compare the [architectural proposal](PHASE_5_CHARACTER_ARCHITECTURE.md) wi
 ## Change control
 
 Keep shared primitives separable from route migrations. For each route, capture before/after, run the affected signed flow, record commit, command, counts, skips and exit, and retain failure evidence. Revert a defective UI slice by reviewed corrective commit without resetting history or changing persisted learner state. Pause for scope review on new backend semantics, paid dependencies, specialist delegation or sensitive data requirements.
+
+## 5G.2 owner revision
+
+Separate season and credits verification from 5G.3 adaptation, later asset clearance and 5I verification. See the [roster verification plan](phase-5g2/04_AUTHORIZED_ANIME_COLLECTION_INTEGRATION_PLAN.md).

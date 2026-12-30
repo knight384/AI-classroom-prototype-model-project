@@ -1,3 +1,7 @@
+"use client";
+
+import { useGuide } from "./guide-picker";
+
 const roles = {
   teacher: {
     label: "Teacher", color: "text-primary bg-[var(--accent)]",
@@ -31,9 +35,11 @@ export function AgentPortrait({ role, speaking = false }: { role: AgentRole; spe
 }
 
 export function AgentLabel({ role, guide, activity }: { role: AgentRole; guide?: string; activity?: "speaking" | "listening" | "thinking" }) {
+  const selected = useGuide();
+  const name = guide ?? (role === "quiz" ? undefined : selected?.name);
   return <p className="flex flex-wrap items-center gap-3 font-semibold">
     <AgentPortrait role={role} speaking={activity === "speaking"} />
-    {roles[role].label}{guide && <span>{guide} (AI)</span>}
+    {roles[role].label}{name && <span>{name} (AI)</span>}
     {activity && <span role="status" className="status-chip">{activity}</span>}
   </p>;
 }
