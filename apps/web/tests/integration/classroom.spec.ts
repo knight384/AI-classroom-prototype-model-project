@@ -151,6 +151,8 @@ test("a completed lesson supplies a private study note and a source-linked white
   await page.getByRole("button", { name: "Generate note" }).click();
   await expect(page.getByRole("heading", { name: "Circuit fundamentals" })).toBeVisible();
   await page.goto("/visuals");
+  await page.getByRole("button", { name: "Topics, saved visuals and generation" }).press("Enter");
+
   await page.getByLabel("Source type").selectOption("lesson");
   await page.getByLabel("Source", { exact: true }).selectOption(lesson);
   await page.getByRole("button", { name: "Generate visual" }).click();

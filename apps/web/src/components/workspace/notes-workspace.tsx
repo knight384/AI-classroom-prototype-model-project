@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { LoadingPanel } from "@/components/workspace/states";
 import { pollClassroom } from "@/lib/classroom-api";
-import { studyApi, studyRequest } from "@/lib/study-api";
+import { studyApi, studyRequest, StudyRequestError } from "@/lib/study-api";
 import type { components, paths } from "@/types/api.generated";
 
 type Schema = components["schemas"];
@@ -39,6 +39,24 @@ export function NotesWorkspace() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [conflict, setConflict] = useState(false);
+  const dirty = Boolean(note && (title !== note.title || learnerText !== note.learner_text));
+  useEffect(() => {
+    if (!dirty) return;
+    function warn(event: BeforeUnloadEvent) { event.preventDefault(); event.returnValue = true; }
+    function leave(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest("a[href]") &&
+          !event.defaultPrevented && !window.confirm("Leave and discard unsaved changes?")) {
+        event.preventDefault();
+      }
+    }
+    window.addEventListener("beforeunload", warn);
+    document.addEventListener("click", leave, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", leave, true);
+    };
+  }, [dirty]);
   const action = useRef<AbortController | null>(null);
   const generation = useRef<{ payload: string; key: string } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -53,7 +71,13 @@ export function NotesWorkspace() {
       studyRequest<Schema["TutorJobView"][]>(base + "/generation-jobs", { signal }),
       studyRequest<{ items: Library["lessons"] }>("/api/classroom/lessons?limit=50", { signal }),
     ]).then(([notes, topics, documents, jobs, history]) => {
-      if (!signal.aborted) setPending(jobs[0]);
+      if (signal.aborted) return;
+      const requested = new URLSearchParams(location.search).get("document");
+      if (requested && documents.some((file) => file.id === requested && file.status === "ready")) {
+        setKind("documents");
+        setSources([requested]);
+      }
+      setPending(jobs[0]);
       if (!signal.aborted) setLibrary({
         notes, topics, documents: documents.filter(({ status }) => status === "ready"), lessons: history.items.filter(({ status }) => status === "completed"),
       });
@@ -82,6 +106,7 @@ export function NotesWorkspace() {
   }
 
   function show(value: Schema["NoteView"]) {
+    setConflict(false);
     setNote(value);
     setTitle(value.title);
     setLearnerText(value.learner_text);
@@ -108,6 +133,7 @@ export function NotesWorkspace() {
   }
 
   function generate() {
+    if (dirty) return;
     let source: Source;
     if (kind === "documents") {
       if (!sources.length || !focus.trim()) return;
@@ -149,10 +175,10 @@ export function NotesWorkspace() {
     <header><h1 className="text-4xl font-bold tracking-tight">Study notes</h1>
       <p className="mt-2 text-muted-foreground">Create a study guide and keep your own notes alongside it.</p>
     </header>
-    {(busy || status) && <p role="status">{busy || status}</p>}
+    {(busy || status || dirty) && <p role="status">{busy || (dirty ? "Unsaved changes" : status)}</p>}
     {error && <p role="alert">{error}</p>}
     {pending && !busy && <div className="flex flex-wrap gap-2">
-      <button className="control" onClick={() => void run("Checking study note.", (signal) => follow(pending, signal))}>Check pending note</button>
+      <button className="control" disabled={dirty} onClick={() => void run("Checking study note.", (signal) => follow(pending, signal))}>Check pending note</button>
       <button className="control" onClick={() => void run("Cancelling study note.", async (signal) => {
         await studyRequest<void>(base + "/generation-jobs/" + pending.id, { method: "DELETE", signal });
         if (!signal.aborted) {
@@ -164,6 +190,8 @@ export function NotesWorkspace() {
     </div>}
     {!library ? error ? <button className="control justify-self-start" onClick={() => { setError(""); setAttempt(attempt + 1); }}>Retry library</button>
       : <LoadingPanel label="Loading study notes…" /> : <>
+      <div className="study-split">
+      <div className="grid content-start gap-4">
       <form className="surface grid gap-3 p-5 sm:p-7" onSubmit={(event) => { event.preventDefault(); generate(); }}>
         <h2 className="text-xl font-bold">Generate a note</h2>
         <label htmlFor="note-kind">Source type</label>
@@ -190,21 +218,28 @@ export function NotesWorkspace() {
               library.lessons.map((item) => <option key={item.lesson_id} value={item.lesson_id}>{item.topic_id} · {item.created_at.slice(0, 10)}</option>)}
           </select>
         </>}
-        <button className="action justify-self-start" disabled={disabled || (kind === "documents" && sources.length === 0)}>Generate note</button>
+        <button className="action justify-self-start" disabled={disabled || dirty || (kind === "documents" && sources.length === 0)}>Generate note</button>
       </form>
       <section className="surface grid gap-3 p-5 sm:p-7">
         <h2 className="text-xl font-bold">Your notes</h2>
         {library.notes.length ? <ul className="flex flex-wrap gap-2">
-          {library.notes.map((item) => <li key={item.id}><button className="control break-all" disabled={disabled}
+          {library.notes.map((item) => <li key={item.id}><button className="control break-all" disabled={disabled || dirty}
             onClick={() => void run("Opening note…", async (signal) => {
               const value = await studyRequest<Schema["NoteView"]>(base + "/" + item.id, { signal });
               if (!signal.aborted) show(value);
             })}>{item.title}</button></li>)}
         </ul> : <p>No notes yet.</p>}
       </section>
+      </div>
+      {!note && <aside className="surface grid content-start gap-3 p-6">
+        <p className="study-kicker">Personal notebook</p>
+        <h2 className="text-2xl font-bold">Build a study guide</h2>
+        <p>Choose a source or open a saved note. Generated sections stay separate from your own writing.</p>
+        <Link className="underline" href="/study">Browse materials</Link>
+      </aside>}
       {note && <section className="surface grid min-w-0 gap-4 p-5 sm:p-7">
         <h2 className="break-words text-xl font-bold">{note.title}</h2>
-        {note.generated ? <article className="grid gap-3 [overflow-wrap:anywhere]">
+        {note.generated ? <article className="study-evidence grid gap-3 [overflow-wrap:anywhere]">
           <h3 className="font-semibold">AI-generated study material</h3>
           <p>{note.generated.summary}</p>
           {sections.map(([label, lines]) => lines.length > 0 && <section key={label}>
@@ -221,21 +256,38 @@ export function NotesWorkspace() {
         <form className="grid gap-3" onSubmit={(event) => {
           event.preventDefault();
           void run("Saving changes…", async (signal) => {
-            const value = await post<Schema["NoteView"]>(base + "/" + note.id, { revision: note.revision, title, learner_text: learnerText }, signal);
+            const value = await post<Schema["NoteView"]>(base + "/" + note.id, { revision: note.revision, title, learner_text: learnerText }, signal)
+              .catch((problem: unknown) => {
+                if (problem instanceof StudyRequestError && problem.status === 409) setConflict(true);
+                throw problem;
+              });
             if (!signal.aborted) { show(value); setStatus("Changes saved."); }
           });
         }}>
+          <h3 className="study-kicker">Your writing · Revision {note.revision}</h3>
+          {dirty && <p>Save or discard your draft before switching notes. Downloads contain the saved revision.</p>}
+          {conflict && <p role="alert">The saved revision changed. Copy your draft before reloading, then compare and reapply your changes.</p>}
+          {(dirty || conflict) && <button className="control justify-self-start" type="button" disabled={disabled}
+            onClick={() => {
+              if (dirty && !window.confirm("Discard this draft and reload the saved revision?")) return;
+              void run("Reloading saved revision…", async (signal) => {
+                const latest = await studyRequest<Schema["NoteView"]>(base + "/" + note.id, { signal });
+                if (!signal.aborted) show(latest);
+              });
+            }}>Reload saved revision</button>}
           <label htmlFor="note-title">Note title</label>
           <input id="note-title" className="field" required maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)} disabled={disabled} />
           <label htmlFor="note-text">Your notes</label>
           <textarea id="note-text" className="field" rows={5} maxLength={6000} value={learnerText} onChange={(event) => setLearnerText(event.target.value)} disabled={disabled} />
-          <button className="action justify-self-start" disabled={disabled}>Save changes</button>
+          <button className="action justify-self-start" disabled={disabled || conflict}>Save changes</button>
         </form>
         <div className="flex flex-wrap gap-2">
           <button className="control" disabled={disabled} onClick={download}>Download plain text</button>
-          <button className="control" disabled={disabled} onClick={() => dialog.current?.showModal()}>Delete note</button>
+          <button className="control" disabled={disabled || dirty} onClick={() => dialog.current?.showModal()}>Delete note</button>
         </div>
+        <Link className="underline" prefetch={false} href={`/flashcards?note=${encodeURIComponent(note.id)}`}>Choose a deck to review saved notes</Link>
       </section>}
+      </div>
     </>}
     <dialog ref={dialog} aria-labelledby="delete-note-title" className="assessment-dialog surface m-auto w-[calc(100%-2rem)] max-w-md p-6 text-foreground">
       <h2 id="delete-note-title" className="font-bold">Delete this note?</h2>

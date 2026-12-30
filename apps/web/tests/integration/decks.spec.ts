@@ -141,8 +141,9 @@ test("generated flashcards stay private drafts until an explicit decision", asyn
   await expect.poll(async () =>
     (await page.request.get("/api/classroom/study/documents/" + document.id + "/pages/1")).status(),
   ).toBe(200);
-  await page.reload();
+  await page.goto("/flashcards?document=" + document.id);
   await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await expect(page.getByLabel("Source", { exact: true })).toHaveValue(document.id);
   await page.getByLabel("Source type").selectOption("documents");
   await page.getByLabel("Source", { exact: true }).selectOption(document.id);
   await page.getByLabel("Passage search terms").fill("voltage");
@@ -165,8 +166,9 @@ test("generated flashcards stay private drafts until an explicit decision", asyn
   });
   expect(note.ok()).toBe(true);
   const studyNote = await note.json();
-  await page.reload();
+  await page.goto("/flashcards?note=" + studyNote.id);
   await page.getByRole("button", { name: "Generated practice", exact: true }).click();
+  await expect(page.getByLabel("Source", { exact: true })).toHaveValue(studyNote.id);
   await page.getByLabel("Source type").selectOption("note");
   await page.getByLabel("Source", { exact: true }).selectOption(studyNote.id);
   await page.getByRole("button", { name: "Generate drafts" }).click();

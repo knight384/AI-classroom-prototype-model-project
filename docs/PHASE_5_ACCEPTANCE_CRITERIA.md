@@ -52,3 +52,16 @@ Phase 5D is conditionally ready for draft PR review. Carry these open items into
 Repeat at least 20 matched cold and 20 warm trials per critical path on the final candidate and comparison build. Record conditions, raw samples, failures, replacements, median, p75, p95 and worst. Preserve LCP p75 ≤2,500 ms, CLS ≤0.10 and initial compressed JavaScript growth ≤15 KiB per route. Recheck authenticated topic reads and account switching. Report each unmet budget independently.
 
 Return the final revision, change-to-gate map, updated immutable artifact manifest, regression evidence and residual risks through the [Phase 4 handback](DEFERRED_VERIFICATION_REGISTER.md#handback). Keep DV01–DV14 open pending separate decisions. Preserve the original scan pin and obtain fresh authorization for changed artifacts. Keep one graph worker per database. Production and real-pilot readiness remain NO-GO.
+
+### Phase 5E conditional handover to 5I
+
+Functional implementation provisionally accepted. Performance acceptance withheld. Preserve the [paired distributions and bounded follow-up](phase-5e/11_FRONTEND_PERFORMANCE_REPORT.md) and the 5D items above. No timing waiver or substitution of the small diagnostic for the full sample.
+
+| 5E item | Outstanding evidence |
+|---|---|
+| Warm navigation | Desktop study / notes / tutor / board p75 771.7 / 2,042.7 / 1,357.2 / 2,016.6 ms. Constrained mobile 1,469.7 / 2,624.2 / 1,518.1 / 3,090 ms. Require each ≤500 ms. |
+| Cold load and paint | All eight loopback load p75s exceeded 1,000 ms. LCP exceeds 2,500 ms for desktop notes and tutor and phone notes, tutor and board. Distinguish late content from route and gateway latency. |
+| Reader | Ready-page p75 988.7 ms desktop and 1,009 ms phone against ≤750 ms. Verify the 200 ms cached target only under an authorized cache contract. Retain ≤10 MiB settled growth after ten switches and demonstrate zero retained revoked previews. |
+| Measurement integrity | Alternate matched production builds with the original minimum trial counts. Record CPU, memory, suspension, auth, request fan-out, hydration, commits, meaningful paint and observer delay. Recheck compressed growth ≤15 KiB, full CLS ≤0.10, interaction p75 ≤200 ms and physical devices. |
+
+Use fresh authenticated reads. Recheck ownership, source withdrawal, revision conflicts, temporary annotations, guide continuity and the signed notes failure before release. All DV01–DV14 decisions and the Phase 4 handback remain outstanding.

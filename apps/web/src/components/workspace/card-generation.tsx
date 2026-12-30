@@ -81,6 +81,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [refresh, setRefresh] = useState(0);
+  const sourceChanged = useRef(false);
   const operation = useRef<AbortController>(null);
   const readVersion = useRef(0);
   const receipt = useRef<{ body: string; key: string }>(null);
@@ -92,12 +93,30 @@ export function CardGeneration({ path, disabled, onAccepted }: {
       ({ items }) => { if (!abort.signal.aborted) setLessons(items.filter((item) => item.status === "completed")); },
       () => { if (!abort.signal.aborted) setLessonError(true); },
     );
+    const query = new URLSearchParams(location.search);
+    const fileId = query.get("document");
+    const noteId = query.get("note");
     void studyApi.list(abort.signal).then(
-      (rows) => { if (!abort.signal.aborted) setDocuments(rows.filter((row) => row.status === "ready")); },
+      (rows) => {
+        if (abort.signal.aborted) return;
+        const ready = rows.filter((row) => row.status === "ready");
+        setDocuments(ready);
+        if (!sourceChanged.current && fileId && !noteId && ready.some((row) => row.id === fileId)) {
+          setKind("documents");
+          setSource(fileId);
+        }
+      },
       () => { if (!abort.signal.aborted) setDocumentError(true); },
     );
     void studyRequest<components["schemas"]["NoteSummary"][]>("/api/classroom/study/notes", { signal: abort.signal })
-      .then((rows) => { if (!abort.signal.aborted) setNotes(rows); }, () => {
+      .then((rows) => {
+        if (abort.signal.aborted) return;
+        setNotes(rows);
+        if (!sourceChanged.current && noteId && !fileId && rows.some((row) => row.id === noteId)) {
+          setKind("note");
+          setSource(noteId);
+        }
+      }, () => {
         if (!abort.signal.aborted) setError("Could not load study notes.");
       });
     return () => { abort.abort(); operation.current?.abort(); };
@@ -190,6 +209,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
       <select id="generation-kind" className="field" value={kind}
         onChange={(event) => {
           const next = event.target.value as typeof kind;
+          sourceChanged.current = true;
           setKind(next);
           setAssessment(undefined);
           setAssessmentError(false);
@@ -208,6 +228,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
       <label htmlFor="generation-source">Source</label>
       <select id="generation-source" className="field" required value={source}
         onChange={(event) => {
+          sourceChanged.current = true;
           setSource(event.target.value);
           setAssessment(undefined);
           setAssessmentError(false);

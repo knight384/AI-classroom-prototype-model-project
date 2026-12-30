@@ -1,5 +1,15 @@
 # Phase 5 execution status
 
+## 5E — Conditional engineering closeout
+
+Functionality provisionally accepted. Prior 419 passes and 10 overlapping targeted passes retained. Bounded follow-up on unchanged code recorded five signed passes and a foreign-Origin connection reset. The isolated notes repeat passed. The instrumented comparison found waits on authenticated reads in both builds. No production optimization was justified. [5I now owns the open performance requirements](PHASE_5_ACCEPTANCE_CRITERIA.md#phase-5e-conditional-handover-to-5i) alongside 5D. Draft review only. Performance acceptance withheld, DV01–DV14 and Phase 4 handback open. No 5F start. Production and real-pilot readiness remain NO-GO.
+
+### 5E study workspace review history
+
+PR #42 merged at 9382b9e. Foundation 52706174076 confirmed 357 backend, 43 standalone and 17 signed passes. [Local implementation](phase-5e/PHASE_5E_REPORT.md) now connects authorized materials, tutor previews, revision recovery, board-first visuals and deck draft sources. No retrieval engine change.
+
+The [regression record](phase-5e/12_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md) preserves 18/19 on the first signed run and 19/19 on repeat, plus 357 backend and 43 standalone passes. The [performance review](phase-5e/11_FRONTEND_PERFORMANCE_REPORT.md) remains open alongside 5D deferrals. No 5F work started. Preserve the Phase 4 handback, one graph worker per database and all DV01–DV14 gates. Production and real-pilot readiness remain NO-GO.
+
 ## 5D — Conditional engineering closeout
 
 [Functional implementation](phase-5d/PHASE_5D_REPORT.md) is complete at the local review checkpoint based on PR #41 merge ad7368c. Ready for a draft PR only. No hosted verification of these edits. The prior 417 passes and 27 overlapping targeted passes remain separate [regression evidence](phase-5d/11_FUNCTIONAL_REGRESSION_AND_SECURITY_VERIFICATION.md). The approved [product reference backlog](WAIFU_STUDY_CLUB_PRODUCT_REFERENCE.md) remains unchanged.

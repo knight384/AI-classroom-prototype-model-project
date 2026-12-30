@@ -33,6 +33,11 @@ export function VisualGeneration({ onResult }: { onResult: (row: Schema["SavedVi
       if (signal.aborted) return;
       setLessons(history.items.filter(({ status }) => status === "completed"));
       setDocuments(files.filter(({ status }) => status === "ready"));
+      const requested = new URLSearchParams(location.search).get("document");
+      if (requested && files.some((file) => file.id === requested && file.status === "ready")) {
+        setKind("documents");
+        setSource(requested);
+      }
       setPending(active[0]);
     }, () => { if (!signal.aborted) setError("Could not load visual sources."); });
     return () => { controller.abort(); action.current?.abort(); };

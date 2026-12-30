@@ -50,6 +50,24 @@ test("private notes generate from a source, preserve edits and withdraw deleted 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.screenshot({ path: captures + "/study-note-desktop.png", fullPage: true });
   }
+  const [saved] = await (await page.request.get(api)).json();
+  await page.getByLabel("Your notes", { exact: true }).fill("Unsaved local example");
+  await expect(page.getByText("Unsaved changes", { exact: true })).toBeVisible();
+  const competing = await page.request.post(api + "/" + saved.id, {
+    headers: { Origin: origin, "Idempotency-Key": crypto.randomUUID() },
+    data: { revision: 2, title: "My voltage review", learner_text: "My own illustration plus a second edit" },
+  });
+  expect(competing.ok()).toBe(true);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText(/Copy your draft/)).toBeVisible();
+  await expect(page.getByLabel("Your notes", { exact: true })).toHaveValue("Unsaved local example");
+  if (captures) await page.screenshot({ path: captures + "/note-conflict.png", fullPage: true });
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Reload saved revision" }).press("Enter");
+  await expect(page.getByLabel("Your notes", { exact: true })).toHaveValue("My own illustration plus a second edit");
+  await page.getByLabel("Your notes", { exact: true }).fill("My own illustration");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Changes saved.")).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Download plain text" }).click(),
