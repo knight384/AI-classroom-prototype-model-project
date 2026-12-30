@@ -13,7 +13,9 @@ type Choice = Schema["OptionId"];
 type Intent = { key: string; body: Schema["SubmissionBody"] };
 const choices = new Set<Choice>(["A", "B", "C", "D"]);
 
-export function Assessment({ lesson, onSnapshot, onAccept }: {
+export function Assessment({ lesson, onSnapshot, onAccept, focused, toggleFocus }: {
+  focused: boolean;
+  toggleFocus: () => void;
   lesson: Detail;
   onSnapshot: (snapshot: Detail) => void;
   onAccept: (ack: Schema["SubmissionAck"]) => void;
@@ -97,8 +99,14 @@ export function Assessment({ lesson, onSnapshot, onAccept }: {
       if (reconcile) {
         const latest = await classroomApi.lesson(lesson.lesson_id, signal);
         signal.throwIfAborted();
+        if (latest.lesson_id !== lesson.lesson_id) throw new Error("Unexpected lesson");
         onSnapshot(latest);
         if (latest.status !== "awaiting_answers" || latest.gate_token !== submission.body.gate_token) return;
+        if (latest.submission_id) {
+          setPhase("conflict");
+          setMessage("A submission is already recorded. Reload this lesson to check the result.");
+          return;
+        }
         const currentIds = new Set(latest.content?.questions.map(({ question_id }) => question_id));
         if (currentIds.size !== 3 || !submission.body.answers.every(({ question_id }) => currentIds.has(question_id))) {
           setPhase("conflict");
@@ -120,7 +128,7 @@ export function Assessment({ lesson, onSnapshot, onAccept }: {
         try {
           const latest = await classroomApi.lesson(lesson.lesson_id, signal);
           signal.throwIfAborted();
-          onSnapshot(latest);
+          if (latest.lesson_id === lesson.lesson_id) onSnapshot(latest);
         } catch (refreshError) {
           if (!signal.aborted && refreshError instanceof ClassroomApiError && refreshError.status === 401) {
             setPhase("session");
@@ -143,8 +151,14 @@ export function Assessment({ lesson, onSnapshot, onAccept }: {
   }
 
   return <section id="practice" tabIndex={-1} className="surface grid gap-4 p-5 sm:p-7">
-    <AgentLabel role="quiz" />
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <AgentLabel role="quiz" />
+      <button type="button" className="control" aria-pressed={focused} onClick={toggleFocus}>
+        {focused ? "Return to lesson" : "Focus on practice"}
+      </button>
+    </div>
     <h2 className="text-2xl font-bold">Practice assessment</h2>
+    <p className="text-sm text-muted-foreground">Unsubmitted choices stay on this page only. Reloading or leaving can discard them. Accepted answers are final.</p>
     {lesson.content?.includes_targeted_retest && <p className="text-sm text-muted-foreground">Includes a review question from previous practice.</p>}
     {!valid || !question ? <p role="status">This assessment is unavailable. Refresh the lesson to check its current state.</p> : <>
       <nav aria-label="Assessment questions" className="flex flex-wrap gap-2">
@@ -158,8 +172,8 @@ export function Assessment({ lesson, onSnapshot, onAccept }: {
         <progress className="w-full accent-primary" value={answered} max={questions.length} />
       </label>
       <form onSubmit={confirm} className="grid gap-4">
-        <fieldset disabled={!editable} className="min-w-0">
-          <legend ref={legend} tabIndex={-1} className="mb-3 max-w-full break-words font-semibold">
+        <fieldset aria-describedby={message ? "practice-message" : undefined} disabled={!editable} className="min-w-0">
+          <legend aria-describedby={message ? "practice-message" : undefined} ref={legend} tabIndex={-1} className="mb-3 max-w-full break-words font-semibold">
             Question {index + 1}. {question.prompt}
           </legend>
           <div className="grid gap-2">
@@ -172,7 +186,7 @@ export function Assessment({ lesson, onSnapshot, onAccept }: {
             </label>)}
           </div>
         </fieldset>
-        {message && <p role="alert" className="text-sm text-primary">{message}</p>}
+        {message && <p id="practice-message" role="alert" className="text-sm text-primary">{message}</p>}
         {busy && <p role="status">Sending answers…</p>}
         <div className="flex flex-wrap gap-2">
           {index > 0 && <button className="control" type="button" onClick={() => navigate(index - 1)}>Previous</button>}
@@ -186,6 +200,14 @@ export function Assessment({ lesson, onSnapshot, onAccept }: {
         onClose={() => { if (!active.current) review.current?.focus(); }}>
         <h3 id="submit-title" className="text-xl font-bold">Submit your answers?</h3>
         <p className="my-4 text-muted-foreground">Once accepted, your answers are final.</p>
+        <ol className="mb-4 grid gap-3">
+          {questions.map((item, i) => {
+            const choice = answers.get(item.question_id);
+            return <li key={item.question_id}><strong>{i + 1}. {item.prompt}</strong>
+              <p>{choice}. {item.options.find(option => option.choice === choice)?.label}</p>
+            </li>;
+          })}
+        </ol>
         <div className="flex flex-wrap gap-2">
           <button className="control" type="button" onClick={() => dialog.current?.close()}>Keep reviewing</button>
           <button className="action" type="button" onClick={() => void transmit(false)}>Submit answers</button>

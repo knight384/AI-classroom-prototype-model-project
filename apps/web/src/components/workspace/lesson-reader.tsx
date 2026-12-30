@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -10,6 +11,11 @@ import { ErrorPanel, LoadingPanel, StatusChip, lessonLabels } from "@/components
 import { classroomApi, pollClassroom } from "@/lib/classroom-api";
 import type { components } from "@/types/api.generated";
 
+const LessonBoard = dynamic(() => import("./lesson-board"), {
+  loading: () => <p role="status">Opening board…</p>,
+});
+const reviewed = new Set(["electric-circuits", "ohms-law", "electric-power"]);
+
 type Detail = components["schemas"]["LessonDetail"];
 const pending = (lesson: Detail) => ["queued", "generating", "scoring"].includes(lesson.status);
 
@@ -18,7 +24,18 @@ export function LessonReader({ id }: { id: string }) {
   const initialDelay = useRef<number | undefined>(undefined);
   const [accepted, setAccepted] = useState<components["schemas"]["SubmissionAck"] | null>(null);
   const [lesson, setLesson] = useState<Detail | null>(null);
-  const [topic, setTopic] = useState<string>();
+  const [topic, setTopic] = useState<components["schemas"]["TopicView"]>();
+  const [textOnly, setTextOnly] = useState(false);
+  const [board, setBoard] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const practice = lesson?.status === "awaiting_answers" && !accepted;
+  const canDraw = topic && topic.id === lesson?.topic_id && reviewed.has(topic.id);
+  const boardButton = useRef<HTMLButtonElement>(null);
+
+  function toggleFocus() {
+    setFocus(!focus);
+    requestAnimationFrame(() => document.getElementById("practice")?.focus());
+  }
   const [problem, setProblem] = useState<{ error: unknown } | null>(null);
   const [round, setRound] = useState(0);
   const [retrying, setRetrying] = useState(false);
@@ -31,7 +48,8 @@ export function LessonReader({ id }: { id: string }) {
     let topicRequested = false;
     void pollClassroom((signal) => classroomApi.lesson(id, signal),
       (snapshot) => pending(snapshot) || (acknowledged.current && snapshot.status === "awaiting_answers"), signal, (snapshot) => {
-      if (signal.aborted) return;
+      if (signal.aborted || snapshot.lesson_id !== id) return;
+      if (acknowledged.current && snapshot.status === "awaiting_answers") return;
       setLesson(snapshot);
       if (snapshot.status !== "awaiting_answers") {
         acknowledged.current = false;
@@ -40,7 +58,7 @@ export function LessonReader({ id }: { id: string }) {
       if (!topicRequested) {
         topicRequested = true;
         void classroomApi.topics(signal).then((items) => {
-          if (!signal.aborted) setTopic(items.find((item) => item.id === snapshot.topic_id)?.label);
+          if (!signal.aborted) setTopic(items.find((item) => item.id === snapshot.topic_id));
         }).catch(() => undefined);
       }
     }, (snapshot) => snapshot.poll_after_seconds, initialDelay.current).catch((error: unknown) => { if (!signal.aborted) setProblem({ error }); });
@@ -59,6 +77,13 @@ export function LessonReader({ id }: { id: string }) {
     setRetrying(true);
     retryKey.current ??= crypto.randomUUID();
     try {
+      const latest = await classroomApi.lesson(id);
+      if (latest.lesson_id !== id) throw new Error("Unexpected lesson");
+      if (latest.status !== "failed" || !latest.retry_allowed || latest.submission_id !== lesson.submission_id) {
+        setLesson(latest);
+        refresh();
+        return;
+      }
       await classroomApi.retry(id, retryKey.current);
       setLesson(null);
       refresh();
@@ -70,16 +95,21 @@ export function LessonReader({ id }: { id: string }) {
     }
   }
 
-  return <div className="mx-auto grid w-full max-w-3xl gap-5">
-    <Link href="/classroom" className="w-fit rounded text-sm font-semibold text-primary underline-offset-4 hover:underline">← Reviewed topics</Link>
+  return <div className="classroom-reader grid gap-5" data-text={textOnly}>
+    {/* Preload the catalog shell. StudyHome still reads authorized topics on mount. */}
+    <Link href="/classroom" prefetch={true} className="w-fit rounded text-sm font-semibold text-primary underline-offset-4 hover:underline">← Reviewed topics</Link>
     <header>
-      <h1 className="break-words text-4xl font-bold tracking-tight">{topic ?? lesson?.topic_id.replaceAll("-", " ") ?? "Classroom lesson"}</h1>
-      {lesson && <div role="status" className="mt-3"><StatusChip status={lesson.status} /></div>}
+      <h1 className="break-words text-4xl font-bold tracking-tight">{topic?.label ?? lesson?.topic_id.replaceAll("-", " ") ?? "Classroom lesson"}</h1>
+      {lesson && <div className="mt-3 flex flex-wrap items-center gap-3">
+        <span role="status">{accepted ? "Submission accepted" : <StatusChip status={lesson.status} />}</span>
+        <button className="quiet" type="button" aria-pressed={textOnly} onClick={() => setTextOnly(!textOnly)}>Text only</button>
+      </div>}
     </header>
-    {problem && <ErrorPanel error={problem.error} retry={refresh} signInHref={"/auth/login?next=" + encodeURIComponent("/classroom/" + id)} />}
+    {problem && <section className="grid gap-2"><h2 className="text-xl font-bold">Lesson update interrupted</h2>
+      <p>Check this same lesson again to recover its saved state.</p><ErrorPanel error={problem.error} retry={refresh} signInHref={"/auth/login?next=" + encodeURIComponent("/classroom/" + id)} /></section>}
     {!lesson && !problem && <LoadingPanel label="Loading lesson…" />}
     {accepted && lesson?.status === "awaiting_answers" && <LoadingPanel label="Submission accepted. Checking assessment status…" />}
-    {lesson && pending(lesson) && <section className="surface grid gap-2 p-6">
+    {!problem && lesson && pending(lesson) && <section className="surface grid gap-2 p-6">
       {lesson.status === "scoring" && <AgentLabel role="tracker" />}
       <h2 className="text-lg font-bold">{lesson.status === "scoring" ? "Assessment processing" : lessonLabels[lesson.status]}</h2>
       <p className="text-muted-foreground">{lesson.status === "queued" ? "Your lesson is waiting for an available classroom worker."
@@ -87,7 +117,7 @@ export function LessonReader({ id }: { id: string }) {
         : "The classroom worker is preparing your lesson. This page checks for updates automatically."}</p>
       {lesson.score && <p>Accepted score: {lesson.score.correct_count} of {lesson.score.total_count}</p>}
     </section>}
-    {lesson?.status === "failed" && <section className="surface grid justify-items-start gap-3 p-6">
+    {!problem && lesson?.status === "failed" && <section className="surface grid justify-items-start gap-3 p-6">
       <h2 className="text-lg font-bold">{lesson.reason === "recovery_required" ? "This lesson needs recovery" : "The lesson could not finish"}</h2>
       <p className="text-muted-foreground">{lesson.reason === "recovery_required" ? "The classroom could not verify the saved lesson. Any accepted score is shown below." : "Check the lesson again or choose another reviewed topic."}</p>
       {lesson.score && <p>Accepted score: {lesson.score.correct_count} of {lesson.score.total_count}</p>}
@@ -100,22 +130,49 @@ export function LessonReader({ id }: { id: string }) {
     </section>}
     {lesson?.status === "completed" && <AssessmentResults lesson={lesson} />}
     {lesson?.content && (lesson.status === "awaiting_answers" || lesson.status === "completed") && <>
-      <section className="surface grid gap-4 p-5 sm:p-7">
-        <AgentLabel role="teacher" />
-        <h2 className="text-2xl font-bold">Explanation</h2>
-        {lesson.content.personalized && <p className="text-sm font-semibold text-primary">Personalized from earlier classroom practice</p>}
-        <LessonText text={lesson.content.explanation} />
-        {lesson.status === "awaiting_answers" && lesson.content.questions.length > 0 && <Link className="control w-fit" href="#practice">Go to assessment</Link>}
-      </section>
-      {lesson.content.doubts.length > 0 && <section className="surface grid gap-4 p-5 sm:p-7">
-        <AgentLabel role="classmate" />
-        <h2 className="text-2xl font-bold">Questions from a classmate</h2>
-        {lesson.content.doubts.map((item, i) => <div key={i} className="grid gap-3 rounded-xl border border-border p-4">
-          <LessonText text={item.question} />
-          {item.reply && <><AgentLabel role="teacher" /><LessonText text={item.reply} /></>}
-        </div>)}
-      </section>}
-      {lesson.status === "awaiting_answers" && !accepted && <Assessment
+      {!(focus && practice) && !accepted && <>
+        <nav className="lesson-index" aria-label="Lesson sections">
+          <a href="#explanation">Lesson</a>
+          {canDraw && <button ref={boardButton} aria-expanded={board} onClick={() => {
+            setBoard(true);
+            requestAnimationFrame(() => document.getElementById("lesson-board")?.focus());
+          }}>Board</button>}
+          {!!lesson.content.doubts.length && <a href="#discussion">Discussion</a>}
+          {practice && <a href="#practice">Practice</a>}
+          {lesson.score && <a href="#result-heading">Results</a>}
+        </nav>
+        <div className="lesson-spread">
+          <article id="explanation" tabIndex={-1} className="lesson-paper surface">
+            <AgentLabel role="teacher" />
+            <h2 className="text-2xl font-bold">Explanation</h2>
+            {lesson.content.personalized && <p className="text-sm font-semibold text-primary">Personalized from earlier classroom practice</p>}
+            <LessonText text={lesson.content.explanation} />
+          </article>
+          <aside className="lesson-rail grid gap-4" aria-label="Learning resources">
+            {canDraw && board ? <section id="lesson-board" tabIndex={-1} className="grid gap-4">
+              <h2 className="text-xl font-bold">Worked example</h2>
+              <LessonBoard topic={topic.id} version={topic.curriculum_version} />
+              <button className="control" onClick={() => { setBoard(false); boardButton.current?.focus(); }}>Close board</button>
+            </section> : <section className="grid gap-2">
+              <h2 className="text-xl font-bold">Study alongside</h2>
+              {canDraw && <button className="control" onClick={() => boardButton.current?.click()}>Open worked example</button>}
+              <p className="text-sm text-muted-foreground">Ask a separate question without sending your lesson or answers.</p>
+              <Link className="quiet justify-self-start" href="/tutor" prefetch={false} target="_blank" rel="noopener noreferrer">Private tutor (new tab)</Link>
+            </section>}
+          </aside>
+          {lesson.content.doubts.length > 0 && <section id="discussion" tabIndex={-1} className="lesson-paper surface">
+            <h2 className="text-xl font-bold">Questions from a classmate</h2>
+            {lesson.content.doubts.map((item, i) => <div key={i} className="grid gap-3">
+              <AgentLabel role="classmate" />
+              <LessonText text={item.question} />
+              {item.reply && <div className="grid gap-2 border-l-2 border-primary pl-4">
+                <AgentLabel role="teacher" /><LessonText text={item.reply} />
+              </div>}
+            </div>)}
+          </section>}
+        </div>
+      </>}
+      {practice && <Assessment focused={focus} toggleFocus={toggleFocus}
         key={JSON.stringify([lesson.gate_token, lesson.content.questions.map((item) => item.question_id)])}
         lesson={lesson}
         onSnapshot={(snapshot) => {

@@ -179,3 +179,31 @@ test("dashboard resumes owned practice and reopens the completed result", async 
   const history = await page.request.get("/api/classroom/lessons?limit=5");
   expect((await history.json()).items).toHaveLength(1);
 });
+
+test("the lesson opens a matching reviewed example without creating a second lesson", async ({ page, learnerEmail }) => {
+  await signIn(page, learnerEmail);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/classroom");
+  await page.getByRole("button", { name: "Start Ohm's law" }).click();
+  await expect(page.getByRole("heading", { name: "Practice assessment" })).toBeVisible({ timeout: 15_000 });
+  const url = page.url();
+  const writes: string[] = [];
+  page.on("request", request => { if (request.method() === "POST") writes.push(request.url()); });
+  await page.getByRole("button", { name: "Open worked example" }).click();
+  await expect(page.getByRole("list", { name: "Circuit components" })).toBeVisible();
+  await expect(page.getByText("V = I × R", { exact: true })).toBeVisible();
+  const directory = process.env.ASSESSMENT_SCREENSHOTS;
+  if (directory) await page.screenshot({ path: directory + "/board.png", fullPage: true });
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(page.getByRole("heading", { name: /Read the slope/ })).toBeFocused();
+  await expect(page.getByText("Showing 2 of 2 steps")).toBeVisible();
+  for (const width of [1440, 820, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    if (directory) await page.screenshot({ path: directory + "/example-" + width + ".png", fullPage: true });
+  }
+  await page.getByRole("button", { name: "Focus on practice" }).click();
+  await expect(page.locator("#lesson-board")).toHaveCount(0);
+  expect(page.url()).toBe(url);
+  expect(writes).toEqual([]);
+});

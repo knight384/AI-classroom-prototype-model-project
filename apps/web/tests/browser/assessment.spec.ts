@@ -224,3 +224,72 @@ test("expired and recovery snapshots show only permitted actions and scores", as
   await expect(page.getByText("Additional feedback is unavailable. Your score is still recorded.")).toBeVisible();
   await capture(page, "dark-results");
 });
+test("reading preferences preserve local choices, reload discards only unsent work", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await start(page);
+  const original = page.url();
+  const writes: string[] = [];
+  page.on("request", request => { if (request.method() === "POST") writes.push(request.url()); });
+  const chosen = page.getByRole("radio").first();
+  await chosen.check();
+  await capture(page, "reading");
+  await page.getByText("Choose guide").click();
+  await page.getByRole("radio", { name: /Kit Fen/ }).check();
+  await page.getByText("Apply").click();
+  await expect(page.getByText("Kit Fen (AI)").first()).toBeVisible();
+  await capture(page, "guide");
+  await page.getByRole("button", { name: "Text only" }).click();
+  await expect(page.locator("main svg[data-speaking]:visible")).toHaveCount(0);
+  await expect(page.getByText("Unsubmitted choices", { exact: false })).toBeVisible();
+  await capture(page, "text-only");
+  await page.getByRole("button", { name: "Focus on practice" }).click();
+  await expect(page.locator("#practice")).toBeFocused();
+  await expect(page.locator("#discussion")).toHaveCount(0);
+  await expect(chosen).toBeChecked();
+  await capture(page, "focus");
+  await page.getByRole("button", { name: "Return to lesson" }).click();
+  await expect(chosen).toBeChecked();
+  expect(writes).toEqual([]);
+  await page.reload();
+  await expect(chosen).not.toBeChecked();
+  await expect(page.getByRole("progressbar", { name: "Answered 0 of 3" })).toBeVisible();
+  await page.getByRole("button", { name: "Review submission" }).click();
+  await expect(page.locator("legend")).toHaveAccessibleDescription(/Choose an answer/);
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const width of [820, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    if (width === 320) await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await capture(page, "dark-" + width);
+  }
+  expect(page.url()).toBe(original);
+  expect(writes).toEqual([]);
+});
+
+test("interrupted lesson returns to the same practice and rejects a mismatched board", async ({ page }) => {
+  await start(page);
+  const original = page.url();
+  const dropped = page.waitForEvent("requestfailed", r => r.url().includes("/api/classroom/lessons/"));
+  await page.route(detail, route => route.abort(), { times: 1 });
+  await page.reload();
+  await dropped;
+  await expect(page.getByText("Practice assessment")).toBeVisible();
+  await page.route(detail, route => route.fulfill({ status: 502, json: {} }), { times: 1 });
+  await page.reload();
+  await expect(page.getByText("Lesson update interrupted")).toBeVisible();
+  await capture(page, "interrupted");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByText("Practice assessment")).toBeVisible();
+  await capture(page, "recovered");
+  await page.route("**/study/visuals/ohms-law", route => route.fulfill({
+    json: { topic_id: "other", curriculum_version: "test", steps: [{ title: "unrelated example" }] },
+  }));
+  const board = page.getByRole("button", { name: "Board", exact: true });
+  await board.press("Enter");
+  await expect(page.getByText(/board is unavailable/)).toBeVisible();
+  await expect(page.getByText("unrelated example")).toHaveCount(0);
+  await page.getByRole("button", { name: "Close board" }).click();
+  await expect(board).toBeFocused();
+  expect(page.url()).toBe(original);
+});
