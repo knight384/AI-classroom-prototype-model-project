@@ -17,3 +17,7 @@ The public manifest contains only approved immutable pack and asset IDs, schema 
 5. Track proposed, reviewed, approved, expired and revoked states. Only approved in-scope versions may resolve. Deny unknown rights or unavailable entitlement. On withdrawal stop affected media, invalidate caches under application control, remove distribution references and use an approved fallback or text. Preserve learner work and canonical role attribution. Test revocation offline and after resume.
 
 Maintain a pack-level decision log linking each release to proof, credits, integrity checks and a tested removal procedure. Never promise remote deletion of already downloaded files. If terms forbid client distribution, reject the pack for this architecture.
+
+## 5G.2 owner revision
+
+Planning permission grants no display rights. Block each external identity and media type until scoped evidence, expiry and revocation have been verified. See the [roster verification plan](phase-5g2/04_AUTHORIZED_ANIME_COLLECTION_INTEGRATION_PLAN.md).

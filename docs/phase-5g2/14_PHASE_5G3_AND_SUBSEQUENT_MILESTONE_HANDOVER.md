@@ -1,0 +1,3 @@
+# 14 Phase 5G3 And Subsequent Milestone Handover
+
+At 5G.3 keep trusted instructions separate from style, validate every source before generation and fenced publication, and fingerprint any approved style at acceptance. Lexical retrieval remains active with only 3/24 correct abstentions. Require clarification, uncertainty and evidence sufficiency testing. Keep BM25 experimental. Follow the [roster plan](04_AUTHORIZED_ANIME_COLLECTION_INTEGRATION_PLAN.md) independently. No new student data or inference permissions. Preserve one graph worker per database, DV01–DV14, video deferral and pending podcast and OCR decisions. Production and pilot NO-GO.

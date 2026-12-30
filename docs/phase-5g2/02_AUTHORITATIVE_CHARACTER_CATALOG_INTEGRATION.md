@@ -1,0 +1,3 @@
+# 02 Authoritative Character Catalog Integration
+
+From apps/api run `uv run --locked python -m classroom.characters.collections` and review the [generated module](../../apps/web/src/lib/guides.generated.ts). A backend parity test compares the entire generated file. SHA-256 of compact sorted UTF-8 JSON is c0a2f74400ba6477a0ada3d4b8c6b1222795ad2571ff3bc41ced7cf867fc5db8. The client checks this digest, schema version, ID syntax and uniqueness before preview. Validation failure disables Apply. A digest detects drift. Trust comes from the reviewed build. Never trust a client for permissions or accept an arbitrary manifest. No private evidence exported.

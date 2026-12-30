@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## 5G.2 - Session guide selection for review
+
+[Implementation evidence](phase-5g2/PHASE_5G2_REPORT.md) covers seven original guides, 500 additional synthetic entries, 357 backend, 36 standalone and 15 signed passes. External rosters remain inactive. No live prompt changes. DV01-DV14 open, production and pilot NO-GO. Stop before 5G.3.
+
 ## 5B - Shared design foundations ready for review
 
 PR #38 baseline 2d6e9de. [Report](phase-5b/PHASE_5B_REPORT.md) records 351 backend, 31 standalone, 14 integrated passes and 180 route screenshots. F01 and F02 passed measured checks. F04 remains 5E and F03 remains 5F. Await approval for 5G.2. DV01-DV14 open. Production and pilot NO-GO.

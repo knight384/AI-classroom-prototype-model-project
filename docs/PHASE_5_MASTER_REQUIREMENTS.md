@@ -34,3 +34,7 @@ A returning learner should be able to find the next real task, understand why it
 ## Scope limits
 
 Synthetic accounts and data only. No deployment, paid services, unapproved installation, real users, external image analysis, automatic publication or merge. Video remains deferred. Podcasts and OCR expansion await explicit decisions. Keep Medimate and Foodflow untouched. No Docker restart or global cleanup.
+
+## 5G.2 owner revision
+
+Support entire verified named rosters across owner-approved seasons, without a fixed roster size. Both proposed anime collections remain inactive. See the [roster verification plan](phase-5g2/04_AUTHORIZED_ANIME_COLLECTION_INTEGRATION_PLAN.md).

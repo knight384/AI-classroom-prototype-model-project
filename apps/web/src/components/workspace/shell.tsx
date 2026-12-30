@@ -1,5 +1,7 @@
 "use client";
 
+import { GuidePicker, GuideContext } from "./guide-picker";
+import type { ContextType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
@@ -32,6 +34,7 @@ const sections = [
 ];
 
 export function WorkspaceShell({ children, initialTheme }: { children: ReactNode; initialTheme: Theme }) {
+  const [guide, apply] = useState<ContextType<typeof GuideContext>>(undefined);
   const path = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerTrigger = useRef<HTMLButtonElement>(null);
@@ -89,6 +92,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
         <header className="workspace-head flex min-h-18 items-center justify-between gap-3 px-4 sm:px-8">
           <button ref={drawerTrigger} type="button" className="control mobile-menu" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}>Menu</button>
           <span className="hidden text-sm font-semibold text-muted-foreground lg:block">Learning workspace</span>
+          {path !== "/account" && <GuidePicker current={guide} apply={apply} />}
           <details className="relative ml-auto" onKeyDown={(event) => {
             if (event.key === "Escape" && event.currentTarget.open) {
               event.currentTarget.open = false;
@@ -107,7 +111,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
             </div>
           </details>
         </header>
-        <main id="main-content" tabIndex={-1} className="mx-auto grid w-full max-w-6xl gap-7 p-4 sm:p-8">{children}</main>
+        <main id="main-content" tabIndex={-1} className="mx-auto grid w-full max-w-6xl gap-7 p-4 sm:p-8"><GuideContext.Provider value={guide}>{children}</GuideContext.Provider></main>
       </div>
       <dialog ref={drawer} className="nav-drawer" aria-labelledby="workspace-menu" onClose={() => drawerTrigger.current?.focus()}>
         <h2 className="mb-4 text-xl font-bold" id="workspace-menu">Learning workspace</h2>

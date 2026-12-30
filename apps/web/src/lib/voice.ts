@@ -41,6 +41,10 @@ function localVoice() {
 
 let cancelCurrent: (() => void) | undefined;
 
+export function stopVoice() {
+  cancelCurrent?.();
+}
+
 function session(observe: Observe, abort: () => void, finish: () => void, seconds: number) {
   cancelCurrent?.();
   let live = true;

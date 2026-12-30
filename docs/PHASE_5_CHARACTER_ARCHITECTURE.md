@@ -33,3 +33,7 @@ Authorize every source server-side before generation and at fenced publication. 
 Listening requires an explicitly active microphone. Waiting requires a pending request. Explaining or questioning follows a visible turn. Feedback follows actual assessment evidence. Never infer correctness from an animation. Speaking requires active playback. Terminal events reset the mouth and release resources. Text, focus and status remain usable during load, failure and fallback. Expose meaningful state changes once to assistive technology. Never announce every frame.
 
 Use the [asset policy](PHASE_5_ASSET_AND_LICENSING_POLICY.md) and [renderer evaluation](PHASE_5_ANIMATION_TECHNOLOGY_RESEARCH_PLAN.md). No new graph node, schema migration, provider, renderer or endpoint is approved by this proposal.
+
+## 5G.2 owner revision
+
+The backend release manifest owns collection and character keys. The session picker consumes a generated public projection. No new educational engine. See the [roster verification plan](phase-5g2/04_AUTHORIZED_ANIME_COLLECTION_INTEGRATION_PLAN.md).

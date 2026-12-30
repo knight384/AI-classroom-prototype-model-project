@@ -176,3 +176,38 @@ dialog:not(.nav-drawer) { border-radius: var(--dialog-radius); box-shadow: var(-
 
 .assessment-option:has(input:checked) { background: var(--accent); border-color: var(--primary); }
 .assessment-dialog::backdrop { background: #111827aa; }
+
+.guide-trigger { gap: .5rem; margin-inline-start: auto; }
+.guide-trigger + details { margin-left: 0; }
+.guide-dialog {
+  margin: auto;
+  width: min(48rem, 94vw);
+  max-height: 90dvh;
+  background: var(--card);
+  color: var(--foreground);
+  overscroll-behavior: contain;
+}
+.guide-dialog::backdrop { background: #10121bb3; }
+.guide-body { padding: var(--panel-space); display: grid; gap: 1rem; }
+.guide-dialog footer { border-top: 1px solid var(--border); padding: 1rem var(--panel-space); background: var(--inset); }
+.guide-grid, .guide-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: .75rem; min-width: 0; }
+.guide-filters label { display: grid; gap: .25rem; font-size: var(--caption); font-weight: 600; }
+.guide-option { display: flex; gap: .75rem; padding: .875rem; border: 1px solid var(--edge); border-radius: var(--radius); cursor: pointer; }
+.guide-option input { margin-top: .15rem; }
+.guide-option:hover { background: var(--inset); }
+.guide-option:has(:checked) { border-color: var(--primary); background: var(--accent); box-shadow: inset 3px 0 var(--primary); }
+.guide-option:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.guide-dialog summary { padding-block: .625rem; }
+@media (max-width: 32rem) {
+  .guide-trigger { margin: 0; }
+  .workspace-head { gap: .5rem; }
+  .guide-dialog footer { padding: .75rem; }
+}
+
+.guide-dialog[open] { display: flex; flex-direction: column; }
+.guide-body { overflow-y: auto; scroll-padding: 1rem; }
+.guide-dialog footer { flex: none; }
+@media (max-height: 35rem) {
+  .guide-dialog[open] { display: block; }
+  .guide-body { overflow: visible; }
+}

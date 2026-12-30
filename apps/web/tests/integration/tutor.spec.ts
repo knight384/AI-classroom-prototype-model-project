@@ -166,16 +166,25 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
   await page.emulateMedia({ reducedMotion: "reduce" });
   await narration.getByRole("button", { name: "Read whiteboard step" }).click();
   await expect(narration.getByText("Preparing narration…")).toBeVisible();
+  await page.getByText("Choose guide").click();
+  await page.getByRole("radio", { name: /Tavi Reed/ }).check();
+  await page.getByText("Apply").click();
+  await expect(page.locator("html")).toHaveAttribute("data-cancelled-audio", "1");
+  await page.evaluate(() => window.dispatchEvent(new Event("test-speech-start")));
+  await expect(narration.getByText("Speaking.")).toHaveCount(0);
+  await expect(narration.getByRole("button", { name: "Read whiteboard step" })).toBeVisible();
+  await narration.getByRole("button", { name: "Read whiteboard step" }).click();
+  await expect(narration.getByText("Preparing narration…")).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("test-speech-start")));
   await expect(narration.getByText("Speaking.")).toBeVisible();
   expect(await narration.locator("svg").evaluate((svg) => getComputedStyle(svg).animationName)).toBe("none");
   await page.getByRole("button", { name: "Next step" }).click();
   await expect(narration.getByText("Speaking.")).toHaveCount(0);
-  await expect(page.locator("html")).toHaveAttribute("data-cancelled-audio", "1");
+  await expect(page.locator("html")).toHaveAttribute("data-cancelled-audio", "2");
 
   await narration.getByRole("button", { name: "Read whiteboard step" }).click();
   await expect(narration.getByText("Preparing narration…")).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await expect(narration.getByText("Preparing narration…")).toHaveCount(0);
-  await expect(page.locator("html")).toHaveAttribute("data-cancelled-audio", "2");
+  await expect(page.locator("html")).toHaveAttribute("data-cancelled-audio", "3");
 });
