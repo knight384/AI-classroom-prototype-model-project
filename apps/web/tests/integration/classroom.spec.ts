@@ -156,3 +156,26 @@ test("a completed lesson supplies a private study note and a source-linked white
   await page.getByRole("button", { name: "Generate visual" }).click();
   await expect(page.getByRole("link", { name: "Open source lesson" })).toHaveAttribute("href", lessonPath);
 });
+
+test("dashboard resumes owned practice and reopens the completed result", async ({ page, learnerEmail }) => {
+  await signIn(page, learnerEmail);
+  await page.goto("/dashboard");
+  await expect(page.getByText("No lessons yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Start Ohm's law" }).click();
+  const practice = page.getByRole("heading", { name: "Practice assessment" });
+  await expect(practice).toBeVisible({ timeout: 15_000 });
+  const lesson = page.url();
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "Continue learning" }).click();
+  await expect(page).toHaveURL(lesson);
+  await expect(practice).toBeVisible();
+  await answer(page, ["D", "B", "C"]);
+  const result = page.getByText("2 of 3 correct");
+  await expect(result).toBeVisible({ timeout: 15_000 });
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: "View lesson" }).click();
+  await expect(page).toHaveURL(lesson);
+  await expect(result).toBeVisible();
+  const history = await page.request.get("/api/classroom/lessons?limit=5");
+  expect((await history.json()).items).toHaveLength(1);
+});

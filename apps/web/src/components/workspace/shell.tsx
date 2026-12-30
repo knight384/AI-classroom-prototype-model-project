@@ -74,7 +74,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
     <div className="workspace" data-collapsed={collapsed}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:m-2 action">Skip to content</a>
       <aside className="workspace-side p-4">
-        <Link href="/dashboard" aria-label="Adaptive Classroom dashboard" className="mb-8 flex items-center gap-3 rounded-lg">
+        <Link href="/dashboard" aria-label="Adaptive Classroom dashboard" className="mb-4 flex items-center gap-3 rounded-lg">
           <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
             <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
               <path d="m5 24 11-19 11 19M5 24l11 3 11-3M11 17l5 2 5-2M16 19v8" />
@@ -83,7 +83,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
           <span className="nav-label leading-tight font-bold">Adaptive<br />Classroom</span>
         </Link>
         {navigation()}
-        <button type="button" className="control mt-6 w-full !px-1" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        <button type="button" className="control mt-3 w-full !px-1" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
           <span aria-hidden="true">{collapsed ? "»" : "«"}</span><span className="nav-label ml-2">Collapse</span>
         </button>
@@ -91,9 +91,11 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
       <div className="min-w-0">
         <header className="workspace-head flex min-h-18 items-center justify-between gap-3 px-4 sm:px-8">
           <button ref={drawerTrigger} type="button" className="control mobile-menu" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}>Menu</button>
-          <span className="hidden text-sm font-semibold text-muted-foreground lg:block">Learning workspace</span>
+          <span className="hidden text-sm font-semibold text-muted-foreground lg:block">{current?.label ?? "Learning workspace"}</span>
           {path !== "/account" && <GuidePicker current={guide} apply={apply} />}
-          <details className="relative ml-auto" onKeyDown={(event) => {
+          <details key={path} onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+          }} className="relative ml-auto" onKeyDown={(event) => {
             if (event.key === "Escape" && event.currentTarget.open) {
               event.currentTarget.open = false;
               event.currentTarget.querySelector("summary")?.focus();
@@ -101,13 +103,13 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
           }}>
             <summary className="control cursor-pointer">Account menu</summary>
             <div className="surface absolute right-0 z-20 mt-2 grid w-56 gap-3 p-4">
-              <Link className="text-primary underline" href="/account">Account details</Link>
+              <p className="font-semibold">Appearance</p>
               <label className="grid gap-1 text-sm">Theme
                 <select className="field" value={theme} onChange={(event) => selectTheme(event.target.value as Theme)}>
                   <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
                 </select>
               </label>
-              <LogoutForm />
+              {path !== "/account" && <LogoutForm />}
             </div>
           </details>
         </header>
@@ -115,8 +117,8 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
       </div>
       <dialog ref={drawer} className="nav-drawer" aria-labelledby="workspace-menu" onClose={() => drawerTrigger.current?.focus()}>
         <h2 className="mb-4 text-xl font-bold" id="workspace-menu">Learning workspace</h2>
+        <button type="button" className="control mb-3" onClick={() => drawer.current?.close()}>Close menu</button>
         {navigation(true)}
-        <button type="button" className="control mt-5" onClick={() => drawer.current?.close()}>Close menu</button>
       </dialog>
     </div>
   );

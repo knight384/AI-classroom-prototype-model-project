@@ -1,5 +1,9 @@
 # Phase 5 execution status
 
+## 5C - Dashboard and navigation for owner review
+
+PR #40 at 20e66ad passed hosted Foundation 52668515097 (357 backend, 36 standalone, 15 signed). [Local 5C evidence](phase-5c/PHASE_5C_REPORT.md) records 357 backend, 41 standalone and 16 signed passes. F05, F06 and F13 implemented. No API change. DV01–DV14 remain open. Production and real pilot NO-GO. Stop before 5D.
+
 ## 5G.2 - Session guide selection for review
 
 [Implementation evidence](phase-5g2/PHASE_5G2_REPORT.md) covers seven original guides, 500 additional synthetic entries, 357 backend, 36 standalone and 15 signed passes. External rosters remain inactive. No live prompt changes. DV01-DV14 open, production and pilot NO-GO. Stop before 5G.3.

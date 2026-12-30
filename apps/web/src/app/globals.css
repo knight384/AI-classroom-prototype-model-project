@@ -127,14 +127,27 @@ dialog:not(.nav-drawer) { border-radius: var(--dialog-radius); box-shadow: var(-
 #main-content { max-width: var(--shell-width); padding: var(--gutter); }
 .workspace-nav a { font-size: .9375rem; }
 .workspace-nav svg { width: 20px; height: 20px; flex: none; }
-.workspace-nav a[aria-current] { border-inline-start: 3px solid var(--primary); }
-.study-hero { position: relative; isolation: isolate; background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: var(--panel-space); }
-.study-hero p { color: var(--muted); }
-.study-hero svg { display: none; }
-@container (min-width: 44rem) {
-  .study-hero { padding-right: 35%; }
-  .study-hero svg { display: block; position: absolute; right: 3%; top: 10%; width: 30%; height: 80%; color: var(--primary); }
+.topic-preview { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+@container (max-width: 18rem) {
+  #main-content .dashboard-title { font-size: 1.4rem; }
+  .lesson-focus::before { display: none; }
 }
+.dashboard-grid { display: grid; align-items: start; gap: 1.5rem; overflow-wrap: anywhere; }
+/* Reserve the featured action and recent header while the authorized read is pending. */
+.lesson-overview > [role="status"] { min-height: 19.5rem; align-content: start; }
+.lesson-focus { padding: var(--panel-space); position: relative; border-top: 3px solid var(--primary); }
+.lesson-focus::before { content: ""; position: absolute; inset: 0 8% auto auto; width: 1.5rem; height: 2.5rem; background: var(--primary); clip-path: polygon(0 0,100% 0,100% 100%,50% 75%,0 100%); }
+.study-tools a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: .85rem; border-top: 1px solid var(--border); font-weight: 600; }
+.study-tools a span, .study-tools a:hover { color: var(--primary); }
+.study-tools a:hover { text-decoration: underline; }
+@container (min-width: 44rem) {
+  .dashboard-grid { grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 2rem; }
+}
+html:has(.nav-drawer[open]) { overflow: hidden; }
+.nav-drawer { overscroll-behavior: contain; }
+.workspace-side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+.workspace-nav .nav-label[aria-hidden] { letter-spacing: .06em; text-transform: uppercase; }
+.workspace-nav a[aria-current] { box-shadow: inset 3px 0 var(--primary); border: 0; }
 #main-content { container-type: inline-size; }
 .auth-page { margin: auto; max-width: 32rem; padding: var(--gutter); }
 .auth-page header { border-top: 3px solid var(--primary); padding-top: 1.5rem; }
