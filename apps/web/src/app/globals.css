@@ -245,3 +245,39 @@ html:has(.nav-drawer[open]) { overflow: hidden; }
   .lesson-rail { grid-column: 2; grid-row: 1 / span 2; }
   .lesson-paper { grid-column: 1; }
 }
+
+/* Private study workspaces */
+.study-split, .study-reader, .study-options:not([hidden]) {
+  display: grid;
+  align-items: start;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.study-split :where(section, article, div, form, fieldset, input, textarea, select, li),
+.study-options :where(section, form, select, input) { min-width: 0; max-width: 100%; }
+.study-split .field { width: 100%; }
+.study-split .action, .study-split .control, .study-options .control { white-space: normal; max-width: 100%; }
+.study-kicker { color: var(--primary); font-size: .85rem; font-weight: 700; letter-spacing: .035em; }
+.study-evidence { padding: clamp(.8rem, 2vw, 1.5rem); background: var(--ai-surface); border-radius: var(--radius); line-height: 1.65; }
+.study-evidence blockquote { border-inline-start: 3px solid var(--primary); padding-inline-start: .85rem; }
+.study-evidence h4 { margin-block: .5rem; }
+.study-split li:has([aria-current=true]) { border-inline-start: 3px solid var(--primary); padding-inline-start: .75rem; }
+.study-split:not(.reading) .study-shelf { display: contents; }
+.study-split.reading .study-shelf { display: none; }
+#diagram:focus, #preview-title:focus { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (min-width: 68rem) {
+  .study-split { grid-template-columns: minmax(16rem, 32%) minmax(0, 1fr); }
+  .study-split.reading .study-shelf { display: grid; }
+  .study-options:not([hidden]) { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (min-width: 88rem) {
+  .study-reader { grid-template-columns: minmax(0,1fr) 13rem; }
+}
+#diagram figure svg { max-inline-size: calc(26rem * var(--board-scale, 1)); }
+#diagram figure { justify-items: start; }
+@container (min-width: 50rem) {
+  #diagram figure { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+  #diagram figcaption { grid-column: 1 / -1; font-weight: 600; }
+  #diagram figure svg { grid-column: 1; grid-row: 2 / span 2; }
+}

@@ -9,6 +9,39 @@ import { pollClassroom } from "@/lib/classroom-api";
 import { studyApi, StudyRequestError, type StudyDocument } from "@/lib/study-api";
 import { tutorApi, type Conversation, type Transcript, type TutorJob } from "@/lib/tutor-api";
 
+function PagePreview({ id, page, name }: { id: string; page: number; name: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [visible, show] = useState(false);
+  const [text, setText] = useState("");
+  useEffect(() => {
+    if (!visible) return;
+    const request = new AbortController();
+    const modal = dialog.current;
+    const close = () => modal?.close();
+    window.addEventListener("pagehide", close);
+    window.addEventListener("blur", close);
+    void studyApi.page(id, page, request.signal).then(
+      (value) => { if (!request.signal.aborted) setText(value.text || "No extracted text."); },
+      () => { if (!request.signal.aborted) setText("Source unavailable. Close the preview and reopen your conversation."); },
+    );
+    return () => {
+      request.abort();
+      window.removeEventListener("pagehide", close);
+      window.removeEventListener("blur", close);
+    };
+  }, [id, page, visible]);
+  return <>
+    <button className="control justify-self-start" aria-haspopup="dialog"
+      onClick={() => { show(true); dialog.current?.showModal(); }}>Preview page {page}</button>
+    <dialog ref={dialog} aria-label="Source preview" onClose={() => { show(false); setText(""); }}
+      className="assessment-dialog surface m-auto max-h-[80dvh] w-[calc(100%-2rem)] max-w-2xl overflow-auto p-5 text-foreground">
+      <button className="control" onClick={() => dialog.current?.close()}>Return to conversation</button>
+      <h3 className="my-4 font-bold">{name} · Page {page}</h3>
+      <p className="whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]" role="status">{text || "Loading page…"}</p>
+    </dialog>
+  </>;
+}
+
 export function TutorWorkspace() {
   const [library, setLibrary] = useState<{ conversations: Conversation[]; documents: StudyDocument[] }>();
   const [transcript, setTranscript] = useState<Transcript>();
@@ -27,7 +60,10 @@ export function TutorWorkspace() {
     const controller = new AbortController();
     void Promise.all([tutorApi.list(controller.signal), studyApi.list(controller.signal)]).then(
       ([conversations, documents]) => {
-        if (!controller.signal.aborted) setLibrary({ conversations, documents: documents.filter(({ status }) => status === "ready") });
+        if (controller.signal.aborted) return;
+        const requested = new URLSearchParams(location.search).get("document");
+        if (requested && documents.some((file) => file.id === requested && file.status === "ready")) setSources([requested]);
+        setLibrary({ conversations, documents: documents.filter(({ status }) => status === "ready") });
       },
       (problem: unknown) => { if (!controller.signal.aborted) setError(problem); },
     );
@@ -145,7 +181,14 @@ export function TutorWorkspace() {
     </p> : null}
     {!library ? error ? <button className="control justify-self-start" onClick={() => { setError(undefined); reload(refresh + 1); }}>Retry library</button>
       : <LoadingPanel label="Loading conversations and study materials…" /> : <>
-      <section className="surface grid gap-4 p-5 sm:p-7" aria-labelledby="conversation-list">
+      <div className="study-split">
+      <section className="surface grid min-w-0 content-start gap-4 p-5" aria-labelledby="conversation-list">
+        {!transcript && <>
+          <label className="text-xl font-bold" htmlFor="question-draft">What are you studying?</label>
+          <textarea className="field w-full" id="question-draft" rows={3} maxLength={500} value={question}
+            onChange={(event) => setQuestion(event.target.value)} disabled={Boolean(activity)} />
+          <p className="text-sm text-muted-foreground">Draft a question, then name your new conversation. Opening an existing one clears this draft.</p>
+        </>}
         <h2 id="conversation-list" className="text-xl font-bold">Your conversations</h2>
         {library.conversations.length ? <ul className="flex flex-wrap gap-2">
           {library.conversations.map((item) => <li key={item.id}>
@@ -161,17 +204,25 @@ export function TutorWorkspace() {
           <button className="action" disabled={Boolean(activity)}>{transcript ? "Rename conversation" : "Create conversation"}</button>
         </form>
       </section>
+      {!transcript && <aside className="surface grid content-start gap-3 p-6">
+        <p className="study-kicker">Private tutor</p>
+        <h2 className="text-2xl font-bold">Check answers against your sources</h2>
+        {library.documents.filter((item) => sources.includes(item.id)).map((item) => <p key={item.id}>Selected document · {item.name}</p>)}
+        <p>Choose up to five ready documents. Preview cited pages here without losing your place.</p>
+        <Link href="/study" className="underline">Browse materials</Link>
+      </aside>}
       {transcript && <section className="surface grid min-w-0 gap-4 p-5 sm:p-7" aria-labelledby="tutor-transcript">
         <h2 id="tutor-transcript" className="break-words text-xl font-bold">{transcript.title}</h2>
         <button ref={deleteButton} type="button" className="control justify-self-start" disabled={Boolean(activity)} onClick={() => dialog.current?.showModal()}>Delete conversation</button>
         {!transcript.turns.length ? <p>No questions yet.</p> : <ol className="grid gap-4">
-          {transcript.turns.map((turn, index) => <li key={index} className="grid gap-2 rounded-xl border border-border p-4">
+          {transcript.turns.map((turn, index) => <li key={index} className="study-evidence grid gap-2">
             <p className="font-semibold whitespace-pre-wrap [overflow-wrap:anywhere]">{turn.question}</p>
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{turn.withdrawn ? "This answer was withdrawn because a source was deleted." : turn.answer}</p>
             {!turn.withdrawn && turn.answer && <VoiceNarration key={turn.answer} text={turn.answer} label="Read tutor answer" />}
-            {Boolean(turn.citations?.length) && <ul className="grid gap-2" aria-label="Sources">
+            {!turn.withdrawn && Boolean(turn.citations?.length) && <ul className="grid gap-2" aria-label="Sources">
               {turn.citations?.map((source) => <li key={source.id} className="grid gap-1">
                 <Link className="text-primary underline [overflow-wrap:anywhere]" href={`/study?document=${encodeURIComponent(source.document_id)}&page=${source.page}`}>{source.document_name} · Page {source.page}</Link>
+                <PagePreview id={source.document_id} page={source.page} name={source.document_name} />
                 <blockquote className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{source.text}</blockquote>
               </li>)}
             </ul>}
@@ -189,9 +240,11 @@ export function TutorWorkspace() {
               {document.name}
             </label>) : <Link className="text-primary underline" href="/study">Add study materials</Link>}
           </fieldset>
+          <p role="status" className="text-sm text-muted-foreground">{sources.length ? "Selected sources · " + library.documents.filter((item) => sources.includes(item.id)).map((item) => item.name).join(", ") : "No document selected"}</p>
           <button className="action justify-self-start" disabled={Boolean(activity)}>Ask tutor</button>
         </form>
       </section>}
+      </div>
     </>}
     <dialog ref={dialog} aria-labelledby="delete-tutor-title"
       className="assessment-dialog surface m-auto w-[calc(100%-2rem)] max-w-md p-6 text-foreground"

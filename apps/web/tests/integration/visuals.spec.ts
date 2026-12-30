@@ -34,6 +34,14 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   if (process.env.VISUAL_SCREENSHOTS) {
     await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/whiteboard-annotation-mobile.png", fullPage: true });
   }
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.addStyleTag({ content: "html { font-size: 125% !important }" });
+  await page.getByRole("link", { name: "Jump to diagram" }).press("Enter");
+  await expect(page.locator("#diagram")).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  if (process.env.VISUAL_SCREENSHOTS) await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/board-320.png", fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Topics, saved visuals and generation" }).press("Enter");
   await page.getByLabel("Reviewed topic").selectOption("electric-power");
   await expect(annotation).toHaveValue("");
   await expect(page.getByRole("heading", { name: "Calculate electrical power" })).toBeVisible();
@@ -41,11 +49,14 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   await page.getByRole("button", { name: "Save visual" }).click();
   await expect(page.getByText("Visual saved.")).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Electric power", exact: true }).click();
+  await page.getByRole("button", { name: "Topics, saved visuals and generation" }).press("Enter");
+  await page.getByRole("button", { name: "Electric power", exact: true }).press("Enter");
   await expect(page.getByRole("heading", { name: "Calculate electrical power" })).toBeVisible();
   if (process.env.VISUAL_SCREENSHOTS) {
     await page.screenshot({ path: process.env.VISUAL_SCREENSHOTS + "/saved-visual-mobile.png", fullPage: true });
   }
+  await expect(page.locator("#diagram")).toBeFocused();
+  await page.getByRole("button", { name: "Topics, saved visuals and generation" }).press("Enter");
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Delete saved Electric power" }).click();
   await expect(page.getByText("No saved visuals yet.")).toBeVisible();
@@ -61,6 +72,7 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
     "/api/classroom/study/documents/" + document.id + "/pages/1",
   )).status()).toBe(200);
   await page.reload();
+  await page.getByRole("button", { name: "Topics, saved visuals and generation" }).press("Enter");
   await page.getByLabel("Source type").selectOption("documents");
   await page.getByLabel("Source", { exact: true }).selectOption(document.id);
   await page.getByLabel("Focus question").fill("How do we explain voltage?");
@@ -78,7 +90,11 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   await expect(page.getByRole("link", { name: "Visual-source.txt, page or slide 1" })).toBeVisible();
   await page.getByRole("button", { name: "Zoom in" }).click();
   await expect(page.getByLabel("Whiteboard zoom")).toHaveText("125%");
-  await page.getByRole("button", { name: "Pan right" }).click();
+  const pan = page.getByRole("button", { name: "Pan right" });
+  await pan.focus();
+  const position = await page.evaluate(() => [window.scrollX, window.scrollY]);
+  await pan.press("Enter");
+  expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual(position);
   await expect.poll(() => page.getByRole("region", { name: "Visual whiteboard" })
     .evaluate((board) => board.scrollLeft)).toBeGreaterThan(0);
   await page.getByRole("button", { name: "Reset view" }).click();
@@ -95,6 +111,8 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   expect((await page.request.delete("/api/classroom/study/documents/" + document.id,
     { headers: { Origin: origin } })).status()).toBe(204);
   await page.reload();
+  await page.getByRole("button", { name: "Topics, saved visuals and generation" }).press("Enter");
+  await expect(page.getByText("No saved visuals yet.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Voltage visual", exact: true })).toHaveCount(0);
 
 

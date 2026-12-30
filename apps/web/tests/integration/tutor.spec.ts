@@ -126,6 +126,14 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
   await expect(page.getByText("Speaking.")).toHaveCount(0);
   const captures = process.env.TUTOR_SCREENSHOTS;
   if (captures) await page.screenshot({ path: captures + "/tutor-cited-answer-mobile.png", fullPage: true });
+  const preview = page.getByRole("button", { name: "Preview page 1" });
+  await preview.press("Enter");
+  await expect(page.getByRole("dialog").getByText("Voltage measures potential difference.")).toBeVisible();
+  if (captures) await page.screenshot({ path: captures + "/preview.png" });
+  await page.keyboard.press("Escape");
+  await expect(preview).toBeFocused();
+  await expect(page.locator("dialog").getByText("Voltage measures potential difference.")).toHaveCount(0);
+  if (captures) await page.screenshot({ path: captures + "/return.png" });
   await citation.click();
   await expect(page.getByRole("heading", { name: "Extracted text · Voltage.txt" })).toBeVisible();
   await expect(page.getByText("Voltage measures potential difference.", { exact: true })).toBeVisible();
@@ -168,6 +176,7 @@ test("Ask Anything saves a private conversation and opens a cited page", async (
   await expect(narration.getByText("Preparing narration…")).toBeVisible();
   await page.getByText("Choose guide").click();
   await page.getByRole("radio", { name: /Tavi Reed/ }).check();
+  if (captures) await page.screenshot({ path: captures + "/guide.png" });
   await page.getByText("Apply").click();
   await expect(page.locator("html")).toHaveAttribute("data-cancelled-audio", "1");
   await page.evaluate(() => window.dispatchEvent(new Event("test-speech-start")));

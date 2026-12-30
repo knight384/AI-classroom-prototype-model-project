@@ -31,17 +31,31 @@ function StepAnnotations({ step }: { step: number }) {
         setAnnotations((previous) => ({ ...previous, [step]: text }));
       }} />
     <p id="whiteboard-annotation-help" className="text-sm text-muted-foreground">
-      Up to 500 characters. Annotations stay on this board until you switch visuals or leave the page.
+      Temporary only · Up to 500 characters. Annotations stay on this board until you switch visuals or leave the page.
     </p>
   </section>;
 }
 
 export function VisualWorkspace() {
+  const [manage, setManage] = useState(false);
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has("document")) return;
+    const frame = requestAnimationFrame(() => setManage(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [topic, setTopic] = useState<string>("ohms-law");
   const [result, setResult] = useState<{ topic: string; scene?: Scene; error?: string }>();
   const [step, setStep] = useState(0);
   const [zoom, setZoom] = useState(100);
   const viewport = useRef<HTMLElement>(null);
+
+  function openBoard(row: SavedVisual) {
+    setOpened(row);
+    resetView();
+    setStep(0);
+    setManage(false);
+    requestAnimationFrame(() => viewport.current?.focus());
+  }
 
   function resetView() {
     setZoom(100);
@@ -112,12 +126,18 @@ export function VisualWorkspace() {
   const active = scene?.steps[step];
   return <>
     <header><h1 className="text-4xl font-bold tracking-tight">Visual learning</h1></header>
+    <nav className="flex flex-wrap gap-2" aria-label="Visual shortcuts">
+      {active && <a className="control" href="#diagram">Jump to diagram</a>}
+      <button className="control" aria-controls="visual-options" aria-expanded={manage}
+        onClick={() => setManage(!manage)}>Topics, saved visuals and generation</button>
+    </nav>
+    <div id="visual-options" className="study-options" hidden={!manage}>
     <section className="surface grid gap-4 p-5 sm:p-7" aria-label="Visual topic">
       <label htmlFor="visual-topic">Reviewed topic</label>
-      <select id="visual-topic" className="field max-w-sm" value={topic} onChange={(event) => {
+      <select id="visual-topic" className="field w-full min-w-0 max-w-sm" value={topic} onChange={(event) => {
         setTopic(event.target.value);
         setOpened(undefined);
-        setStep(0);
+        resetView(); setStep(0);
       }}>
         {topics.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
@@ -131,8 +151,7 @@ export function VisualWorkspace() {
         {saved.map((item) => <li key={item.id} className="flex flex-wrap gap-2">
           <button className="control" disabled={busy} onClick={() => void changeLibrary(async () => {
             const row = await studyRequest<SavedVisual>(savedPath + "/" + item.id);
-            setOpened(row);
-            setStep(0);
+            openBoard(row);
           })}>{item.title}</button>
           <button className="control" disabled={busy} aria-label={"Delete saved " + item.title}
             onClick={() => {
@@ -142,7 +161,7 @@ export function VisualWorkspace() {
                 setSaved((items) => items.filter((entry) => entry.id !== item.id));
                 if (opened?.id === item.id) {
                   setOpened(undefined);
-                  setStep(0);
+                  resetView(); setStep(0);
                 }
                 setNotice("Saved visual deleted.");
               });
@@ -152,29 +171,28 @@ export function VisualWorkspace() {
       {current?.scene && !opened && <button className="control justify-self-start"
         disabled={busy} onClick={save}>Save visual</button>}
       {opened && <button className="control justify-self-start" disabled={busy}
-        onClick={() => { setOpened(undefined); setStep(0); }}>Back to reviewed topic</button>}
+        onClick={() => { setOpened(undefined); resetView(); setStep(0); }}>Back to reviewed topic</button>}
     </section>
     <VisualGeneration onResult={(row) => {
       setSaved((items) => [row, ...items.filter((item) => item.id !== row.id)]);
-      setOpened(row);
-      setStep(0);
+      openBoard(row);
     }} />
-    {opened?.source && <section className="surface grid gap-3 p-5">
-      <h2 className="font-semibold">AI-generated visual</h2>
-      {opened.source.kind === "lesson" && <Link className="underline" href={`/classroom/${opened.source.lesson}`}>Open source lesson</Link>}
-      {opened.citations?.map((citation) => <Link key={citation.id} className="underline"
-        href={`/study?document=${citation.document_id}&page=${citation.page}`}>
-        {citation.document_name}, page or slide {citation.page}
-      </Link>)}
-    </section>}
-    {!current && <LoadingPanel label="Loading the visual explanation." />}
-    {current?.error && <section className="surface grid gap-3 p-5">
+    </div>
+    {!opened && !current && <LoadingPanel label="Loading the visual explanation." />}
+    {!opened && current?.error && <section className="surface grid gap-3 p-5">
       <p role="alert">{current.error}</p>
       <button className="control justify-self-start" onClick={() => { setResult(undefined); retry(attempt + 1); }}>Retry visual</button>
     </section>}
     {scene && active && <section className="surface grid gap-4 p-5 sm:p-7" aria-labelledby="visual-step-title">
+      <p className="study-kicker">{opened?.title ?? topics.find(([id]) => id === topic)?.[1]}</p>
       <h2 id="visual-step-title" className="text-2xl font-bold">{active.title}</h2>
       <p>{active.description}</p>
+      <section id="diagram" ref={viewport} tabIndex={0} aria-label="Visual whiteboard"
+        className="min-w-0 max-w-full overflow-auto overscroll-contain scroll-mt-24 rounded-lg border border-border focus-visible:outline focus-visible:outline-primary">
+        <section className="grid gap-4 p-4" style={{ width: zoom + "%", "--board-scale": zoom / 100 } as React.CSSProperties }>
+          {active.blocks.map((block, index) => <SceneBlock key={index} block={block} />)}
+        </section>
+      </section>
       <VoiceNarration key={(opened?.id ?? topic) + ":" + step} text={active.title + ". " + active.description} label="Read whiteboard step" role="teacher" />
       <nav className="flex flex-wrap items-center gap-2" aria-label="Whiteboard view">
         <button className="control" disabled={zoom === 100} onClick={() => setZoom(zoom - 25)}>Zoom out</button>
@@ -186,18 +204,20 @@ export function VisualWorkspace() {
           onClick={() => viewport.current?.scrollBy({ left: 160 })}>Pan right</button>
         <button className="control" onClick={resetView}>Reset view</button>
       </nav>
-      <section ref={viewport} tabIndex={0} aria-label="Visual whiteboard"
-        className="min-w-0 max-w-full overflow-auto rounded-lg border border-border focus-visible:outline focus-visible:outline-primary">
-        <section className="grid gap-4 p-4" style={{ width: zoom + "%" }}>
-          {active.blocks.map((block, index) => <SceneBlock key={index} block={block} />)}
-        </section>
-      </section>
-      <StepAnnotations key={opened?.id ?? topic} step={step} />
       <nav className="flex flex-wrap items-center gap-3" aria-label="Visual explanation steps">
         <button className="control" disabled={step === 0} onClick={() => setStep(step - 1)}>Previous step</button>
         <p role="status">Step {step + 1} of {scene.steps.length}</p>
         <button className="control" disabled={step === scene.steps.length - 1} onClick={() => setStep(step + 1)}>Next step</button>
       </nav>
+      <StepAnnotations key={opened?.id ?? topic} step={step} />
+    </section>}
+    {opened?.source && <section className="surface grid gap-3 p-5">
+      <h2 className="font-semibold">AI-generated visual</h2>
+      {opened.source.kind === "lesson" && <Link className="underline" href={`/classroom/${opened.source.lesson}`}>Open source lesson</Link>}
+      {opened.citations?.map((citation) => <Link key={citation.id} className="underline"
+        href={`/study?document=${citation.document_id}&page=${citation.page}`}>
+        {citation.document_name}, page or slide {citation.page}
+      </Link>)}
     </section>}
   </>;
 }
