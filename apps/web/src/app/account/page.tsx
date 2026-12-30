@@ -48,8 +48,14 @@ export default async function AccountPage() {
   return <WorkspaceShell initialTheme={theme === "light" || theme === "dark" ? theme : "system"}>
     <section className="surface grid max-w-xl justify-items-start gap-4 p-6 sm:p-8">
       <h1 className="text-3xl font-bold">Account</h1>
+      {status === "active" && typeof data.claims.email === "string" &&
+        <p className="max-w-full wrap-anywhere">Signed in as <strong>{data.claims.email}</strong></p>}
       <p role="status">{messages[status]}</p>
       {status === "active" && <Link className="control" href="/dashboard">Learning dashboard</Link>}
+      <div className="grid gap-2 border-t border-border pt-4">
+        <h2 className="text-xl font-bold">Preferences</h2>
+        <p>Open Account menu to change this browser’s theme. Choose your guide from the dashboard for this session.</p>
+      </div>
       <LogoutForm />
     </section>
   </WorkspaceShell>;

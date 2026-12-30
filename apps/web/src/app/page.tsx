@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
 import { getBackendStatus } from "@/lib/backend";
 
 export const dynamic = "force-dynamic";
@@ -25,13 +24,13 @@ export default async function Home() {
         </p>
         <Link href="/auth/login" className="action">Sign in</Link>
       </header>
-      <Card className="space-y-3 p-6" aria-labelledby="backend-heading">
+      <section className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-border pt-4 text-sm" aria-labelledby="backend-heading">
         <h2 id="backend-heading" className="text-sm font-semibold text-muted-foreground">
           Backend connection
         </h2>
-        <p className="text-2xl font-semibold">{message.title}</p>
+        <p className="font-semibold">{message.title}</p>
         <p className="text-muted-foreground">{message.detail}</p>
-      </Card>
+      </section>
     </main>
   );
 }
