@@ -1,5 +1,7 @@
 "use client";
 
+import { CurrentPortrait } from "./guide-picker";
+
 import { catalog } from "@/lib/guides.generated";
 import { useGuide } from "./guide-picker";
 import { stopVoice } from "@/lib/voice";
@@ -271,7 +273,7 @@ export function TutorWorkspace() {
 
   return <>
     <header>
-      <h1 className="text-4xl font-bold tracking-tight">Ask Anything</h1>
+      <h1 className="text-4xl font-bold tracking-tight">Ask Anything</h1><CurrentPortrait expression={activity ? "waiting" : "neutral"} />
       <p className="mt-2 text-muted-foreground">Ask a study question and optionally select sources from your private library.</p>
     </header>
     <section className="surface grid gap-2 p-4" aria-label="Tutor settings">

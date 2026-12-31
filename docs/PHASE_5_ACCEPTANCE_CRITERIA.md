@@ -1,5 +1,25 @@
 # Phase 5 engineering acceptance
 
+## Phase 5G.5 conditional engineering closeout
+
+Owner conditionally accepted the renderer, expression contracts, manifest, lifecycle and accessible fallback, and approved the final direction of all seven originals. [Review-v3](phase-5g5/20_ARTWORK_FINALIZATION_REVIEW.md) corrects detached alpha only. All 14 portraits remain outside Git. Production schema 1 contains zero assets and no release pin. Qualified rights and similarity clearance, scoped distribution evidence and a newly reviewed release remain mandatory.
+
+Previous 434 complete passes and 37 overlapping artwork passes stand separately. Four additional targeted signed checks passed on the corrected review build (exit 0). No combined unique count. [T09](phase-5g5/15_T09_MANDATORY_ACCEPTANCE_TRACEABILITY.md) local behavior verified, acceptance conditional. Keep long-session memory, physical devices, manual accessibility, timing accommodation and comprehensive performance open. Both external collections remain inactive. Preserve unlimited catalog growth and verify all named characters in approved seasons of Alya Sometimes Hides Her Feelings in Russian and Classroom of the Elite, including supporting roles, council, other students and faculty. Require identity, adaptation and asset permissions before activation.
+
+Renderer-only draft recommended after owner authorization. [Product planning](0TOAI_PRODUCT_REFERENCE.md) is a separate proposal. No next milestone started. One graph worker per database. DV01–DV14 and Phase 4 deferred verification remain open. Production and real pilot NO-GO.
+
+## Historical review-v2 checkpoint
+
+All seven visual directions approved subject to refinement. [Review-v2 inventory](phase-5g5/20_ARTWORK_FINALIZATION_REVIEW.md) covers 14 local WebPs. Zero admitted. The local review build passed 24 signed regressions and four additional artwork checks. Nine focused tests passed separately on the unchanged release policy. All exit 0. These runs overlap earlier coverage and do not increase the 434 unique prior passes. T09 local checks passed, final acceptance open. Qualified similarity and usage review, final owner approval, production-pack retest, long-run performance, devices and assistive technology remain open. No change to learner logic or release admission. Both external collections inactive. No 5G.6. DV01–DV14 and Phase 4 handback open. Production and real pilot NO-GO.
+
+## Earlier renderer checkpoint
+
+
+[Renderer report](phase-5g5/PHASE_5G5_REPORT.md) and [T09 disposition](phase-5g5/15_T09_MANDATORY_ACCEPTANCE_TRACEABILITY.md). Local implementation with an empty production manifest. One original review board, zero approved stills. Owner and qualified rights review outstanding. Only geometric test assets exercised populated paths. Complete runs 362 backend, 48 standalone and 24 signed passed (434, exit 0 each). No hosted verification of these changes. Long-run memory and final assets remain open.
+
+Do not advance automatically. Next after approval is 5G.6, then 5G.7, complete 5H and 5I. Preserve earlier performance failures, accommodation review, manual devices, one graph worker per database, Phase 4 handback and DV01–DV14. Production and real pilot NO-GO.
+
+
 ## Phase 5G.4 · current owner review
 
 [Engineering report](phase-5g4/PHASE_5G4_REPORT.md) and [acceptance matrix](phase-5g4/14_MANDATORY_ACCEPTANCE_TRACEABILITY_MATRIX.md). Current guide presentation is separate from educational authority. Timed mocks pause guidance. Local complete runs 362 backend, 45 standalone and 24 signed passed (431, exit 0 each). Initial focused legend failure and corrected rerun are recorded separately. Local conditional draft review only. No new hosted result.

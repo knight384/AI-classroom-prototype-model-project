@@ -4,7 +4,8 @@ import { GuideLine } from "./guide-line";
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { PortraitMode } from "./portrait";
+import { useContext, useEffect, useRef, useState } from "react";
 
 import { Assessment } from "@/components/workspace/assessment";
 import { AssessmentResults } from "@/components/workspace/assessment-results";
@@ -27,7 +28,7 @@ export function LessonReader({ id }: { id: string }) {
   const [accepted, setAccepted] = useState<components["schemas"]["SubmissionAck"] | null>(null);
   const [lesson, setLesson] = useState<Detail | null>(null);
   const [topic, setTopic] = useState<components["schemas"]["TopicView"]>();
-  const [textOnly, setTextOnly] = useState(false);
+  const {textOnly, toggle} = useContext(PortraitMode);
   const [board, setBoard] = useState(false);
   const [focus, setFocus] = useState(false);
   const practice = lesson?.status === "awaiting_answers" && !accepted;
@@ -113,10 +114,10 @@ export function LessonReader({ id }: { id: string }) {
     <Link href="/classroom" prefetch={true} className="w-fit rounded text-sm font-semibold text-primary underline-offset-4 hover:underline">← Reviewed topics</Link>
     <header>
       <h1 className="break-words text-4xl font-bold tracking-tight">{topic?.label ?? lesson?.topic_id.replaceAll("-", " ") ?? "Classroom lesson"}</h1>
-      <GuideLine state={presentation[0]}>{presentation[1]}</GuideLine>
+      <GuideLine state={presentation[0]} feedback={Boolean(lesson?.score)}>{presentation[1]}</GuideLine>
       {lesson && <div className="mt-3 flex flex-wrap items-center gap-3">
         <span role="status">{accepted ? "Submission accepted" : <StatusChip status={lesson.status} />}</span>
-        <button className="quiet" type="button" aria-pressed={textOnly} onClick={() => setTextOnly(!textOnly)}>Text only</button>
+        <button className="quiet" type="button" aria-pressed={textOnly} onClick={toggle}>Text only</button>
       </div>}
     </header>
     {problem && <section className="grid gap-2"><h2 className="text-xl font-bold">Lesson update interrupted</h2>
