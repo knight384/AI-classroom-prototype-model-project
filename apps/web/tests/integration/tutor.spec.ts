@@ -204,6 +204,10 @@ test("guide attribution survives switching and unsupported evidence", async ({ p
   } finally { release(); }
   await expect(page.getByText(/Nera Vale · Structured Teacher · Document sources/)).toBeVisible();
   await expect(page.getByRole("link", { name: "Circuit.txt · Page 1" })).toBeVisible();
+  const reply = page.getByRole("status").filter({hasText:"New reply from"});
+  await expect(reply).toContainText("Nera Vale");
+  await expect(reply).not.toContainText("potential difference");
+  await expect(page.locator("#tutor-transcript")).not.toHaveAttribute("aria-live");
   await capture("mobile");
   await page.setViewportSize({width: 1440,height: 900});
   await capture("desktop");

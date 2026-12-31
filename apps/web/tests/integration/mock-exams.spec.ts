@@ -9,6 +9,7 @@ test("timed mock exam seals answers, resumes and shows the authoritative result"
   await page.goto("/exams/mock");
   await page.getByLabel("Ohm's law", { exact: true }).check();
   await page.getByLabel("Question count").fill("2");
+  await expect(page.getByLabel("Time limit in minutes")).toHaveAccessibleDescription(/clock continues/);
   await page.getByLabel("Time limit in minutes").fill("5");
   const response = page.waitForResponse((item) => item.url().endsWith("/api/classroom/study/mock-exams")
     && item.request().method() === "POST");
@@ -41,12 +42,20 @@ test("timed mock exam seals answers, resumes and shows the authoritative result"
   await expect(page.getByRole("timer")).toBeVisible();
   if (process.env.EXAM_SCREENSHOTS) await page.screenshot({ path: process.env.EXAM_SCREENSHOTS + "/resume.png", fullPage: true });
   await expect(page.getByRole("radio", { name: wrong, exact: true })).toBeChecked();
-  await page.getByRole("button", { name: "Exam question 2" }).click();
+  await expect(page.getByRole("status").filter({hasText:"Five minutes or less"})).toHaveCount(1);
+  await page.getByRole("button", { name: "Exam question 2" }).press("Enter");
+  await expect(page.locator("legend[tabindex]")).toBeFocused();
+  await expect(page.locator("legend[tabindex]")).toHaveText(started.questions[1].prompt);
   await expect(page.getByRole("radio").first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   const screenshots = process.env.EXAM_SCREENSHOTS;
   if (screenshots) await page.screenshot({ path: screenshots + "/mock-exam-mobile.png", fullPage: true });
-  await page.getByRole("button", { name: "Review exam submission" }).click();
+  const submit = page.getByRole("button", { name: "Review exam submission" });
+  await submit.press("Enter");
+  await expect(page.getByRole("dialog")).toHaveAccessibleDescription(/questions unanswered/);
+  await page.keyboard.press("Escape");
+  await expect(submit).toBeFocused();
+  await submit.press("Enter");
   await expect(page.getByRole("dialog", { name: "Submit timed exam?" })).toBeVisible();
   await page.getByRole("button", { name: "Submit timed exam", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Timed exam results" })).toBeVisible();

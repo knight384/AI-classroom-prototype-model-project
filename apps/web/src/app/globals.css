@@ -220,7 +220,8 @@ html:has(.nav-drawer[open]) { overflow: hidden; }
 .guide-dialog[open] { display: flex; flex-direction: column; }
 .guide-body { overflow-y: auto; scroll-padding: 1rem; }
 .guide-dialog footer { flex: none; }
-@media (max-height: 35rem) {
+/* On narrow or short displays, let the actions scroll with the catalog. */
+@media (max-height: 35rem), (max-width: 32rem) {
   .guide-dialog[open] { display: block; }
   .guide-body { overflow: visible; }
 }

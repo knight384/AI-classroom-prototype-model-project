@@ -52,7 +52,11 @@ test("private examination goals survive reload and support versioned edits", asy
   await expect(page.getByLabel("Exam title")).toBeFocused();
   await page.getByLabel("Daily study minutes").fill("60");
   await page.getByRole("button", { name: "Save goal" }).click();
-  await expect(page.getByText(/60 minutes per study day/)).toBeVisible();
+  // The setup hint also ends in "360 minutes per study day". Wait for the saved revision.
+  const savedGoal = page.getByRole("article").filter({
+    has: page.getByRole("heading", { name: "Circuit theory practice exam", exact: true }),
+  });
+  await expect(savedGoal.getByText(/\b60 minutes per study day$/)).toBeVisible();
   await page.getByRole("button", { name: "Preview study plan" }).click();
   await expect(page.getByText(/scheduled minutes across/)).toBeVisible();
   await expect(page.getByText(/Final topic review/)).toBeVisible();

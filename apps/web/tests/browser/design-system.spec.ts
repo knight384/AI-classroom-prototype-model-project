@@ -66,3 +66,29 @@ test("doubled text keeps workspace controls inside a 320px viewport", async ({ p
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(320);
   }
 });
+
+test("guide pagination keeps keyboard focus at enlarged text and short heights", async ({page}) => {
+  await enter(page);
+  await page.goto("/dashboard");
+  const trigger = page.getByRole("button",{name:"Choose guide"});
+  for (const [width,height] of [[320,640],[844,390]]) {
+    await page.setViewportSize({width,height});
+    await page.addStyleTag({content:"html {font-size:200% !important}"});
+    await trigger.press("Enter");
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("heading")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByLabel("Search guides")).toBeFocused();
+    await expect(dialog.getByRole("radio")).toHaveCount(6);
+    await dialog.getByRole("button",{name:"Next"}).press("Enter");
+    const result = dialog.getByRole("radio",{name:/Ivo Dune/});
+    await expect(result).toBeFocused();
+    await expect(result).toBeInViewport();
+    expect(await dialog.evaluate(el=>el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.keyboard.press("Space");
+    await expect(result).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAccessibleName("Choose guide");
+  }
+});

@@ -38,6 +38,12 @@ export function MockExams() {
   const launch = useRef<HTMLButtonElement>(null);
   const questionHeading = useRef<HTMLLegendElement>(null);
   const question = attempt?.questions[index];
+  const changingQuestion = useRef(false);
+  useEffect(() => {
+    if (!changingQuestion.current) return;
+    changingQuestion.current = false;
+    questionHeading.current?.focus();
+  }, [index]);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -104,6 +110,11 @@ export function MockExams() {
 
   const active = attempt?.status === "active";
   const noTime = seconds === 0;
+  // Keep the visible timer accurate without announcing every tick.
+  const timeNotice = seconds == null ? "" : seconds <= 0 ? "Checking the exam deadline."
+    : seconds <= 30 ? "30 seconds or less remaining."
+    : seconds <= 60 ? "One minute or less remaining."
+    : seconds <= 300 ? "Five minutes or less remaining." : "";
   const topicLabel = (id: string) => topics?.find((topic) => topic.id === id)?.label ?? id;
 
   return <>
@@ -137,9 +148,10 @@ export function MockExams() {
       <input id="mock-count" className="field w-28" type="number" min={1} max={12} required
         value={setup.questions || ""} onChange={(event) => setSetup({ ...setup, questions: Number(event.target.value) })} />
       <label htmlFor="mock-duration">Time limit in minutes</label>
-      <input id="mock-duration" className="field w-28" type="number" min={5} max={90} required
+      <input id="mock-duration" aria-describedby="mock-time-help" className="field w-28" type="number" min={5} max={90} required
         value={setup.minutes || ""} onChange={(event) => setSetup({ ...setup, minutes: Number(event.target.value) })} />
-      {!setup.topics.length && <p className="revision-hint">Choose at least one topic. The clock continues if you leave or change guides.</p>}
+      <p id="mock-time-help" className="revision-hint">Choose 5 to 90 minutes before starting. The clock continues if you leave or change guides.</p>
+      {!setup.topics.length && <p className="revision-hint">Choose at least one topic.</p>}
       <button className="action justify-self-start" disabled={busy || !setup.topics.length ||
         Boolean(history?.some((row) => row.status === "active"))}>Start timed exam</button>
     </form>}
@@ -155,6 +167,7 @@ export function MockExams() {
         </button>
       </div>)}
     </section>}
+    <p className="sr-only" role="status" aria-atomic="true">{active ? timeNotice : ""}</p>
     {attempt && active && question && <section className="surface grid min-w-0 gap-3 p-5" aria-labelledby="mock-active">
       <h2 id="mock-active" className="text-xl font-semibold">Exam in progress</h2>
       <div className="revision-session flex flex-wrap items-center justify-between gap-3">
@@ -168,7 +181,10 @@ export function MockExams() {
       <nav aria-label="Exam questions" className="flex flex-wrap gap-2">
         {attempt.questions.map((item, i) => <button type="button" className="control"
           key={item.id} aria-description={attempt.answers[item.id] ? "Answer saved" : "Unanswered"} aria-pressed={index === i} aria-label={"Exam question " + (i + 1)}
-          onClick={() => { setIndex(i); questionHeading.current?.focus(); }}>{i + 1}{attempt.answers[item.id] && <span aria-hidden="true"> ✓</span>}</button>)}
+          onClick={() => {
+            if (index === i) questionHeading.current?.focus();
+            else { changingQuestion.current = true; setIndex(i); }
+          }}>{i + 1}{attempt.answers[item.id] && <span aria-hidden="true"> ✓</span>}</button>)}
       </nav>
       <fieldset className="revision-panel grid gap-2" disabled={busy || noTime}>
         <legend ref={questionHeading} tabIndex={-1} className="font-semibold">{question.prompt}</legend>
@@ -183,7 +199,7 @@ export function MockExams() {
       <button type="button" ref={launch} className="action justify-self-start" disabled={busy || noTime}
         onClick={() => dialog.current?.showModal()}>Review exam submission</button>
       <dialog ref={dialog} className="surface m-auto max-w-sm p-5 backdrop:bg-black/50"
-        aria-labelledby="submit-exam" onClose={() => launch.current?.focus()}>
+        aria-labelledby="submit-exam" aria-describedby="unanswered-count" onClose={() => launch.current?.focus()}>
         <form className="grid gap-3" onSubmit={(event) => {
           event.preventDefault(); dialog.current?.close();
           void request(collection + "/" + attempt.id + "/submit", {
@@ -191,7 +207,7 @@ export function MockExams() {
           }, "Exam submitted.");
         }}>
           <h3 id="submit-exam" className="text-lg font-semibold">Submit timed exam?</h3>
-          <p>{attempt.questions.length - Object.keys(attempt.answers).length} questions unanswered.</p>
+          <p id="unanswered-count">{attempt.questions.length - Object.keys(attempt.answers).length} questions unanswered.</p>
           <button type="button" className="control" onClick={() => dialog.current?.close()}>Keep working</button>
           <button className="action">Submit timed exam</button>
         </form>
