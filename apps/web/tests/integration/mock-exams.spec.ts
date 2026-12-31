@@ -6,6 +6,14 @@ test("timed mock exam seals answers, resumes and shows the authoritative result"
   await page.getByLabel("Password", { exact: true }).fill("synthetic-success");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();
+  await page.addInitScript(() => {
+    Object.defineProperty(window,"speechSynthesis",{value:Object.assign(new EventTarget(), {
+      getVoices: () => [{lang:"en-US",localService:true,name:"Local"}],
+      speak: () => { document.documentElement.dataset.spoken = "yes"; },
+      cancel: () => {},
+    })});
+    Object.defineProperty(window,"SpeechSynthesisUtterance",{value:class {}});
+  });
   await page.goto("/exams/mock");
   await page.getByLabel("Ohm's law", { exact: true }).check();
   await page.getByLabel("Question count").fill("2");
@@ -16,6 +24,9 @@ test("timed mock exam seals answers, resumes and shows the authoritative result"
   await page.getByRole("button", { name: "Start timed exam" }).click();
   const started = await (await response).json();
   expect(started.score).toBeNull();
+  await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.locator("main").getByRole("button",{name:/^Read |microphone/i})).toHaveCount(0);
+  expect(await page.locator("html").getAttribute("data-spoken")).toBeNull();
   expect(started.questions.every((item: object) => !("correct" in item) && !("explanation" in item))).toBe(true);
   await expect(page.getByRole("timer")).toBeVisible();
   await expect(page.getByText(/^Correct answer:/)).toHaveCount(0);
@@ -71,6 +82,11 @@ test("timed mock exam seals answers, resumes and shows the authoritative result"
   }
   await expect(page.getByText(/1 unanswered/)).toBeVisible();
   await expect(page.getByText(/^Correct answer:/)).toHaveCount(2);
+  const feedback = page.getByRole("button",{name:"Read exam feedback"});
+  await expect(feedback).toHaveCount(2);
+  await feedback.first().click();
+  await expect(page.locator("html")).toHaveAttribute("data-spoken","yes");
+  await page.getByRole("button",{name:"Stop narration"}).click();
   await page.reload();
   await page.getByRole("button", { name: "View exam results" }).click();
   await page.getByLabel("Show only incorrect and unanswered questions").check();

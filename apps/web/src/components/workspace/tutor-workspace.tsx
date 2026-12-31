@@ -334,7 +334,7 @@ export function TutorWorkspace() {
             {!turn.withdrawn && <p className="study-kicker">{attribution(turn.guide)} · {turn.citations?.length ? "Document sources" : "No supporting citations"}</p>}
             {turn.mode && !turn.withdrawn && <p className="text-sm">{modes[turn.mode]}</p>}
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{turn.withdrawn ? "This answer was withdrawn because a source was deleted." : turn.answer}</p>
-            {!turn.withdrawn && turn.answer && <VoiceNarration key={turn.answer} text={turn.answer} label="Read tutor answer" />}
+            {!turn.withdrawn && turn.answer && <VoiceNarration sourced={Boolean(turn.citations?.length)} key={turn.answer} text={turn.answer} label="Read tutor answer" />}
             {!turn.withdrawn && Boolean(turn.citations?.length) && <ul className="grid gap-2" aria-label="Sources">
               {turn.citations?.map((source) => <li key={source.id} className="grid gap-1">
                 <Link className="text-primary underline [overflow-wrap:anywhere]" href={`/study?document=${encodeURIComponent(source.document_id)}&page=${source.page}`}>{source.document_name} · Page {source.page}</Link>

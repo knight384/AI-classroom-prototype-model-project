@@ -1,5 +1,7 @@
 "use client";
 
+import { VoiceNarration } from "./voice-controls";
+
 import { GuideLine } from "./guide-line";
 
 import Link from "next/link";
@@ -102,6 +104,7 @@ export function RevisionSummary({ revision, openDeck }: {
       <h3 className="font-semibold">Concepts to revisit</h3>
       {concepts.length > 0 ? <>
         <p>Based on recent tentative classroom observations.</p>
+            <VoiceNarration label="Read revision feedback" text={"Based on recent tentative classroom observations. Concepts to revisit. " + concepts.map(item => item.replaceAll("-", " ")).join(". ")} role="tracker" sourced />
         <ul className="list-inside list-disc">{concepts.map((concept) => <li key={concept}>{concept.replaceAll("-", " ")}</li>)}</ul>
         {topics.length > 0 && <p>Suggested lessons: {topics.map((topic) => topic.label).join(", ")}.{" "}
           <Link href="/classroom" className="underline">Open classroom</Link>

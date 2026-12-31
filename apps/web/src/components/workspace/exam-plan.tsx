@@ -1,5 +1,7 @@
 "use client";
 
+import { VoiceNarration } from "./voice-controls";
+
 import { GuideLine } from "./guide-line";
 
 import Link from "next/link";
@@ -145,6 +147,7 @@ function SavedChecklist({ path, revision, topics }: { path: string; revision: nu
             ? " · " + (topics.find((topic) => topic.id === task.activity.topic)?.label ?? task.activity.topic) : "");
           return <li key={task.id} className="grid gap-2 rounded-md border border-border p-2">
             <p className="font-semibold">{heading}</p>
+            <VoiceNarration label="Read study activity" text={heading} />
             <p className="text-sm">
               {task.day ? <time dateTime={task.day}>{task.day}</time> : "Unassigned"}
               {" · " + task.activity.minutes + " min"}

@@ -1,5 +1,7 @@
 "use client";
 
+import { VoiceNarration } from "./voice-controls";
+
 import { GuideLine } from "./guide-line";
 
 import dynamic from "next/dynamic";
@@ -162,6 +164,7 @@ export function LessonReader({ id }: { id: string }) {
             <h2 className="text-2xl font-bold">Explanation</h2>
             {lesson.content.personalized && <p className="text-sm font-semibold text-primary">Personalized from earlier classroom practice</p>}
             <LessonText text={lesson.content.explanation} />
+            <VoiceNarration label="Read Teacher explanation" text={lesson.content.explanation} role="teacher" />
           </article>
           <aside className="lesson-rail grid gap-4" aria-label="Learning resources">
             {canDraw && board ? <section id="lesson-board" tabIndex={-1} className="grid gap-4">
@@ -183,8 +186,10 @@ export function LessonReader({ id }: { id: string }) {
             {lesson.content.doubts.map((item, i) => <div key={i} className="grid gap-3">
               <AgentLabel role="classmate" />
               <LessonText text={item.question} />
+            <VoiceNarration label="Read Classmate question" text={item.question} role="classmate" />
               {item.reply && <div className="grid gap-2 border-l-2 border-primary pl-4">
                 <AgentLabel role="teacher" /><LessonText text={item.reply} />
+            <VoiceNarration label="Read Teacher reply" text={item.reply} role="teacher" />
               </div>}
             </div>)}
           </section>}

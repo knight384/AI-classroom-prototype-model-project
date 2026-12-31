@@ -1,0 +1,5 @@
+# Existing speech and narration baseline
+
+Verified feature/phase-5-ui-ux-excellence at 5522abbe1bbc5f4c4c46532b13d9d710d1267fbd, clean before edits. PR #48 merge, local origin/main and remote main tip matched. [Foundation 52996668031](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/52996668031) reported success on that SHA. DeepTutor main clean at 37d9d984683e014a17c01751baf391dbe2933eec. No reference changes.
+
+[Previous report](../phase-5g5/PHASE_5G5_REPORT.md) records 434 complete, 37 overlapping and four corrected-artwork passes separately. Before this change voice.ts handled a single deadline-bound microphone or utterance, English local synthesis and recognition with learner confirmation. The tutor invalidated withdrawn turns, whiteboard read a step and guide switches stopped audio. Role graphics used active events. Missing were voice controls across learning surfaces, session settings, pause/resume, character prosody and speech-driven optional stills.
