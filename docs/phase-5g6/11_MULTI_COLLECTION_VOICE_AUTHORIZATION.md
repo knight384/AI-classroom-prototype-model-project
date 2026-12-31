@@ -1,0 +1,3 @@
+# Multi collection voice authorization
+
+External identities have no eligible voice profile. The release manifest stays empty. Keep both Alya Sometimes Hides Her Feelings in Russian and Classroom of the Elite inactive pending complete verified named rosters by approved season and separate identity, adaptation, art, voice, distribution and performer rights. Include supporting characters, council, students and faculty without fixed count restrictions. Preserve all original identities. No identifiable voice imitation. Do not package original review art, uploads, recordings, proof documents or geometric test packs.

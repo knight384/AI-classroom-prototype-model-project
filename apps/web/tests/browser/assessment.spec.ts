@@ -261,7 +261,7 @@ test("reading preferences preserve local choices, reload discards only unsent wo
   await expect(chosen).not.toBeChecked();
   await expect(page.getByRole("progressbar", { name: "Answered 0 of 3" })).toBeVisible();
   await page.getByRole("button", { name: "Review submission" }).click();
-  await expect(page.locator("legend")).toHaveAccessibleDescription(/Choose an answer/);
+  await expect(page.locator("#practice legend")).toHaveAccessibleDescription(/Choose an answer/);
   await page.emulateMedia({ colorScheme: "dark" });
   for (const width of [820, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });

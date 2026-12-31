@@ -205,7 +205,7 @@ export function VisualWorkspace() {
           {active.blocks.map((block, index) => <SceneBlock key={index} block={block} />)}
         </section>
       </section>
-      <VoiceNarration key={(opened?.id ?? topic) + ":" + step} text={active.title + ". " + active.description} label="Read whiteboard step" role="teacher" />
+      <VoiceNarration sourced={Boolean(opened)} key={(opened?.id ?? topic) + ":" + step} text={active.title + ". " + active.description} label="Read whiteboard step" role="teacher" />
       <nav className="flex flex-wrap items-center gap-2" aria-label="Whiteboard view">
         <button className="control" disabled={zoom === 100} onClick={() => setZoom(zoom - 25)}>Zoom out</button>
         <output aria-label="Whiteboard zoom">{zoom}%</output>

@@ -1,5 +1,7 @@
 "use client";
 
+import { VoiceNarration } from "./voice-controls";
+
 import { Component, type ReactNode, useEffect, useRef, useState } from "react";
 import { studyRequest } from "@/lib/study-api";
 import type { components } from "@/types/api.generated";
@@ -48,6 +50,7 @@ export default function LessonBoard({ topic, version }: { topic: string; version
     {scene.steps.slice(0, count).map((step, i) => <section className="grid gap-3 border-t border-border pt-4" key={i}>
       <h3 className="font-bold" tabIndex={-1} ref={i === count - 1 ? last : undefined}>{i + 1}. {step.title}</h3>
       <p>{step.description}</p>
+            <VoiceNarration label="Read worked example" text={step.title + ". " + step.description} role="teacher" />
       {step.blocks.map((block, index) => <SceneBlock key={index} block={block} />)}
     </section>)}
     {count < scene.steps.length && <div className="flex flex-wrap gap-2">

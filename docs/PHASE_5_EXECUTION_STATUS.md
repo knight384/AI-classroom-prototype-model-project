@@ -1,5 +1,13 @@
 # Phase 5 execution status
 
+## Phase 5G.6 engineering review
+
+[Implementation report](phase-5g6/PHASE_5G6_REPORT.md) · [J7 and T10](phase-5g6/15_T10_MANDATORY_ACCEPTANCE_TRACEABILITY.md) · [verification](phase-5g6/14_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md)
+
+Opt-in device narration, transient original-guide profiles, explicit local dictation and event-driven speaking indicators implemented. No native timing stream, audio capture archive, persistent voice setting or automatic submission. Empty production artwork manifest and inactive external collections retained. Previous 434, 37 overlapping and four corrected artwork checks remain separate. Final complete regression runs passed 362 backend, 48 standalone Chromium and 27 signed Chromium cases (437 total, exit 0 each). Counts exclude focused and historical runs. T10 is conditional on device and manual evidence. Earlier failures, including a Windows Next process exit, remain recorded. See the ledger for signed results.
+
+T10 automation cannot establish audible timing, native audio disposal, physical DV06, accessibility, provider, licensing, remote revocation or comprehensive performance acceptance. Keep all [DV01–DV14 and Phase 4 handback](DEFERRED_VERIFICATION_REGISTER.md) open. One graph worker per database. Production and real pilot NO-GO. Owner review before 5G.7, 5H final acceptance, 5I or any future roadmap implementation.
+
 ## Phase 5G.5 conditional engineering closeout
 
 Owner conditionally accepted the renderer, expression contracts, manifest, lifecycle and accessible fallback, and approved the final direction of all seven originals. [Review-v3](phase-5g5/20_ARTWORK_FINALIZATION_REVIEW.md) corrects detached alpha only. All 14 portraits remain outside Git. Production schema 1 contains zero assets and no release pin. Qualified rights and similarity clearance, scoped distribution evidence and a newly reviewed release remain mandatory.

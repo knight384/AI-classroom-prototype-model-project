@@ -1,5 +1,7 @@
 "use client";
 
+import { VoiceNarration } from "./voice-controls";
+
 import { GuideLine } from "./guide-line";
 
 import Link from "next/link";
@@ -255,6 +257,7 @@ export function MockExams() {
             <p>Your answer: {label(result.selected) ?? "Unanswered"}</p>
             <p>Correct answer: {label(result.correct)}</p>
             <p>{result.explanation}</p>
+            <VoiceNarration label="Read exam feedback" text={result.explanation} role="tracker" />
           </li>;
         })}
       </ol>

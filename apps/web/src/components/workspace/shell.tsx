@@ -1,5 +1,6 @@
 "use client";
 
+import { SpeechProvider, SpeechSettings } from "./voice-controls";
 import { PortraitMode, hasPortraits } from "./portrait";
 import { GuidePicker, GuideContext } from "./guide-picker";
 import type { ContextType } from "react";
@@ -73,7 +74,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
   }
 
   return (
-    <PortraitMode.Provider value={{textOnly, toggle: () => setTextOnly(value => !value)}}>
+    <SpeechProvider path={path}><PortraitMode.Provider value={{textOnly, toggle: () => setTextOnly(value => !value)}}>
     <div className="workspace" data-collapsed={collapsed}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:m-2 action">Skip to content</a>
       <aside className="workspace-side p-4">
@@ -105,7 +106,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
             }
           }}>
             <summary className="control cursor-pointer">Account menu</summary>
-            <div className="surface absolute right-0 z-20 mt-2 grid w-56 gap-3 p-4">
+            <div className="surface absolute right-0 z-20 mt-2 grid max-h-[65dvh] w-56 gap-3 overflow-y-auto p-4">
               <p className="font-semibold">Appearance</p>
               {hasPortraits && <button type="button" className="control" aria-pressed={textOnly}
                 onClick={() => setTextOnly(value => !value)}>Text only</button>}
@@ -114,6 +115,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
                   <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
                 </select>
               </label>
+              <SpeechSettings />
               {path !== "/account" && <LogoutForm />}
             </div>
           </details>
@@ -126,6 +128,6 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
         {navigation(true)}
       </dialog>
     </div>
-    </PortraitMode.Provider>
+    </PortraitMode.Provider></SpeechProvider>
   );
 }

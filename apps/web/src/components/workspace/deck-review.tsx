@@ -1,5 +1,7 @@
 "use client";
 
+import { VoiceNarration } from "./voice-controls";
+
 import { GuideLine } from "./guide-line";
 
 import { useEffect, useRef, useState } from "react";
@@ -100,9 +102,11 @@ export function DeckReview({ path, onReview }: { path: string; onReview: () => v
     {open && current && <>
       <p className="study-kicker">Question · {completed + 1}</p>
       <p className="whitespace-pre-wrap text-xl font-semibold [overflow-wrap:anywhere]">{current.card.content.prompt}</p>
+            <VoiceNarration label="Read review question" text={current.card.content.prompt} sourced />
       {revealed ? <>
         <h4 tabIndex={-1} ref={answer} className="study-kicker">Answer revealed</h4>
         <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{current.card.content.answer}</p>
+            <VoiceNarration label="Read revealed answer" text={current.card.content.answer} sourced />
         <p className="text-sm text-muted-foreground">Rate how well you recalled the answer.</p>
         <section className="flex flex-wrap gap-2" aria-label="Recall rating">
           {ratings.map((rating) => <button type="button" className="control capitalize" key={rating}
