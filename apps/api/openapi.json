@@ -3364,6 +3364,27 @@
         "title": "TutorCitation",
         "type": "object"
       },
+      "TutorGuide": {
+        "additionalProperties": false,
+        "properties": {
+          "collection": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "title": "Collection",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9-]{0,63}$",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "id"
+        ],
+        "title": "TutorGuide",
+        "type": "object"
+      },
       "TutorJobView": {
         "additionalProperties": false,
         "properties": {
@@ -3395,6 +3416,38 @@
             "maxItems": 5,
             "title": "Documents",
             "type": "array"
+          },
+          "guide": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TutorGuide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "direct",
+                  "socratic",
+                  "hint",
+                  "predict",
+                  "simpler",
+                  "deeper",
+                  "example",
+                  "check",
+                  "clarify"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
           },
           "question": {
             "maxLength": 500,
@@ -3430,6 +3483,49 @@
             },
             "title": "Citations",
             "type": "array"
+          },
+          "guide": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TutorGuide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "direct",
+                  "socratic",
+                  "hint",
+                  "predict",
+                  "simpler",
+                  "deeper",
+                  "example",
+                  "check",
+                  "clarify"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "profile_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile Version"
           },
           "question": {
             "title": "Question",

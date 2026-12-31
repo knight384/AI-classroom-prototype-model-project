@@ -1,5 +1,24 @@
 # Phase 5 engineering acceptance
 
+## Phase 5G.3 mandatory remediation
+
+Ready for draft PR preparation at the owner review checkpoint. Five remediation areas have local engineering evidence. The current complete suites passed 429 tests. This does not establish live model quality, hosted CI for this revision or operational acceptance. DV01–DV14 and the Phase 4 handback remain open. Production and real-pilot readiness remain NO-GO. No Phase 5H or 5I implementation.
+
+[Traceability, results and limitations](phase-5g3/17_MANDATORY_ACCEPTANCE_REMEDIATION_REPORT.md). Previous runs follow as historical evidence.
+
+<!-- g3-remediation-top -->
+## Phase 5G.3 local owner review
+
+PR #44 baseline 3bec9c0. The private tutor now resolves the session guide on the server, binds it to durable turns and uses a bounded memory signal. Classroom grading and scheduling remain unchanged.
+
+The first focused backend run passed 21 tests. Complete SQLite and disposable PostgreSQL regression then passed 360 with two failures (exit 1). The trusted instruction repeated the injection fixture marker, triggering an assertion before citation validation on both databases. Reworded the rule and omitted absent guide fields from serialized historical turns to preserve the withdrawal shape. Unchanged intake tests and expanded tutor subset passed 23. Complete repeat passed 362 in 291.33 s.
+
+Initial signed tutor run passed one and failed one (exit 1). The new test selected a hidden theme field before opening Account menu. Corrected the test interaction without changing deadlines. Focused repeat passed one. Standalone Chromium passed 43. First complete signed run passed 20 with one failure (exit 1). Exam goal update returned 200 but the plan request was aborted (net::ERR_ABORTED) and scheduled minutes never appeared before the assertion deadline. Underlying cause unconfirmed. No exam code or assertions changed. Exam subset repeat passed both goals and mock exams. Complete signed repeat passed 21 in 153.776 s. A separate local signed cancellation probe held the status GET after acceptance, activated Stop waiting by keyboard and reopened the conversation. One POST and the original guide attribution were observed (1 passed). Successful runs exited 0. The three completed regression suites total 426 passes. Focused checks overlap or are separate probes.
+
+No live or independently reviewed educational-quality claim. Complete performance and accessibility acceptance remain open. Preserve Phase 4 handback, DV01–DV14 and earlier 5I work. Production and real pilots remain NO-GO. Stop before subsequent milestones.
+
+[Phase 5G.3 report](phase-5g3/PHASE_5G3_REPORT.md)
+<!-- end-g3 -->
 <!-- review-5f -->
 ## Phase 5F owner review
 

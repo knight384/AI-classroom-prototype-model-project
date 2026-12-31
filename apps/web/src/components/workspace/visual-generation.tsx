@@ -37,7 +37,7 @@ export function VisualGeneration({ onResult }: { onResult: (row: Schema["SavedVi
       if (requested && files.some((file) => file.id === requested && file.status === "ready")) {
         setKind("documents");
         setSource(requested);
-      }
+      } else if (requested) setError("Source unavailable. Reopen your library and choose a ready document.");
       setPending(active[0]);
     }, () => { if (!signal.aborted) setError("Could not load visual sources."); });
     return () => { controller.abort(); action.current?.abort(); };

@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { ExamPlan } from "@/components/workspace/exam-plan";
 import { classroomApi } from "@/lib/classroom-api";
-import { StudyRequestError, studyRequest } from "@/lib/study-api";
+import { onWithdrawal } from "@/lib/withdrawal";
+import { studyApi, StudyRequestError, studyRequest } from "@/lib/study-api";
 import type { components } from "@/types/api.generated";
 
 type Goal = components["schemas"]["ExamGoalView"];
@@ -19,6 +20,36 @@ const empty: Body = { title: "", exam_date: "", timezone: "UTC", topics: [], dai
 
 function toggle<T>(values: readonly T[], value: T) {
   return values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value];
+}
+
+function RevisionSource() {
+  const [source, setSource] = useState<{ name: string; href: string } | null>();
+  useEffect(() => {
+    const query = new URLSearchParams(location.search);
+    const id = query.get("document");
+    if (!id) return;
+    const page = Number(query.get("page"));
+    const controller = new AbortController();
+    function clear() {
+      controller.abort();
+      setSource(null);
+    }
+    const unsubscribe = onWithdrawal(value => {
+      if (value === id || value === "session-ended") clear();
+    });
+    void studyApi.list(controller.signal).then(files => {
+      if (controller.signal.aborted) return;
+      const file = files.find(item => item.id === id && item.status === "ready");
+      if (!file || !Number.isSafeInteger(page) || page < 1 || page > file.page_count) return clear();
+      setSource({name: file.name, href: "/study?document=" + encodeURIComponent(id) + "&page=" + page});
+    }, () => { if (!controller.signal.aborted) clear(); });
+    return () => { unsubscribe(); controller.abort(); };
+  }, []);
+  if (source === undefined) return null;
+  return source ? <aside className="surface grid gap-2 p-4">
+    <Link href={source.href} prefetch={false} className="underline [overflow-wrap:anywhere]">Review source · {source.name}</Link>
+    <p>This reference stays separate from saved goals. Choose a reviewed topic below.</p>
+  </aside> : <p role="status">Reference unavailable. <Link href="/study" className="underline">Check your library</Link></p>;
 }
 
 export function ExamGoals() {
@@ -101,6 +132,7 @@ export function ExamGoals() {
       <p className="text-muted-foreground">Set goals for the reviewed topics you want to study.</p>
       <Link className="underline" href="/exams/mock">Open timed mock examinations</Link>
     </header>
+    <RevisionSource />
     {error && <section className="grid gap-2"><p role="alert">{error}</p>
       <button className="control justify-self-start" disabled={busy}
         onClick={retryLoad}>Reload goals</button>

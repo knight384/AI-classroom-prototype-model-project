@@ -1,5 +1,6 @@
 "use client";
 
+import { withdrawn } from "@/lib/withdrawal";
 import { useActionState, useState } from "react";
 
 import { authenticate, logout } from "@/app/auth/actions";
@@ -57,7 +58,7 @@ export function AuthForm({ mode, next }: { mode: AuthMode; next?: string }) {
 export function LogoutForm() {
   const [state, action, pending] = useActionState(logout, {});
   return (
-    <form action={action} className="grid gap-3" aria-busy={pending}>
+    <form action={action} onSubmit={() => withdrawn("session-ended")} className="grid gap-3" aria-busy={pending}>
       <Feedback state={state} />
       <button type="submit" disabled={pending} className={button}>
         {pending ? "Signing out…" : "Sign out"}

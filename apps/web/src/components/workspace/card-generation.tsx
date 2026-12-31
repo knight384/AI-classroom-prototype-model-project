@@ -104,6 +104,8 @@ export function CardGeneration({ path, disabled, onAccepted }: {
         if (!sourceChanged.current && fileId && !noteId && ready.some((row) => row.id === fileId)) {
           setKind("documents");
           setSource(fileId);
+        } else if (!sourceChanged.current && fileId && !noteId) {
+          setError("Source unavailable. Reopen your library and choose a ready document.");
         }
       },
       () => { if (!abort.signal.aborted) setDocumentError(true); },

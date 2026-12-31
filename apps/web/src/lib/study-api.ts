@@ -1,3 +1,4 @@
+import { withdrawn } from "./withdrawal";
 import type { components } from "@/types/api.generated";
 
 export type StudyDocument = components["schemas"]["StudyDocumentView"];
@@ -29,6 +30,8 @@ export const studyApi = {
   }),
   page: (id: string, number: number, signal: AbortSignal) =>
     studyRequest<StudyPage>(path + "/" + encodeURIComponent(id) + "/pages/" + number, { signal }),
-  remove: (id: string, signal: AbortSignal) =>
-    studyRequest<void>(path + "/" + encodeURIComponent(id), { method: "DELETE", signal }),
+  remove: async (id: string, signal: AbortSignal) => {
+    await studyRequest<void>(path + "/" + encodeURIComponent(id), { method: "DELETE", signal });
+    withdrawn(id);
+  },
 };
