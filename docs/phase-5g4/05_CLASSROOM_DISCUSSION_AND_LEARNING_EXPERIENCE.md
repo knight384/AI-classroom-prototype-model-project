@@ -1,0 +1,5 @@
+# 05 Classroom Discussion And Learning Experience
+
+The [J4–J6 journeys](../PHASE_5_CHARACTER_TUTOR_USER_JOURNEYS.md) use the existing reader. Choose a guide, open a reviewed lesson, compare the actual Classmate question and Teacher reply, then inspect the worked example when available. A question without a reply stays a question. No doubts means no fabricated discussion. The existing separate tutor link lets learners ask follow-ups without sending lesson answers or documents. A new tab need not inherit a session choice.
+
+Independent practice retains answer selection through guide changes. Confirm through the normal dialog. Uncertain submissions use the existing reconciliation path. Completed results keep the original score and adaptive evidence. Personal Tutor, Doubt Solver, Socratic Tutor and Interactive Whiteboard Tutor stay on existing routes. Classroom, Group Discussion, Revision Partner and Exam Coach describe supported workflows, not eight autonomous agents or promises of extra generated perspectives.

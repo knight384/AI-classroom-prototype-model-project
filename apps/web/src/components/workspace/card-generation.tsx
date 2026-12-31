@@ -1,5 +1,7 @@
 "use client";
 
+import { GuideLine } from "./guide-line";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -195,6 +197,10 @@ export function CardGeneration({ path, disabled, onAccepted }: {
 
   return <section className="grid min-w-0 gap-3 border-t border-border pt-4" aria-labelledby="card-generation">
     <h3 id="card-generation" className="text-lg font-semibold">Generate flashcard drafts</h3>
+    <GuideLine state={busy ? "pending" : "reviewing"}>
+      {busy ? "Updating drafts" : kind === "misconception" ? "Check the tentative interpretation against its source"
+        : kind === "mistake" ? "Review the recorded incorrect answer" : "Draft review"}
+    </GuideLine>
     <p className="revision-hint">Review each draft against its source. Edit before accepting or reject it. Only accepted cards join this deck.</p>
     <form className="grid gap-2" onSubmit={(event) => {
       event.preventDefault();

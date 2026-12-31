@@ -1,5 +1,7 @@
 "use client";
 
+import { GuideLine } from "./guide-line";
+
 import { useEffect, useRef, useState } from "react";
 
 import { studyRequest } from "@/lib/study-api";
@@ -75,6 +77,9 @@ export function DeckReview({ path, onReview }: { path: string; onReview: () => v
 
   return <section className="revision-session grid min-w-0 gap-3" aria-labelledby="due-review">
     <h3 id="due-review" ref={heading} tabIndex={-1} className="text-lg font-semibold">Spaced review</h3>
+    {open && <GuideLine state={busy ? "pending" : revealed || !due?.length ? "reviewing" : "questioning"}>
+      {busy ? "Saving rating" : !due?.length ? "Review summary" : revealed ? "Compare with your recall" : "Recall before revealing"}
+    </GuideLine>}
     {error && <p role="alert">{error}</p>}
     <p className="text-sm text-muted-foreground">Rate your own recall to schedule the next review. Classroom scores stay separate.</p>
     <p role="status">{busy ? "Saving rating…" : notice}</p>

@@ -65,12 +65,18 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
   }
   await page.getByRole("button", { name: "Start spaced review" }).press("Enter");
   const session = page.getByRole("region", { name: "Spaced review" });
+  await page.locator(".guide-trigger").press("Enter");
+  await page.getByRole("dialog").getByRole("radio", { name: /Luma Crest/ }).check();
+  await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator(".guide-trigger")).toBeFocused();
+  await expect(session.locator('[data-guide-state="questioning"]')).toContainText("Luma Crest");
   await expect(session.getByText("potential difference", { exact: true })).toHaveCount(0);
   if (shots) await session.screenshot({ path: shots + "/question.png" });
   await page.getByRole("button", { name: "Show review answer" }).press("Enter");
   await expect(session.getByText("Answer revealed")).toBeFocused();
   const ratings = page.getByRole("region", { name: "Recall rating" });
   await expect(ratings).toBeVisible();
+  await expect(session.locator('[data-guide-state="reviewing"]')).toContainText("Luma Crest");
   if (process.env.FLASHCARD_SCREENSHOTS) {
     await page.screenshot({ path: process.env.FLASHCARD_SCREENSHOTS + "/spaced-review-mobile.png", fullPage: true });
   }

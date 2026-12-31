@@ -1,5 +1,7 @@
 "use client";
 
+import { GuideLine } from "./guide-line";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -60,6 +62,7 @@ export function ExamPlan({ path, topics, revision }: { path: string; topics: Top
     {busy && <p role="status">Calculating the current study plan.</p>}
     {error && <p role="alert">Could not calculate a study plan for this goal.</p>}
     {plan && <>
+      <GuideLine state="reviewing">Check the proposed workload against your available time</GuideLine>
       <p className="study-kicker">Proposed schedule · Preview only</p>
       <p>{plan.scheduled_minutes} scheduled minutes across {plan.days.length} study days.</p>
       <p className="text-sm text-muted-foreground">Durations are estimates. Flashcard tasks use existing due dates over the next {plan.flashcard_window_days} days.</p>
@@ -124,6 +127,8 @@ function SavedChecklist({ path, revision, topics }: { path: string; revision: nu
       onClick={() => void request("", { revision }, "Checklist saved.")}>Save a study checklist</button>}
     {value && checkpoint && <>
       <h4 className="study-kicker">Saved checklist · {value.today}</h4>
+      {value.tasks.some(task => !task.completed_at && task.day && task.day < value.today) &&
+        <GuideLine state="reviewing">Check missed tasks before rescheduling</GuideLine>}
       <p className="text-sm">Mark activities done yourself. Opening a lesson leaves your checklist unchanged.</p>
       <progress className="w-full accent-primary" aria-label="Checklist progress" max={value.tasks.length || 1} value={value.tasks.filter((task) => task.completed_at).length} />
       <p>{value.tasks.filter((task) => task.completed_at).length} of {value.tasks.length} activities completed.</p>

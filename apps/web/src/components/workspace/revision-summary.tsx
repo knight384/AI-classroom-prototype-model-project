@@ -1,5 +1,7 @@
 "use client";
 
+import { GuideLine } from "./guide-line";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -57,6 +59,9 @@ export function RevisionSummary({ revision, openDeck }: {
       <h2 id="revision-centre" className="text-xl font-semibold">Revision centre</h2>
       <button type="button" className="control" onClick={() => setRefresh((value) => value + 1)}>Refresh revision</button>
     </header>
+    <GuideLine state={error ? "error" : snapshot ? "reviewing" : "pending"}>
+      {error ? "Revision unavailable" : snapshot ? "Compare due reviews with classroom evidence" : "Loading revision"}
+    </GuideLine>
     {error && <p role="alert">Could not load your revision totals.</p>}
     {!snapshot && !error && <p className="revision-loading" role="status">Loading revision totals.</p>}
     {totals && <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">

@@ -1,5 +1,7 @@
 "use client";
 
+import { GuideLine } from "./guide-line";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -129,6 +131,7 @@ export function ExamGoals() {
   return <>
     <header className="grid gap-2">
       <h1 className="text-4xl font-bold tracking-tight">Exam preparation</h1>
+      <GuideLine state={busy ? "pending" : "idle"}>{busy ? "Updating goal" : "Plan study time around your exam date"}</GuideLine>
       <p className="text-muted-foreground">Set goals for the reviewed topics you want to study.</p>
       <Link className="underline" href="/exams/mock">Open timed mock examinations</Link>
     </header>

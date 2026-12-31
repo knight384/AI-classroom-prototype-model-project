@@ -1,5 +1,12 @@
 # Phase 5 execution status
 
+## Phase 5G.4 · current owner review
+
+[Engineering report](phase-5g4/PHASE_5G4_REPORT.md) and [acceptance matrix](phase-5g4/14_MANDATORY_ACCEPTANCE_TRACEABILITY_MATRIX.md). Current guide presentation is separate from educational authority. Timed mocks pause guidance. Local complete runs 362 backend, 45 standalone and 24 signed passed (431, exit 0 each). Initial focused legend failure and corrected rerun are recorded separately. Local conditional draft review only. No new hosted result.
+
+Next after review: 5G.5, 5G.6, 5G.7, complete 5H, then 5I. No subsequent implementation. Preserve the 5H timing decision, device and accessibility gaps, earlier performance evidence, one graph worker per database, Phase 4 handback and DV01–DV14. Production and real pilot NO-GO.
+
+
 ## Phase 5H conditional closeout · latest disposition
 
 Owner review only. One controlled signed rerun passed 22/24 (exit 1), including the previously failing source-link case. A premature goal-preview assertion was corrected in apps/web/tests/integration/exams.spec.ts. Goal and timed mock passed together (exit 0). The cited-page tutor timeout passed separately (exit 0), cause unresolved. Keep original 23/24 failure, isolated pass and all earlier results separate. No clean full-suite claim. No runtime changes during closeout.

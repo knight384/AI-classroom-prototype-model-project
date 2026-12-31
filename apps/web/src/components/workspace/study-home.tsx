@@ -1,5 +1,7 @@
 "use client";
 
+import { GuideLine } from "./guide-line";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -132,6 +134,7 @@ export function StudyHome({ dashboard = false }: { dashboard?: boolean }) {
     </> : <header>
       <p className="mb-2 text-sm font-semibold text-primary">AI Classroom</p>
       <h1 className="text-4xl font-bold tracking-tight">Choose a topic</h1>
+      <GuideLine state="idle">Choose a reviewed lesson</GuideLine>
       <p className="mt-2 text-muted-foreground">Start with a reviewed topic from the classroom catalog.</p>
     </header>}
     <section aria-label="Reviewed topics" className="grid gap-4">

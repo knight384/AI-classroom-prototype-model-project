@@ -1,5 +1,7 @@
 "use client";
 
+import { GuideLine } from "./guide-line";
+
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -120,6 +122,9 @@ export function MockExams() {
   return <>
     <header className="grid gap-2">
       <h1 className="text-4xl font-bold tracking-tight">Timed mock examinations</h1>
+      <GuideLine state={active ? "paused" : attempt ? "reviewing" : "idle"}>
+      {active ? "Timed exam · guidance paused" : attempt ? "Review your recorded answers" : "Exam setup"}
+    </GuideLine>
       <p className="text-muted-foreground">The timer starts when your attempt is saved. Answers are graded after submission or expiry.</p>
       <Link href="/classroom" className="underline">Open classroom practice</Link>
     </header>
@@ -207,6 +212,7 @@ export function MockExams() {
           }, "Exam submitted.");
         }}>
           <h3 id="submit-exam" className="text-lg font-semibold">Submit timed exam?</h3>
+          <GuideLine state="paused">Timed exam · guidance paused</GuideLine>
           <p id="unanswered-count">{attempt.questions.length - Object.keys(attempt.answers).length} questions unanswered.</p>
           <button type="button" className="control" onClick={() => dialog.current?.close()}>Keep working</button>
           <button className="action">Submit timed exam</button>

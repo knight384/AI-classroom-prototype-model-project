@@ -19,6 +19,11 @@ test("real worker scores, adapts and clears memory while preserving owned histor
   await page.goto("/classroom");
   await page.getByRole("button", { name: "Start Ohm's law" }).click();
   await expect(page.getByRole("heading", { name: "Practice assessment" })).toBeVisible({ timeout: 15_000 });
+  await page.locator(".guide-trigger").press("Enter");
+  await page.getByRole("dialog").getByRole("radio", { name: /Luma Crest/ }).check();
+  await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator(".guide-trigger")).toBeFocused();
+  await expect(page.locator("#discussion [data-guide-state]")).toContainText("Luma Crest");
   for (const role of ["Teacher", "Classmate", "Quiz Master"]) {
     const label = page.getByText(role, { exact: true }).first();
     await expect(label).toBeVisible();
@@ -194,7 +199,12 @@ test("the lesson opens a matching reviewed example without creating a second les
   const url = page.url();
   const writes: string[] = [];
   page.on("request", request => { if (request.method() === "POST") writes.push(request.url()); });
+  await page.locator(".guide-trigger").press("Enter");
+  await page.getByRole("dialog").getByRole("radio", { name: /Luma Crest/ }).check();
+  await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator(".guide-trigger")).toBeFocused();
   await page.getByRole("button", { name: "Open worked example" }).click();
+  await expect(page.locator('[data-guide-state="explaining"]')).toContainText("Luma Crest");
   await expect(page.getByRole("list", { name: "Circuit components" })).toBeVisible();
   await expect(page.getByText("V = I × R", { exact: true })).toBeVisible();
   const directory = process.env.ASSESSMENT_SCREENSHOTS;
