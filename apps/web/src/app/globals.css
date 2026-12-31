@@ -281,3 +281,45 @@ html:has(.nav-drawer[open]) { overflow: hidden; }
   #diagram figcaption { grid-column: 1 / -1; font-weight: 600; }
   #diagram figure svg { grid-column: 1; grid-row: 2 / span 2; }
 }
+
+/* Revision and examination workspaces */
+.revision-panel, .revision-panel fieldset, .revision-panel .field, .revision-session {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.revision-session, .revision-hint {
+  border-radius: var(--control-radius);
+  background: var(--inset);
+  padding: clamp(.875rem, 2vw, 1.5rem);
+  line-height: 1.55;
+}
+.revision-session {
+  border: 1px solid var(--border);
+  border-block-start: .22rem solid var(--primary);
+}
+.revision-hint { font-size: .9375rem; border-inline-start: .2rem solid var(--primary); }
+.revision-panel label:has(input:is([type=checkbox],[type=radio])) {
+  min-height: 2.75rem;
+  align-items: center;
+  cursor: pointer;
+  padding: .5rem .75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  accent-color: var(--primary);
+}
+.revision-panel label:has(:checked) { border-color: var(--primary); background: var(--inset); font-weight: 600; }
+.revision-panel label:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.revision-panel [aria-invalid=true] { color: var(--error); }
+#due-review, #card-generation, #deck-cards, #mock-results { scroll-margin-block-start: 6rem; }
+[aria-label="Exam questions"] [aria-pressed=true], [aria-labelledby="deck-library"] [aria-pressed=true] {
+  border-color: var(--primary);
+  box-shadow: inset 0 -3px var(--primary);
+  font-weight: 700;
+}
+
+/* Keep deck controls stable as the revision summary and recommendations arrive. */
+@media (max-width: 39.99rem) {
+  [aria-labelledby="revision-centre"] { align-content: start; min-block-size: 29rem; }
+  [aria-labelledby="revision-centre"] > .revision-loading { min-block-size: 10.5rem; }
+}

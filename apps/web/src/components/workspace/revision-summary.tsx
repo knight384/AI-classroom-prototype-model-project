@@ -58,7 +58,7 @@ export function RevisionSummary({ revision, openDeck }: {
       <button type="button" className="control" onClick={() => setRefresh((value) => value + 1)}>Refresh revision</button>
     </header>
     {error && <p role="alert">Could not load your revision totals.</p>}
-    {!snapshot && !error && <p role="status">Loading revision totals.</p>}
+    {!snapshot && !error && <p className="revision-loading" role="status">Loading revision totals.</p>}
     {totals && <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
       <div><dt>Due now</dt><dd className="text-lg font-semibold">{totals.due_now}</dd></div>
       <div><dt>Scheduled today</dt><dd className="text-lg font-semibold">{totals.due_today}</dd></div>
@@ -66,6 +66,11 @@ export function RevisionSummary({ revision, openDeck }: {
       <div><dt>New cards</dt><dd className="text-lg font-semibold">{totals.new_cards}</dd></div>
       <div><dt>Reviews today</dt><dd className="text-lg font-semibold">{snapshot?.reviewed_today}</dd></div>
     </dl>}
+    <nav className="flex flex-wrap gap-4 text-sm" aria-label="Revision resources">
+      <Link className="underline" href="/memory">Review tentative observations</Link>
+      <Link className="underline" href="/history">Check past lessons</Link>
+      <Link className="underline" href="/exams">Plan study days</Link>
+    </nav>
     {snapshot?.recall_estimate != null && <p className="text-sm text-muted-foreground">
       FSRS estimates {Math.round(snapshot.recall_estimate * 100)}% average recall across{" "}
       {snapshot.estimated_cards} reviewed cards at their current revisions. This is a scheduling estimate based on your ratings.

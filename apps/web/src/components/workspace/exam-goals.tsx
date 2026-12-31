@@ -47,13 +47,23 @@ export function ExamGoals() {
     return () => { controller.abort(); pending.current?.abort(); };
   }, [refresh]);
 
+  const eligible = topics?.filter((topic) => body.topics.includes(topic.id)) ?? [];
+  const hasDays = body.study_days.length > 0;
+  const hasTopics = eligible.length > 0 && eligible.length === body.topics.length;
+  const ready = hasDays && hasTopics && !!rows;
+  function retryLoad() {
+    setTopics(undefined);
+    setError("");
+    setRefresh((value) => value + 1);
+  }
+
   function reset() {
     setEditing(undefined);
     setBody(empty);
   }
 
   async function save(target?: Goal, remove = false) {
-    if (pending.current) return;
+    if (pending.current || (!remove && !ready)) return;
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true);
@@ -93,14 +103,16 @@ export function ExamGoals() {
     </header>
     {error && <section className="grid gap-2"><p role="alert">{error}</p>
       <button className="control justify-self-start" disabled={busy}
-        onClick={() => { setError(""); setRefresh((value) => value + 1); }}>Reload goals</button>
+        onClick={retryLoad}>Reload goals</button>
     </section>}
     {notice && <p role="status">{notice}</p>}
     <section className="grid items-start gap-5 xl:grid-cols-2">
-      <form className="surface grid min-w-0 gap-3 p-5" onSubmit={(event) => {
+      <form className="surface revision-panel grid min-w-0 gap-4 p-5" onChange={() => setNotice("")} onSubmit={(event) => {
         event.preventDefault(); void save(editing);
       }}>
         <h2 className="text-xl font-semibold">{editing ? "Edit examination goal" : "New examination goal"}</h2>
+        <p className="revision-hint">Enter a title, exam date and 15–360 minutes per study day. Choose at least one day and one reviewed topic.</p>
+        <fieldset disabled={busy} className="grid min-w-0 gap-3">
         <label htmlFor="exam-title">Exam title</label>
         <input id="exam-title" ref={title} className="field w-full" maxLength={120} required
           value={body.title} onChange={(event) => setBody({ ...body, title: event.target.value })} />
@@ -110,8 +122,10 @@ export function ExamGoals() {
         <label htmlFor="study-minutes">Daily study minutes</label>
         <input id="study-minutes" className="field w-28" type="number" min={15} max={360} required
           value={body.daily_minutes || ""} onChange={(event) => setBody({ ...body, daily_minutes: Number(event.target.value) })} />
-        <fieldset className="grid gap-2"><legend className="font-semibold">Preferred study days</legend>
-          <section className="flex flex-wrap gap-3">
+        </fieldset>
+        <fieldset disabled={busy} className="grid gap-2" aria-describedby="day-help" aria-invalid={!hasDays}><legend className="font-semibold">Preferred study days</legend>
+          <p id="day-help" className="text-sm">{hasDays ? body.study_days.length + " selected each week" : "Choose at least one study day."}</p>
+          <section className="flex flex-wrap gap-2">
             {days.map((day, index) => <label className="inline-flex gap-2" key={day}>
               <input type="checkbox" checked={body.study_days.includes(index)}
                 onChange={() => setBody({ ...body, study_days: toggle(body.study_days, index) })} />
@@ -119,7 +133,11 @@ export function ExamGoals() {
             </label>)}
           </section>
         </fieldset>
-        <fieldset className="grid gap-2"><legend className="font-semibold">Reviewed topics</legend>
+        <fieldset disabled={busy} className="grid gap-2" aria-describedby="topic-help" aria-invalid={!!topics?.length && !hasTopics}>
+          <legend className="font-semibold">Reviewed topics</legend>
+          <p id="topic-help" className="text-sm">{!topics ? error ? "Topics unavailable. Reload goals above." : "Loading reviewed topics…"
+            : !topics.length ? "No reviewed topics available." : !hasTopics ? "Select at least one reviewed topic." : eligible.length + " selected"}</p>
+          {topics?.length === 0 && <button type="button" className="control" onClick={retryLoad}>Retry topics</button>}
           {topics?.map((topic) => <label key={topic.id} className="flex gap-2">
             <input type="checkbox" checked={body.topics.includes(topic.id)} onChange={() => {
               const selected = toggle(body.topics, topic.id);
@@ -128,16 +146,19 @@ export function ExamGoals() {
             {topic.label}
           </label>)}
         </fieldset>
-        <fieldset className="grid gap-2" disabled={!body.topics.length}>
+        {eligible.length > 0 && <fieldset className="grid gap-2" disabled={busy}>
           <legend className="font-semibold">Priority topics</legend>
-          {topics?.filter((topic) => body.topics.includes(topic.id)).map((topic) => <label key={topic.id} className="flex gap-2">
+          {eligible.map((topic) => <label key={topic.id} className="flex gap-2">
             <input type="checkbox" checked={body.priority_topics?.includes(topic.id) ?? false}
               onChange={() => setBody({ ...body, priority_topics: toggle(body.priority_topics ?? [], topic.id) })} />
             Prioritize {topic.label}
           </label>)}
-        </fieldset>
+        </fieldset>}
+        <p id="goal-ready" role="status" className="revision-hint">{busy ? "Updating goals…" : !topics?.length
+          ? "Saving requires available reviewed topics." : !hasDays ? "Choose a study day to save." : !hasTopics
+          ? "Choose a reviewed topic to save." : "Check your title, date and minutes before saving."}</p>
         <section className="flex flex-wrap gap-2">
-          <button className="action" disabled={busy || !topics || !body.topics.length || !body.study_days.length}>Save goal</button>
+          <button className="action" aria-describedby="goal-ready" disabled={busy || !ready}>Save goal</button>
           {editing && <button type="button" className="control" disabled={busy} onClick={reset}>Cancel edit</button>}
         </section>
       </form>
@@ -151,7 +172,7 @@ export function ExamGoals() {
           <p>{row.goal.topics.map((id) => topics?.find((topic) => topic.id === id)?.label ?? id).join(", ")}</p>
           <section className="flex flex-wrap gap-2">
             <button className="control" type="button" disabled={busy} onClick={() => {
-              setEditing(row); setBody(row.goal); title.current?.focus();
+              setNotice(""); setEditing(row); setBody(row.goal); title.current?.focus();
             }}>Edit goal</button>
             <button className="control" type="button" disabled={busy} onClick={() => {
               if (window.confirm("Delete this examination goal?")) void save(row, true);

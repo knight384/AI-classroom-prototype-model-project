@@ -1,0 +1,15 @@
+# Regression and compatibility
+
+[Foundation 52776014566](https://github.com/knight384/AI-classroom-prototype-model-project/actions/runs/52776014566) confirmed 357 backend, 43 standalone and 19 signed cases at PR #43. Prior 419 passes and ten overlapping targeted passes are separate evidence. Keep the earlier 18/19 suspended preview run and 19/19 repeat, plus the later five passes and one notes ECONNRESET and successful isolated repeat.
+
+Local verification used the existing Python environment and matching frontend dependencies with one browser worker. The baseline selected signed set passed 12 tests. The first new FSRS test run had five passes and one setup error because the fixture import was missing. After fixing that, disposable PostgreSQL initialization exceeded its unchanged 90-second deadline before collection. The retry initialized successfully. The combined FSRS and mock subset passed 9 tests on SQLite and disposable PostgreSQL. The new signed subset passed 7, standalone Chromium passed 43. These completed runs exited 0 and subsets overlap. A 403 and empty topic list were injected only for failure recovery. The checklist day was advanced in one response for missed-state presentation. The rescheduling POST reached the actual gateway.
+
+Initial Next.js production build, TypeScript, ESLint, Ruff, format, offline uv lock and sync checks, generated TypeScript and OpenAPI comparisons and npm ls exited 0. The copied npm tree contained two extraneous entries. No dependencies changed. No hosted status for this revision.
+
+The complete backend run passed 359 tests on SQLite and disposable PostgreSQL (1,438.24 s, exit 0). Standalone Chromium passed 43 (329.32 s). The first full signed run passed 17 of 20 (648.522 s, exit 1). CSV import missed account readiness within 5 s, the real worker scenario exceeded 90 s and the lesson whiteboard source link was absent at 5 s. Failure traces include a 4,722 ms login response, a submission accepted with 202 and a visual creation accepted with 202 in 2,091 ms followed by polling. Those responses do not establish readiness or causality. Backend testing overlapped the failing run. Host contention is plausible but unproven. Keep traces private.
+
+A separate signed diagnostic passed (6.199 s, exit 0). With revision requests gated, the mobile deck anchor moved 280 px when totals arrived. Reserving space reduced displacement to 14 px. Only the loading marker and narrow-screen space reservation changed after the initial browser run. Final production build, ESLint and TypeScript exited 0.
+
+The final signed subset passed all 13 tests in 110.187 s (exit 0), including the three earlier failures, with fresh fixtures and unchanged deadlines. These overlapping results cannot be added to the complete run.
+
+Final repeat: all 20 signed integration cases passed on a fresh fixture after profiling (exit 0, 185.733 s). The local functional inventory totals 422 distinct passes across the complete runs. The 43 standalone passes preceded the mobile reservation. No hosted verification of this working tree.

@@ -45,23 +45,44 @@ test("manual flashcards can be reopened, searched, edited and removed on mobile"
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Your learner account is active.")).toBeVisible();
   await page.goto("/flashcards");
+  const shots = process.env.FLASHCARD_SCREENSHOTS;
+  await expect(page.getByText("No decks yet.")).toBeVisible();
+  if (shots) await page.screenshot({ path: shots + "/empty.png", fullPage: true });
   await page.getByLabel("New deck name").fill("Ohm's law practice");
   await page.getByRole("button", { name: "Create deck" }).click();
   await page.getByLabel("Card type").selectOption("cloze");
   await page.getByLabel("Prompt", { exact: true }).fill("Voltage measures [...].");
   await page.getByLabel("Answer", { exact: true }).fill("potential difference");
+  if (shots) await page.screenshot({ path: shots + "/create.png", fullPage: true });
   await page.getByRole("button", { name: "Add card", exact: true }).click();
   await expect(page.getByText("Card added.")).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Ohm's law practice", exact: true }).click();
-  await page.getByRole("button", { name: "Start spaced review" }).click();
-  await page.getByRole("button", { name: "Show review answer" }).click();
+  if (shots) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.screenshot({ path: shots + "/library.png", fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+  await page.getByRole("button", { name: "Start spaced review" }).press("Enter");
+  const session = page.getByRole("region", { name: "Spaced review" });
+  await expect(session.getByText("potential difference", { exact: true })).toHaveCount(0);
+  if (shots) await session.screenshot({ path: shots + "/question.png" });
+  await page.getByRole("button", { name: "Show review answer" }).press("Enter");
+  await expect(session.getByText("Answer revealed")).toBeFocused();
   const ratings = page.getByRole("region", { name: "Recall rating" });
   await expect(ratings).toBeVisible();
   if (process.env.FLASHCARD_SCREENSHOTS) {
     await page.screenshot({ path: process.env.FLASHCARD_SCREENSHOTS + "/spaced-review-mobile.png", fullPage: true });
   }
-  await ratings.getByRole("button", { name: "Good" }).click();
+  let votes = 0;
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith("/review")) votes++;
+  });
+  await ratings.getByRole("button", { name: "Good" }).press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(session.getByText(/Review complete/)).toBeVisible();
+  expect(votes).toBe(1);
+  if (shots) await session.screenshot({ path: shots + "/complete.png" });
   await expect(page.getByText(/Review saved. Next due/)).toBeVisible();
   await page.reload();
   await page.getByRole("button", { name: "Ohm's law practice", exact: true }).click();

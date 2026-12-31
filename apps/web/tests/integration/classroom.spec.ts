@@ -114,6 +114,9 @@ test("real worker scores, adapts and clears memory while preserving owned histor
   await page.getByRole("link", { name: "Choose another topic" }).click();
   await page.getByRole("button", { name: "Start Electric power" }).click();
   await expect(page.getByText("Includes a review question from previous practice.")).toBeVisible({ timeout: 15_000 });
+  if (process.env.ASSESSMENT_SCREENSHOTS) await page.screenshot({
+    path: process.env.ASSESSMENT_SCREENSHOTS + "/adaptive.png", fullPage: true,
+  });
   await answer(page, ["A", "B", "C"]);
   await expect(page.getByText(/resolved an earlier observation/)).toBeVisible({ timeout: 15_000 });
   await page.goto("/memory");
