@@ -2284,6 +2284,13 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** TutorGuide */
+        TutorGuide: {
+            /** Collection */
+            collection: string;
+            /** Id */
+            id: string;
+        };
         /** TutorJobView */
         TutorJobView: {
             /**
@@ -2300,6 +2307,9 @@ export interface components {
              * @default []
              */
             documents: string[];
+            guide?: components["schemas"]["TutorGuide"] | null;
+            /** Mode */
+            mode?: ("direct" | "socratic" | "hint" | "predict" | "simpler" | "deeper" | "example" | "check" | "clarify") | null;
             /** Question */
             question: string;
         };
@@ -2312,6 +2322,11 @@ export interface components {
              * @default []
              */
             citations: components["schemas"]["TutorCitation"][];
+            guide?: components["schemas"]["TutorGuide"] | null;
+            /** Mode */
+            mode?: ("direct" | "socratic" | "hint" | "predict" | "simpler" | "deeper" | "example" | "check" | "clarify") | null;
+            /** Profile Version */
+            profile_version?: string | null;
             /** Question */
             question: string;
             /**

@@ -9,13 +9,14 @@ from sqlalchemy import JSON, ForeignKey, String, UniqueConstraint, delete, func,
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 
+from classroom.characters.teaching import snapshot, validate
 from classroom.job_contracts import JobError, JobKind, JobState, Lease
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.fencing import active_lease
 from classroom.storage.models import Base, Job
 from classroom.storage.repository import Repository, now
 from classroom.storage.tutor import MAX_TURNS, owned_turns
-from classroom.tutor_contracts import TutorJobView, TutorQuestion
+from classroom.tutor_contracts import TeachingSnapshot, TutorJobView, TutorQuestion
 
 MAX_COMMANDS = 200
 
@@ -63,6 +64,10 @@ async def invalidate_commands(
         )
 
 
+def fingerprint(payload):
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
 class TutorJobRepository(Repository):
     async def accept(
         self,
@@ -76,9 +81,9 @@ class TutorJobRepository(Repository):
     ) -> TutorJobView:
         from classroom.storage.study import StudyDocument
 
-        payload = question.model_dump(mode="json")
+        payload = question.model_dump(mode="json", exclude_none=True)
         payload["documents"] = sorted(set(payload["documents"]))
-        digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
         async with self._owned_write(owner) as (session, learner):
             _, turns = await owned_turns(session, owner, conversation)
             if learner.account_status != "active":
@@ -91,7 +96,9 @@ class TutorJobRepository(Repository):
                 )
             )
             if existing is not None:
-                if existing.digest != digest:
+                if existing.payload and "profile" in existing.payload:
+                    payload["profile"] = existing.payload["profile"]
+                if existing.digest != fingerprint(payload):
                     raise StorageError(StorageCode.CONFLICT)
                 return await self._status(session, owner, conversation, existing.id)
             if len(turns) >= MAX_TURNS:
@@ -131,6 +138,8 @@ class TutorJobRepository(Repository):
                 )
                 if set(ready) != ids:
                     raise StorageError(StorageCode.NOT_FOUND)
+            if question.guide:
+                payload["profile"] = snapshot(question.guide).model_dump(mode="json")
             identifier, stamp = uuid4(), now()
             session.add_all(
                 (
@@ -139,7 +148,7 @@ class TutorJobRepository(Repository):
                         owner_id=owner,
                         conversation_id=conversation,
                         key=key,
-                        digest=digest,
+                        digest=fingerprint(payload),
                         payload=payload,
                     ),
                     Job(
@@ -216,9 +225,17 @@ class TutorJobRepository(Repository):
             )
             if command is None or command.payload is None:
                 raise JobError("lease_lost")
-            result = (
-                command.conversation_id,
-                command.key,
-                TutorQuestion.model_validate(command.payload),
-            )
-            return result
+            try:
+                data = command.payload.copy()
+                if fingerprint(data) != command.digest:
+                    raise ValueError("Inconsistent request")
+                profile = data.pop("profile", None)
+                question = TutorQuestion.model_validate(data)
+                if profile is not None:
+                    if not question.guide:
+                        raise ValueError("Missing guide")
+                    question._snapshot = TeachingSnapshot.model_validate(profile)
+                    validate(question.guide, question._snapshot)
+            except ValueError:
+                raise JobError("invalid_tutor_evidence") from None
+            return command.conversation_id, command.key, question

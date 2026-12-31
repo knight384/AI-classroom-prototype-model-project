@@ -1,5 +1,10 @@
 "use client";
 
+import { catalog } from "@/lib/guides.generated";
+import { useGuide } from "./guide-picker";
+import { stopVoice } from "@/lib/voice";
+import { onWithdrawal, withdrawn } from "@/lib/withdrawal";
+import type { TutorQuestion } from "@/lib/tutor-api";
 import Link from "next/link";
 import { VoiceDictation, VoiceNarration } from "@/components/workspace/voice-controls";
 import { useEffect, useRef, useState } from "react";
@@ -8,6 +13,13 @@ import { LoadingPanel } from "@/components/workspace/states";
 import { pollClassroom } from "@/lib/classroom-api";
 import { studyApi, StudyRequestError, type StudyDocument } from "@/lib/study-api";
 import { tutorApi, type Conversation, type Transcript, type TutorJob } from "@/lib/tutor-api";
+
+type Mode = NonNullable<TutorQuestion["mode"]>;
+const modes: Record<Mode, string> = {
+  direct: "Direct explanation", socratic: "Socratic question", hint: "Next hint",
+  predict: "Make a prediction", simpler: "Simpler explanation", deeper: "Go deeper",
+  example: "Worked example", check: "Knowledge check", clarify: "Check my understanding",
+};
 
 function PagePreview({ id, page, name }: { id: string; page: number; name: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -22,7 +34,12 @@ function PagePreview({ id, page, name }: { id: string; page: number; name: strin
     window.addEventListener("blur", close);
     void studyApi.page(id, page, request.signal).then(
       (value) => { if (!request.signal.aborted) setText(value.text || "No extracted text."); },
-      () => { if (!request.signal.aborted) setText("Source unavailable. Close the preview and reopen your conversation."); },
+      (error: unknown) => {
+        if (request.signal.aborted) return;
+        if (error instanceof StudyRequestError && error.status === 401) withdrawn("session-ended");
+        else if (error instanceof StudyRequestError && [403,404,410].includes(error.status)) withdrawn(id);
+        else setText("Source unavailable. Close the preview and reopen your conversation.");
+      },
     );
     return () => {
       request.abort();
@@ -42,7 +59,17 @@ function PagePreview({ id, page, name }: { id: string; page: number; name: strin
   </>;
 }
 
+function attribution(ref: Transcript["turns"][number]["guide"]) {
+  if (!ref) return "AI tutor";
+  const guide = catalog.entries.find(item => item.collection === ref.collection && item.id === ref.id);
+  return guide ? guide.name + " · " + guide.style : "AI tutor · Previous guide unavailable";
+}
+
 export function TutorWorkspace() {
+  const guide = useGuide();
+  const [mode, setMode] = useState<Mode>("direct");
+  const [waiting, setWaiting] = useState("");
+  const [notice, setNotice] = useState("");
   const [library, setLibrary] = useState<{ conversations: Conversation[]; documents: StudyDocument[] }>();
   const [transcript, setTranscript] = useState<Transcript>();
   const [title, setTitle] = useState("");
@@ -58,6 +85,7 @@ export function TutorWorkspace() {
 
   useEffect(() => {
     const controller = new AbortController();
+    const unsubscribe = onWithdrawal(id => { if (id === "session-ended") controller.abort(); });
     void Promise.all([tutorApi.list(controller.signal), studyApi.list(controller.signal)]).then(
       ([conversations, documents]) => {
         if (controller.signal.aborted) return;
@@ -67,24 +95,87 @@ export function TutorWorkspace() {
       },
       (problem: unknown) => { if (!controller.signal.aborted) setError(problem); },
     );
-    return () => controller.abort();
+    return () => { controller.abort(); unsubscribe(); };
   }, [refresh]);
 
   useEffect(() => () => operation.current?.abort(), []);
+
+  useEffect(() => {
+    const ids = new Set(sources);
+    for (const turn of transcript?.turns ?? []) {
+      for (const source of turn.citations ?? []) ids.add(source.document_id);
+    }
+    const controller = new AbortController();
+    function invalidate(id: string) {
+      if (id === "session-ended") {
+        stopVoice();
+        operation.current?.abort();
+        operation.current = null;
+        retry.current = null;
+        setActivity("");
+        setWaiting("");
+        setLibrary(undefined);
+        setTranscript(undefined);
+        setSources([]);
+        setTitle("");
+        setQuestion("");
+        setError(new StudyRequestError(401, "Session changed. Sign in again."));
+        return;
+      }
+      setLibrary(current => current && ({ ...current, documents: current.documents.filter(doc => doc.id !== id) }));
+      if (!ids.has(id)) return;
+      stopVoice();
+      operation.current?.abort();
+      operation.current = null;
+      retry.current = null;
+      setActivity("");
+      setWaiting("");
+      setSources(current => current.filter(value => value !== id));
+      setTranscript(current => current && ({ ...current, turns: current.turns.map(turn =>
+        turn.citations?.some(source => source.document_id === id)
+          ? { question: turn.question, answer: null, withdrawn: true, citations: [] } : turn) }));
+      setNotice("Source unavailable. Dependent answers and playback were removed. Review your sources before asking again.");
+    }
+    const unsubscribe = onWithdrawal(invalidate);
+    async function recheck() {
+      if (!ids.size || document.hidden) return;
+      try {
+        const files = await studyApi.list(controller.signal);
+        if (controller.signal.aborted) return;
+        const ready = new Set(files.filter(row => row.status === "ready").map(row => row.id));
+        for (const id of ids) if (!ready.has(id)) invalidate(id);
+      } catch {
+        if (!controller.signal.aborted) for (const id of ids) invalidate(id);
+      }
+    }
+    document.addEventListener("visibilitychange", recheck);
+    return () => {
+      controller.abort();
+      unsubscribe();
+      document.removeEventListener("visibilitychange", recheck);
+    };
+  }, [sources, transcript]);
 
   async function run(label: string, execute: (signal: AbortSignal) => Promise<void>) {
     if (operation.current) return;
     const controller = new AbortController();
     operation.current = controller;
+    setNotice("");
     setError(undefined);
     setActivity(label);
     try {
       await execute(controller.signal);
     } catch (problem) {
-      if (!controller.signal.aborted) setError(problem);
+      if (!controller.signal.aborted) {
+        if (problem instanceof StudyRequestError && problem.status === 401) withdrawn("session-ended");
+        else setError(problem);
+      }
     } finally {
-      operation.current = null;
-      if (!controller.signal.aborted) setActivity("");
+      if (operation.current === controller) {
+        operation.current = null;
+        setWaiting("");
+        if (!controller.signal.aborted) setActivity("");
+      }
     }
   }
 
@@ -107,7 +198,7 @@ export function TutorWorkspace() {
       (deadline) => tutorApi.status(id, job.id, deadline),
       ({ state }) => state === "queued" || state === "running",
       signal,
-      ({ state }) => setActivity(state === "queued" ? "Tutor question queued." :
+      ({ state }) => !signal.aborted && setActivity(state === "queued" ? "Tutor question queued." :
         state === "running" ? "Tutor is generating an answer." : "Loading tutor response."),
     );
     if (result.state !== "succeeded") {
@@ -134,12 +225,15 @@ export function TutorWorkspace() {
 
   function ask() {
     if (!transcript || !question.trim()) return;
-    const payload = { question: question.trim(), documents: sources };
+    const payload = { question: question.trim(), documents: sources, mode,
+      ...(guide && { guide: { collection: guide.collection, id: guide.id } }) };
     const body = JSON.stringify([transcript.id, payload]);
     if (retry.current?.body !== body) retry.current = { body, key: crypto.randomUUID() };
     const key = retry.current.key;
     void run("Waiting for a tutor answer…", async (signal) => {
+      setWaiting(attribution(guide));
       const accepted = await tutorApi.ask(transcript.id, payload, key, signal);
+      if (signal.aborted) return;
       if (accepted.state === "queued") setActivity("Tutor question queued.");
       const answer = await waitForAnswer(transcript.id, accepted, signal);
       if (signal.aborted) return;
@@ -175,7 +269,20 @@ export function TutorWorkspace() {
       <h1 className="text-4xl font-bold tracking-tight">Ask Anything</h1>
       <p className="mt-2 text-muted-foreground">Ask a study question and optionally select sources from your private library.</p>
     </header>
-    {activity && <p role="status">{activity}</p>}
+    <section className="surface grid gap-2 p-4" aria-label="Tutor settings">
+      <p className="study-kicker">Next question · AI tutor</p>
+      <p className="font-semibold" aria-live="polite">{attribution(guide)}</p>
+      <p className="text-sm text-muted-foreground">{guide?.description ?? "Choose a guide for a teaching style or continue with the standard tutor."}</p>
+    </section>
+    {activity && <p role="status">{waiting && waiting + " · "}{activity}</p>}
+    {notice && <p role="status">{notice}</p>}
+    {waiting && <button type="button" className="control justify-self-start" onClick={() => {
+      operation.current?.abort();
+      operation.current = null;
+      setActivity("");
+      setWaiting("");
+      setNotice("Stopped waiting. An accepted question may still finish. Reopen the conversation to check before asking again.");
+    }}>Stop waiting</button>}
     {error ? <p role="alert">{error instanceof StudyRequestError ? error.message : "The request did not finish. Try again."}
       {error instanceof StudyRequestError && error.status === 401 && <> <Link className="underline" href="/auth/login">Sign in</Link></>}
     </p> : null}
@@ -217,6 +324,8 @@ export function TutorWorkspace() {
         {!transcript.turns.length ? <p>No questions yet.</p> : <ol className="grid gap-4">
           {transcript.turns.map((turn, index) => <li key={index} className="study-evidence grid gap-2">
             <p className="font-semibold whitespace-pre-wrap [overflow-wrap:anywhere]">{turn.question}</p>
+            {!turn.withdrawn && <p className="study-kicker">{attribution(turn.guide)} · {turn.citations?.length ? "Document sources" : "No supporting citations"}</p>}
+            {turn.mode && !turn.withdrawn && <p className="text-sm">{modes[turn.mode]}</p>}
             <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{turn.withdrawn ? "This answer was withdrawn because a source was deleted." : turn.answer}</p>
             {!turn.withdrawn && turn.answer && <VoiceNarration key={turn.answer} text={turn.answer} label="Read tutor answer" />}
             {!turn.withdrawn && Boolean(turn.citations?.length) && <ul className="grid gap-2" aria-label="Sources">
@@ -224,11 +333,23 @@ export function TutorWorkspace() {
                 <Link className="text-primary underline [overflow-wrap:anywhere]" href={`/study?document=${encodeURIComponent(source.document_id)}&page=${source.page}`}>{source.document_name} · Page {source.page}</Link>
                 <PagePreview id={source.document_id} page={source.page} name={source.document_name} />
                 <blockquote className="text-sm text-muted-foreground [overflow-wrap:anywhere]">{source.text}</blockquote>
+                <div className="flex flex-wrap gap-3 text-sm">
+                  {([["visuals","Explore diagrams"],["notes","Prepare notes"],["flashcards","Review card drafts"]] as const).map(([route,label]) =>
+                    <Link key={route} prefetch={false} className="underline" href={`/${route}?document=${encodeURIComponent(source.document_id)}`}>{label}</Link>)}
+                  <Link className="underline" prefetch={false} href={`/exams?document=${encodeURIComponent(source.document_id)}&page=${source.page}`}>Plan revision</Link>
+                </div>
+                <p className="text-sm text-muted-foreground">Tools use the whole document. Confirm the source before generating. If unavailable, reopen your library. Planning uses reviewed topics only.</p>
               </li>)}
             </ul>}
           </li>)}
         </ol>}
         <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); ask(); }}>
+          <label htmlFor="teaching-mode">Teaching approach</label>
+          <select className="field w-full" id="teaching-mode" value={mode}
+            onChange={event => setMode(event.target.value as Mode)}>
+            {Object.entries(modes).map(([id,label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+          <p className="text-sm text-muted-foreground" role="status">Next question · {modes[mode]}. Change any time. Include your attempt for another hint.</p>
           <label htmlFor="tutor-question">Your question</label>
           <textarea id="tutor-question" className="field w-full" required maxLength={500} rows={3} value={question} disabled={Boolean(activity)} onChange={(event) => setQuestion(event.target.value)} />
           <VoiceDictation key={transcript.id} disabled={Boolean(activity)} onConfirm={setQuestion} />

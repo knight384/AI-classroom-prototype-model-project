@@ -117,10 +117,22 @@ class BrowserProvider(WorkflowProvider):
                 )
             )
         if response_model.__name__ == "GeneratedAnswer":
+            from classroom.characters.teaching import MODES
+
             excerpts = json.loads(request.prompt)["excerpts"]
+            answer = "Voltage is the potential difference between two points."
+            if MODES["socratic"] in request.system_instruction:
+                answer = "Which two points would you compare to measure voltage?"
+            elif MODES["hint"] in request.system_instruction:
+                answer = "Hint: consider the difference in potential, not an absolute value."
+            elif MODES["example"] in request.system_instruction:
+                answer = (
+                    "Illustrative example: for points at 6 V and 2 V, "
+                    "subtract their potentials. The difference is 6 V − 2 V = 4 V."
+                )
             return self.response(
                 response_model(
-                    answer="Voltage is the potential difference between two points.",
+                    answer=answer,
                     citations=(1,) if excerpts else (),
                 )
             )

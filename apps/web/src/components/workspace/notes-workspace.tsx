@@ -76,7 +76,7 @@ export function NotesWorkspace() {
       if (requested && documents.some((file) => file.id === requested && file.status === "ready")) {
         setKind("documents");
         setSources([requested]);
-      }
+      } else if (requested) setError("Source unavailable. Reopen your library and choose a ready document.");
       setPending(jobs[0]);
       if (!signal.aborted) setLibrary({
         notes, topics, documents: documents.filter(({ status }) => status === "ready"), lessons: history.items.filter(({ status }) => status === "completed"),
