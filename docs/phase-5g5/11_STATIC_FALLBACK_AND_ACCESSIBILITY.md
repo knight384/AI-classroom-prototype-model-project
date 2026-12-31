@@ -1,0 +1,5 @@
+# 11 Static Fallback And Accessibility
+
+Artwork is decorative, with empty alt and a hidden noninteractive frame. Names, canonical role, text and existing live statuses remain. Do not announce each expression. Keyboard selection, Escape, focus return, visible controls, zoom, wrapping and color themes remain independent of the bitmap. Reduced motion has no CSS animation. Missing decode, missing observer, failed fallback or empty manifest keeps text controls available.
+
+The lesson text-only toggle suppresses the shared frames across the mounted shell. A populated pack also exposes the preference through Account menu. Turning it on removes frames and cancels pending candidates. Earlier transfers cannot be undone. The active mock uses paused guidance and canonical timer controls. No character hints, altered clock or accommodation. Preserve the [device protocol](../phase-5h/12_CROSS_BROWSER_AND_DEVICE_VERIFICATION.md) and [open timing requirement](../phase-5h/21_EXAMINATION_TIMING_ACCOMMODATION_DESIGN.md). No WCAG certification.

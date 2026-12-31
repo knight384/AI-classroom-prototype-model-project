@@ -1,5 +1,7 @@
 "use client";
 
+import { CurrentPortrait } from "./guide-picker";
+
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { AgentPortrait, type AgentRole } from "@/components/workspace/content";
@@ -50,6 +52,7 @@ export function VoiceDictation({ disabled, onConfirm }: { disabled: boolean; onC
   useEffect(() => { if (disabled) cancel(); }, [cancel, disabled]);
 
   return <section className="grid gap-2" aria-label="Voice dictation">
+    {voice.status === "active" && <CurrentPortrait expression="listening" />}
     <p className="text-sm text-muted-foreground">
       {supported ? "Dictation uses on-device recognition if your browser has a language pack. Review the transcript before using it."
         : "On-device dictation is unavailable. You can type your question."}

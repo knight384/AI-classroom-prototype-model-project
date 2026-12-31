@@ -1,0 +1,5 @@
+# 12 Rendering Lifecycle And Resource Disposal
+
+The frame host observes intersection. Hidden tiles retain no renderer-owned image once the observer reports them hidden. Each visible host has one current bitmap and at most one pending candidate. Each change cancels the previous candidate, verifies dimensions on decode and checks object identity before swapping. A failed expression retries its same-pack neutral once. Switching identities remounts the host. On cleanup the renderer releases references, clears pending src, detaches nodes, clears the expiry timer and disconnects the observer and event handlers.
+
+Document hiding and page exit dispose active media. Resume revalidates. Withdrawal prevents stale completion. Only the bounded set of known pack versions can enter the in-memory deny set. No continuous animation, polling or rendering loop. Browser-managed decode buffers and physical GPU memory are outside direct JS ownership. See [measurements](13_PERFORMANCE_AND_RESOURCE_VERIFICATION.md) for sample limits.

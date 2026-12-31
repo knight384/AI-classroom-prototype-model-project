@@ -1,5 +1,7 @@
 "use client";
 
+import { CurrentPortrait } from "./guide-picker";
+
 import { SceneBlock } from "./scene-block";
 import Link from "next/link";
 import { VoiceNarration } from "@/components/workspace/voice-controls";
@@ -135,7 +137,7 @@ export function VisualWorkspace() {
   const scene = opened?.scene ?? current?.scene;
   const active = scene?.steps[step];
   return <>
-    <header><h1 className="text-4xl font-bold tracking-tight">Visual learning</h1></header>
+    <header><h1 className="text-4xl font-bold tracking-tight">Visual learning</h1><CurrentPortrait expression={active ? "explaining" : current?.error ? "unavailable" : "neutral"} /></header>
     <nav className="flex flex-wrap gap-2" aria-label="Visual shortcuts">
       {active && <a className="control" href="#diagram">Jump to diagram</a>}
       <button className="control" aria-controls="visual-options" aria-expanded={manage}

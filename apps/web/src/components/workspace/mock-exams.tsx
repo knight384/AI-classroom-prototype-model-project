@@ -122,7 +122,7 @@ export function MockExams() {
   return <>
     <header className="grid gap-2">
       <h1 className="text-4xl font-bold tracking-tight">Timed mock examinations</h1>
-      <GuideLine state={active ? "paused" : attempt ? "reviewing" : "idle"}>
+      <GuideLine feedback={Boolean(attempt?.score)} state={active ? "paused" : attempt ? "reviewing" : "idle"}>
       {active ? "Timed exam · guidance paused" : attempt ? "Review your recorded answers" : "Exam setup"}
     </GuideLine>
       <p className="text-muted-foreground">The timer starts when your attempt is saved. Answers are graded after submission or expiry.</p>

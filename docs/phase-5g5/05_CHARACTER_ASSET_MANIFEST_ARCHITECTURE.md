@@ -1,0 +1,5 @@
+# 05 Character Asset Manifest Architecture
+
+The generated identity catalog remains authoritative. src/lib/portrait-pack.json is a separate schema 1 public list. No admitted entries and no approved release digest. Stable collection and character keys bind each unique asset id, immutable version, expression, approved SHA-256 filename, PNG/WebP MIME, square dimensions, encoded byte count, expiry in epoch milliseconds, authorization, availability, neutral fallback id and credit. Locale-independent stills are decorative for current guides only. No private proof in JSON. Fixed policy limits apply to every record.
+
+next.config.ts admits the list during development startup and production build. src/lib/portrait-admission.ts checks the reviewed SHA-256 pin of serialized metadata, generated membership, unique keys, neutral closure, local file closure and real decoding. An updated pin is a code review decision, never self-authorization. Private rights review precedes any pin. Unknown versions cannot be selected by client input. Update asset and version together on any change.

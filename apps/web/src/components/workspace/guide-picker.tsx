@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import type { Expression } from "@/lib/portrait-policy";
+import { Portrait } from "./portrait";
 import { catalog, digest } from "@/lib/guides.generated";
 import { stopVoice } from "@/lib/voice";
 
@@ -13,14 +14,13 @@ const entries = catalog.entries;
 const index = new Map(entries.map(item => [key(item), item]));
 const size = 6;
 const collections = new Map(entries.map(item => [item.collection, item.title]));
-// No cleared artwork ships with this release. Never resolve arbitrary paths.
-const assets: ReadonlyMap<string, string> = new Map();
-function Portrait({ item }: { item: Entry }) {
-  const local = assets.get(item.asset ?? "");
-  return local ? <Image alt="" width={40} height={40} loading="lazy" src={local} /> : null;
-}
 export const GuideContext = createContext<Entry | undefined>(undefined);
 export const useGuide = () => useContext(GuideContext);
+
+export function CurrentPortrait({expression}: {expression: Expression}) {
+  const guide = useGuide();
+  return guide ? <Portrait item={guide} expression={expression} /> : null;
+}
 
 async function valid() {
   const bytes = new TextEncoder().encode(JSON.stringify(catalog));
@@ -117,6 +117,7 @@ export function GuidePicker({ current, apply }: {
             <span aria-live="polite" aria-atomic="true">Page {page + 1} of {Math.ceil(matches.length / size)}</span>
             <button className="control" disabled={(page + 1) * size >= matches.length} onClick={() => changePage(page + 1)}>Next</button>
           </div>}
+          {chosen && <Portrait item={chosen} preview />}
           <p role="status">{chosen ? "Preview · " + chosen.name + " — " + chosen.description : "Select a guide to preview."}</p>
           <details><summary className="cursor-pointer text-primary">Planned teaching capabilities</summary>
             <p>{catalog.capabilities.join(" · ")}</p></details>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PortraitMode, hasPortraits } from "./portrait";
 import { GuidePicker, GuideContext } from "./guide-picker";
 import type { ContextType } from "react";
 import Link from "next/link";
@@ -34,6 +35,7 @@ const sections = [
 ];
 
 export function WorkspaceShell({ children, initialTheme }: { children: ReactNode; initialTheme: Theme }) {
+  const [textOnly, setTextOnly] = useState(false);
   const [guide, apply] = useState<ContextType<typeof GuideContext>>(undefined);
   const path = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
@@ -71,6 +73,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
   }
 
   return (
+    <PortraitMode.Provider value={{textOnly, toggle: () => setTextOnly(value => !value)}}>
     <div className="workspace" data-collapsed={collapsed}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:m-2 action">Skip to content</a>
       <aside className="workspace-side p-4">
@@ -104,6 +107,8 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
             <summary className="control cursor-pointer">Account menu</summary>
             <div className="surface absolute right-0 z-20 mt-2 grid w-56 gap-3 p-4">
               <p className="font-semibold">Appearance</p>
+              {hasPortraits && <button type="button" className="control" aria-pressed={textOnly}
+                onClick={() => setTextOnly(value => !value)}>Text only</button>}
               <label className="grid gap-1 text-sm">Theme
                 <select className="field" value={theme} onChange={(event) => selectTheme(event.target.value as Theme)}>
                   <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
@@ -121,5 +126,6 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
         {navigation(true)}
       </dialog>
     </div>
+    </PortraitMode.Provider>
   );
 }

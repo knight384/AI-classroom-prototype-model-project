@@ -324,3 +324,10 @@ html:has(.nav-drawer[open]) { overflow: hidden; }
   [aria-labelledby="revision-centre"] { align-content: start; min-block-size: 29rem; }
   [aria-labelledby="revision-centre"] > .revision-loading { min-block-size: 10.5rem; }
 }
+
+.guide-still { display: block; width: 100%; height: 100%; object-fit: contain; }
+.guide-option > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  .guide-still { animation: guide-arrive 140ms ease-out; }
+  @keyframes guide-arrive { from { opacity: .8; } to { opacity: 1; } }
+}
