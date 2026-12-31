@@ -60,10 +60,11 @@ export function ExamPlan({ path, topics, revision }: { path: string; topics: Top
     {busy && <p role="status">Calculating the current study plan.</p>}
     {error && <p role="alert">Could not calculate a study plan for this goal.</p>}
     {plan && <>
+      <p className="study-kicker">Proposed schedule · Preview only</p>
       <p>{plan.scheduled_minutes} scheduled minutes across {plan.days.length} study days.</p>
       <p className="text-sm text-muted-foreground">Durations are estimates. Flashcard tasks use existing due dates over the next {plan.flashcard_window_days} days.</p>
       {!plan.days.length && <p>No activities could be scheduled before the exam.</p>}
-      {plan.days.map((day) => <section className="grid gap-1" key={day.day}>
+      {plan.days.map((day) => <section className="revision-hint grid gap-1" key={day.day}>
         <h4 className="font-semibold"><time dateTime={day.day}>{day.day}</time></h4>
         <ActivityList rows={day.activities} topics={topics} />
       </section>)}
@@ -122,7 +123,12 @@ function SavedChecklist({ path, revision, topics }: { path: string; revision: nu
     {value === null && <button type="button" className="action justify-self-start" disabled={busy}
       onClick={() => void request("", { revision }, "Checklist saved.")}>Save a study checklist</button>}
     {value && checkpoint && <>
+      <h4 className="study-kicker">Saved checklist · {value.today}</h4>
+      <p className="text-sm">Mark activities done yourself. Opening a lesson leaves your checklist unchanged.</p>
+      <progress className="w-full accent-primary" aria-label="Checklist progress" max={value.tasks.length || 1} value={value.tasks.filter((task) => task.completed_at).length} />
       <p>{value.tasks.filter((task) => task.completed_at).length} of {value.tasks.length} activities completed.</p>
+      {value.tasks.some((task) => !task.completed_at && task.day && task.day < value.today) &&
+        <p className="revision-hint">Missed work stays on your list. Move a task yourself or request new slots for unfinished work.</p>}
       {!!value.tasks.some((task) => !task.completed_at && (!task.day || task.day < value.today)) &&
         <button type="button" className="control justify-self-start" disabled={busy}
           onClick={() => void request("/reschedule", checkpoint, "Available study slots updated.")}>
@@ -137,7 +143,7 @@ function SavedChecklist({ path, revision, topics }: { path: string; revision: nu
             <p className="text-sm">
               {task.day ? <time dateTime={task.day}>{task.day}</time> : "Unassigned"}
               {" · " + task.activity.minutes + " min"}
-              {task.completed_at ? " · Done" : task.day && task.day < value.today ? " · Missed" : ""}
+              {task.completed_at ? " · Done" : task.day && task.day < value.today ? " · Missed" : task.day ? " · Scheduled" : ""}
             </p>
             <section className="flex flex-wrap gap-2">
               <button type="button" className="control" disabled={busy}

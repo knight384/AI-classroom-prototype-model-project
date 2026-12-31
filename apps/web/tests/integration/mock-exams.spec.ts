@@ -17,13 +17,29 @@ test("timed mock exam seals answers, resumes and shows the authoritative result"
   expect(started.score).toBeNull();
   expect(started.questions.every((item: object) => !("correct" in item) && !("explanation" in item))).toBe(true);
   await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.getByText(/^Correct answer:/)).toHaveCount(0);
+  let writes = 0;
+  page.on("request", (request) => { if (request.method() === "POST" && request.url().includes("/api/classroom/")) writes++; });
+  await page.getByText("Choose guide").click();
+  await page.getByRole("radio", { name: /Tavi Reed/ }).check();
+  if (process.env.EXAM_SCREENSHOTS) await page.screenshot({ path: process.env.EXAM_SCREENSHOTS + "/guide.png" });
+  await page.getByText("Apply", { exact: true }).click();
+  expect(writes).toBe(0);
   // Choose a distractor from this published synthetic test topic so mistake review is deterministic.
   const correct = ["Ohm", "Potential difference and current", "14 V", "It falls from 6 A to 3 A."];
   const wrong = started.questions[0].options.find((option: { text: string }) => !correct.includes(option.text)).text;
   await page.getByRole("radio", { name: wrong, exact: true }).click();
   await expect(page.getByText("1 of 2 answers saved")).toBeVisible();
   await page.reload();
+  const resumed = page.waitForResponse((item) => item.url().endsWith("/mock-exams/" + started.id));
   await page.getByRole("button", { name: "Resume exam" }).click();
+  const recovered = await (await resumed).json();
+  expect(recovered.questions).toEqual(started.questions);
+  expect(recovered.deadline).toBe(started.deadline);
+  expect(recovered.seconds_remaining).toBeLessThanOrEqual(started.seconds_remaining);
+  expect(recovered.score).toBeNull();
+  await expect(page.getByRole("timer")).toBeVisible();
+  if (process.env.EXAM_SCREENSHOTS) await page.screenshot({ path: process.env.EXAM_SCREENSHOTS + "/resume.png", fullPage: true });
   await expect(page.getByRole("radio", { name: wrong, exact: true })).toBeChecked();
   await page.getByRole("button", { name: "Exam question 2" }).click();
   await expect(page.getByRole("radio").first()).toBeVisible();
@@ -34,6 +50,14 @@ test("timed mock exam seals answers, resumes and shows the authoritative result"
   await expect(page.getByRole("dialog", { name: "Submit timed exam?" })).toBeVisible();
   await page.getByRole("button", { name: "Submit timed exam", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Timed exam results" })).toBeVisible();
+  if (screenshots) {
+    await page.setViewportSize({ width: 820, height: 1100 });
+    await page.getByText("Account menu", { exact: true }).click();
+    await page.getByLabel("Theme").selectOption("dark");
+    await page.getByText("Account menu", { exact: true }).click();
+    await page.screenshot({ path: screenshots + "/results-tablet-dark.png", fullPage: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
   await expect(page.getByText(/1 unanswered/)).toBeVisible();
   await expect(page.getByText(/^Correct answer:/)).toHaveCount(2);
   await page.reload();

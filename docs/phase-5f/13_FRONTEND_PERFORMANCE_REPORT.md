@@ -1,0 +1,24 @@
+# Revision performance measurements
+
+Windows production builds with the existing signed synthetic fixture and Chromium on loopback. New browser contexts, 1440×900 desktop or 390×844 phone with 4× CPU slowdown, default scale, no network shaping. Each pair loads the target empty route, visits dashboard then returns through the workspace navigation. Cold samples include a 350 ms observation window after the empty state. Warm timing starts at DOM link activation after opening the mobile menu and ends at observed visible empty state. The DOM observer tracks return of the matching text after dashboard. Its gap to locator observation includes scheduling and polling. No subtraction from gate results.
+
+Target 20 pairs per route per profile per build. Nearest-rank median / p75 / p95 / maximum in milliseconds except early shift and initial gzip bytes. Scripts compressed individually from the first cold sample. Earlier and current raw signedFProfile files are retained locally in work/e-review and work/f-review. Shared host conditions changed over time. Other checks overlapped portions of the baseline. Browser suites ran serially.
+
+| Build | Profile | Route | Pairs | LCP | Load | Warm | Early shift | Observation gap | JS bytes |
+|---|---|---|---|---|---|---|---|---|---|
+| 5E | Desktop | flashcards | 20 | 580 / 716 / 1128 / 1180 | 924.3 / 1114.3 / 1375.8 / 1463.1 | 772.5 / 1310.7 / 1912.3 / 2012.5 | 0.0293 / 0.0312 / 0.0312 / 0.0312 | 234.7 / 431.8 / 534.2 / 866.5 | 160038 |
+| 5E | Desktop | exams | 20 | 560 / 708 / 940 / 1324 | 747.2 / 1116.1 / 1352.7 / 1932.3 | 542.9 / 688.8 / 989.9 / 1420.9 | 0.0036 / 0.0036 / 0.0036 / 0.0036 | 126.3 / 152.8 / 191.9 / 544.8 | 155324 |
+| 5E | Desktop | exams/mock | 20 | 604 / 692 / 980 / 1396 | 891.8 / 1289.1 / 1604.8 / 1810.5 | 503.8 / 1075.9 / 1657.1 / 1666.4 | 0.0276 / 0.0276 / 0.0276 / 0.0276 | 116.5 / 400.0 / 637.7 / 647.6 | 154689 |
+| 5E | Mobile | flashcards | 20 | 692 / 880 / 1368 / 1476 | 1170.9 / 1542 / 2271.9 / 3051.6 | 1686.8 / 1899.1 / 2696.9 / 3410.2 | 0.1517 / 0.1517 / 0.1645 / 0.1675 | 401.7 / 637.7 / 711.9 / 802.7 | 160038 |
+| 5E | Mobile | exams | 20 | 820 / 984 / 1524 / 1716 | 1354 / 1932.6 / 2469.5 / 2936.2 | 1207.2 / 1574.1 / 2155.3 / 2345.9 | 0.0095 / 0.0095 / 0.0095 / 0.0157 | 258.0 / 431.0 / 682.7 / 727.0 | 155324 |
+| 5E | Mobile | exams/mock | 20 | 840 / 944 / 1060 / 1088 | 1228.4 / 1337.6 / 1570 / 1728.4 | 1240.5 / 1658.5 / 2535.5 / 2633.9 | 0.0509 / 0.0509 / 0.0509 / 0.0509 | 270.4 / 408.2 / 748.6 / 1025.1 | 154689 |
+| 5F | Desktop | flashcards | 20 | 156 / 168 / 216 / 240 | 195 / 206.5 / 255.2 / 293.8 | 223.3 / 230.2 / 234.3 / 235.2 | 0.0304 / 0.0342 / 0.0342 / 0.0342 | 99.8 / 113.5 / 121.9 / 134.0 | 160793 |
+| 5F | Desktop | exams | 20 | 180 / 196 / 212 / 224 | 213.5 / 236.5 / 261.7 / 268.4 | 117.6 / 132.8 / 233.2 / 244.1 | 0 / 0 / 0 / 0 | 42.4 / 54.5 / 120.2 / 125.8 | 155916 |
+| 5F | Desktop | exams/mock | 20 | 164 / 176 / 192 / 216 | 199.9 / 216 / 242.3 / 282 | 117.6 / 134.4 / 228.7 / 249.6 | 0.0403 / 0.0403 / 0.0403 / 0.0403 | 37.5 / 60.2 / 123.6 / 135.8 | 155136 |
+| 5F | Mobile | flashcards | 20 | 308 / 340 / 420 / 1028 | 705.5 / 756.7 / 925.4 / 1215.8 | 298.7 / 336.5 / 572.1 / 903 | 0.0025 / 0.0025 / 0.0129 / 0.0129 | 125.8 / 139.2 / 181.7 / 379.3 | 160793 |
+| 5F | Mobile | exams | 20 | 372 / 452 / 812 / 1428 | 756.8 / 964.1 / 1656.1 / 1706.3 | 303.7 / 320.8 / 1475.9 / 2688.9 | 0 / 0 / 0.0029 / 0.0029 | 131.2 / 147.2 / 351.2 / 436.2 | 155916 |
+| 5F | Mobile | exams/mock | 20 | 368 / 432 / 900 / 1040 | 806.2 / 886.4 / 1284.7 / 1474.8 | 268.9 / 303.6 / 494.2 / 1363.7 | 0.0727 / 0.0727 / 0.0727 / 0.0727 | 74.4 / 122.9 / 182.8 / 585.7 | 155136 |
+
+Keep LCP ≤2,500 ms, load ≤1,000 ms, warm navigation ≤500 ms, initial gzip growth ≤15 KiB, CLS ≤0.10, interaction ≤200 ms and settled heap growth ≤10 MiB. This matrix does not verify full journey CLS, interaction latency, memory retention, physical-device behavior or field INP. Do not infer provider or production capacity. Preserve the [5D and 5E backlog](../PHASE_5_ACCEPTANCE_CRITERIA.md#phase-5i-performance-handover) and zero retained revoked previews requirement.
+
+Across 120 pairs per build (both harnesses exit 0), all six candidate cells met p75 LCP and navigation targets. The slowest p75 load was 964.1 ms. Every mobile route still had individual loads above 1,000 ms. Mobile goals reached 1,475.9 ms p95 warm despite a 320.8 ms p75. Recheck tails in 5I including browser scheduling, gateway time and rendering under controlled load. Initial compressed JS grew by 755, 592 and 447 bytes for cards, goals and mocks respectively. Early mobile card shift dropped from 0.1517 to 0.0025 at p75. The controlled geometry test supports a layout effect. Host load differed across runs and broad speedups cannot be attributed to UI changes alone. Keep populated journeys, full CLS, INP, retained heap and physical devices open.

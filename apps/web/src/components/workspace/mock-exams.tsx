@@ -20,11 +20,13 @@ function formatTime(seconds: number) {
 }
 
 export function MockExams() {
+  const results = useRef<HTMLHeadingElement>(null);
   const [topics, setTopics] = useState<Topic[]>();
   const [history, setHistory] = useState<Brief[]>();
   const [attempt, setAttempt] = useState<Attempt>();
   const [setup, setSetup] = useState(initial);
   const [index, setIndex] = useState(0);
+  const [savingAnswer, setSavingAnswer] = useState(false);
   const [busy, setBusy] = useState(false);
   const [missedOnly, setMissedOnly] = useState(false);
   const [seconds, setSeconds] = useState<number>();
@@ -71,6 +73,7 @@ export function MockExams() {
     if (operation.current) return;
     const controller = new AbortController();
     operation.current = controller;
+    setSavingAnswer(path.endsWith("/answers"));
     setBusy(true); setError(""); setNotice("");
     const payload = body && JSON.stringify(body);
     const signature = path + (payload ?? "");
@@ -93,9 +96,11 @@ export function MockExams() {
         : "Could not confirm this request. Check the selection and try again.");
     } finally {
       operation.current = null;
-      if (!controller.signal.aborted) setBusy(false);
+      if (!controller.signal.aborted) { setSavingAnswer(false); setBusy(false); }
     }
   }
+
+  useEffect(() => { if (attempt?.score) results.current?.focus(); }, [attempt]);
 
   const active = attempt?.status === "active";
   const noTime = seconds === 0;
@@ -108,8 +113,8 @@ export function MockExams() {
       <Link href="/classroom" className="underline">Open classroom practice</Link>
     </header>
     {error && <p role="alert">{error}</p>}
-    {notice && <p role="status">{notice}</p>}
-    {!active && <form className="surface grid gap-3 p-5" onSubmit={(event) => {
+    <p role="status">{savingAnswer ? "Saving answer… Waiting for confirmation." : notice}</p>
+    {!active && <form className="surface revision-panel grid gap-3 p-5" onSubmit={(event) => {
       event.preventDefault(); void request(collection, setup, "Exam started.", true);
     }}>
       <h2 className="text-xl font-semibold">New timed exam</h2>
@@ -134,6 +139,7 @@ export function MockExams() {
       <label htmlFor="mock-duration">Time limit in minutes</label>
       <input id="mock-duration" className="field w-28" type="number" min={5} max={90} required
         value={setup.minutes || ""} onChange={(event) => setSetup({ ...setup, minutes: Number(event.target.value) })} />
+      {!setup.topics.length && <p className="revision-hint">Choose at least one topic. The clock continues if you leave or change guides.</p>}
       <button className="action justify-self-start" disabled={busy || !setup.topics.length ||
         Boolean(history?.some((row) => row.status === "active"))}>Start timed exam</button>
     </form>}
@@ -151,16 +157,20 @@ export function MockExams() {
     </section>}
     {attempt && active && question && <section className="surface grid min-w-0 gap-3 p-5" aria-labelledby="mock-active">
       <h2 id="mock-active" className="text-xl font-semibold">Exam in progress</h2>
-      <p role="timer" aria-label="Time remaining">Time remaining {formatTime(seconds ?? attempt.seconds_remaining)}</p>
+      <div className="revision-session flex flex-wrap items-center justify-between gap-3">
+      <p className="text-xl font-bold tabular-nums" role="timer" aria-label="Time remaining">Time remaining {formatTime(seconds ?? attempt.seconds_remaining)}</p>
       <p>{Object.keys(attempt.answers).length} of {attempt.questions.length} answers saved</p>
+      </div>
+      <progress className="w-full accent-primary" aria-label="Saved exam answers" value={Object.keys(attempt.answers).length} max={attempt.questions.length} />
+      <p className="text-sm">A check mark means saved. Only confirmed answers count at expiry.</p>
       <button type="button" className="control justify-self-start" disabled={busy}
         onClick={() => void request(collection + "/" + attempt.id)}>Reload exam</button>
       <nav aria-label="Exam questions" className="flex flex-wrap gap-2">
         {attempt.questions.map((item, i) => <button type="button" className="control"
-          key={item.id} aria-pressed={index === i} aria-label={"Exam question " + (i + 1)}
-          onClick={() => { setIndex(i); questionHeading.current?.focus(); }}>{i + 1}</button>)}
+          key={item.id} aria-description={attempt.answers[item.id] ? "Answer saved" : "Unanswered"} aria-pressed={index === i} aria-label={"Exam question " + (i + 1)}
+          onClick={() => { setIndex(i); questionHeading.current?.focus(); }}>{i + 1}{attempt.answers[item.id] && <span aria-hidden="true"> ✓</span>}</button>)}
       </nav>
-      <fieldset className="grid gap-2" disabled={busy || noTime}>
+      <fieldset className="revision-panel grid gap-2" disabled={busy || noTime}>
         <legend ref={questionHeading} tabIndex={-1} className="font-semibold">{question.prompt}</legend>
         {question.options.map((option) => <label className="flex gap-2" key={option.id}>
           <input type="radio" name={"exam-" + question.id} checked={attempt.answers[question.id] === option.id}
@@ -188,13 +198,16 @@ export function MockExams() {
       </dialog>
     </section>}
     {attempt?.score && <section className="surface grid gap-3 p-5" aria-labelledby="mock-results">
-      <h2 id="mock-results" className="text-xl font-semibold">Timed exam results</h2>
+      <h2 tabIndex={-1} ref={results} id="mock-results" className="text-xl font-semibold">Timed exam results</h2>
       {attempt.status === "expired" && <p>Time expired. Your saved answers were graded.</p>}
-      <p>{attempt.score.correct} of {attempt.questions.length} correct · {attempt.score.incorrect} incorrect · {attempt.score.unanswered} unanswered</p>
+      <p className="study-kicker">Scored attempt · Fixed question set</p>
+      <p className="revision-hint">{attempt.score.correct} of {attempt.questions.length} correct · {attempt.score.incorrect} incorrect · {attempt.score.unanswered} unanswered</p>
       <p>Time spent {formatTime(attempt.score.seconds_spent)}</p>
       <h3 className="font-semibold">Topic results</h3>
-      <ul>{attempt.score.topics.map((item) => <li key={item.topic}>
+      <p className="text-sm text-muted-foreground">These results describe this exam only. Recall ratings and classroom observations are separate.</p>
+      <ul className="grid gap-3">{attempt.score.topics.map((item) => <li key={item.topic}>
         {topicLabel(item.topic)} · {item.correct}/{item.total}
+        <progress className="block w-full accent-primary" aria-label={topicLabel(item.topic) + " correct answers"} max={item.total} value={item.correct} />
       </li>)}</ul>
       {attempt.score.topics.filter((topic) => topic.correct < topic.total).map((topic) => <p key={topic.topic}>
         Revisit {topicLabel(topic.topic)}. You missed {topic.total - topic.correct} of {topic.total} questions on this attempt.{" "}

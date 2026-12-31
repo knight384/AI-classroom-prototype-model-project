@@ -114,6 +114,8 @@ export function FlashcardWorkspace() {
   }
 
   const term = query.trim().toLowerCase();
+  const [deckQuery, setDeckQuery] = useState("");
+  const visibleDecks = decks?.filter((row) => row.title.toLowerCase().includes(deckQuery.trim().toLowerCase()));
   const matches = cards?.filter(({ content }) =>
     [content.prompt, content.answer, kinds[content.kind]].some((text) => text.toLowerCase().includes(term)));
 
@@ -139,6 +141,7 @@ export function FlashcardWorkspace() {
           event.preventDefault();
           void run(async (signal) => {
             const created = await post<Deck>(path, { title }, signal);
+            setDeckQuery("");
             setDecks((previous) => [created, ...(previous?.filter((row) => row.id !== created.id) ?? [])]);
             setTitle("");
             open(created);
@@ -151,8 +154,12 @@ export function FlashcardWorkspace() {
         </form>
         {!decks && !error && <p role="status">Loading decks…</p>}
         {decks?.length === 0 && <p>No decks yet.</p>}
+        {!!decks?.length && <label className="grid gap-2">Find a deck
+          <input type="search" className="field w-full" value={deckQuery} onChange={(event) => setDeckQuery(event.target.value)} />
+        </label>}
+        {!!decks?.length && !visibleDecks?.length && <p role="status">No matching decks.</p>}
         {Boolean(decks?.length) && <ul className="grid gap-2">
-          {decks?.map((row) => <li key={row.id}>
+          {visibleDecks?.map((row) => <li key={row.id}>
             <button type="button" className="control w-full justify-start text-left [overflow-wrap:anywhere]"
               aria-pressed={row.id === selected} disabled={busy}
               onClick={() => { if (row.id !== selected) open(row); }}>{row.title}</button>
@@ -160,6 +167,11 @@ export function FlashcardWorkspace() {
         </ul>}
       </section>
       {deck && <section className="surface grid min-w-0 gap-5 p-5" aria-labelledby="active-deck">
+        <nav className="flex flex-wrap gap-2" aria-label="Deck tools">
+          {cards && <a className="control" href="#due-review">Review due cards</a>}
+          <a className="control" href="#card-generation">Draft tools</a>
+          <a className="control" href="#deck-cards">Browse cards</a>
+        </nav>
         <h2 id="active-deck" className="text-2xl font-bold [overflow-wrap:anywhere]">{deck.title}</h2>
         <form className="grid gap-2" onSubmit={(event) => {
           event.preventDefault();
@@ -196,6 +208,7 @@ export function FlashcardWorkspace() {
           }, editing ? "Card updated." : "Card added.");
         }}>
           <h3 className="text-lg font-semibold">{editing ? "Edit card" : "Add a card"}</h3>
+          {editing && <p className="revision-hint">Changing card content restarts its schedule. Earlier ratings stay in review history.</p>}
           <label htmlFor="card-kind">Card type</label>
           <select id="card-kind" className="field" value={draft.kind} onChange={(event) =>
             setDraft({ ...draft, kind: event.target.value as Content["kind"] })}>
@@ -283,8 +296,9 @@ export function FlashcardWorkspace() {
             {matches?.map((card) => <li key={card.id} className="grid min-w-0 gap-2 rounded-xl border border-border p-4">
               <p className="text-sm text-muted-foreground">{kinds[card.content.kind]}</p>
               <p className="whitespace-pre-wrap font-semibold [overflow-wrap:anywhere]">{card.content.prompt}</p>
+              {!card.provenance && <p className="study-kicker">Manual card · Revision {card.revision}</p>}
               {card.provenance?.citation ? <Link className="underline text-sm" href={`/study?document=${card.provenance.citation.document_id}&page=${card.provenance.citation.page}`}>Source page {card.provenance.citation.page}</Link> : card.provenance && <p className="text-sm text-muted-foreground">
-                From a {card.provenance.source_kind === "lesson" ? "completed lesson" : card.provenance.source_kind === "note" ? "study note" : card.provenance.source_kind === "mistake" ? "verified assessment mistake" : card.provenance.source_kind === "misconception" ? "tentative misconception" : "reviewed topic"} · Source excerpt {card.provenance.evidence}
+                From a {card.provenance.source_kind === "lesson" ? "completed lesson" : card.provenance.source_kind === "note" ? "study note" : card.provenance.source_kind === "mistake" ? "verified assessment mistake" : card.provenance.source_kind === "misconception" ? "tentative misconception" : card.provenance.source_kind === "documents" ? "private document (page unavailable)" : "reviewed topic"} · Source excerpt {card.provenance.evidence}
               </p>}
               <details>
                 <summary className="cursor-pointer">Reveal answer</summary>

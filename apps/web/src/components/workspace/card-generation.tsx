@@ -193,6 +193,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
 
   return <section className="grid min-w-0 gap-3 border-t border-border pt-4" aria-labelledby="card-generation">
     <h3 id="card-generation" className="text-lg font-semibold">Generate flashcard drafts</h3>
+    <p className="revision-hint">Review each draft against its source. Edit before accepting or reject it. Only accepted cards join this deck.</p>
     <form className="grid gap-2" onSubmit={(event) => {
       event.preventDefault();
       if (kind === "note" && note?.id !== source) return;
@@ -264,6 +265,8 @@ export function CardGeneration({ path, disabled, onAccepted }: {
         <input id="generation-focus" className="field" required maxLength={500} value={focus}
           onChange={(event) => setFocus(event.target.value)} />
       </>}
+      {kind === "documents" && source && <p className="study-kicker">Selected document · {documents.find((item) => item.id === source)?.name ?? "Unavailable"}</p>}
+      {kind === "note" && note?.id === source && <p className="study-kicker">Selected note · {note.title} · Revision {note.revision}</p>}
       <label htmlFor="generation-count">Maximum cards</label>
       <input id="generation-count" className="field w-24" type="number" min={1} max={6} required
         value={count || ""} onChange={(event) => setCount(Number(event.target.value))} />
@@ -289,7 +292,7 @@ export function CardGeneration({ path, disabled, onAccepted }: {
               ? "Source assessment with a tentative misconception" : "Source lesson"}
           </Link>
           : source.kind === "topic" ? <p>Reviewed source · {topics.find(([id]) => id === source.topic)?.[1]}</p> : source.kind === "note" ? <p>Private study note source</p> : <p>Private document source</p>}
-        {(batch.state === "failed" || batch.state === "recovery_required") && <p role="status">Draft generation could not finish.</p>}
+        {(batch.state === "failed" || batch.state === "recovery_required") && <p role="status">Draft generation could not finish. Check that the source is still available before trying again.</p>}
         {drafts.map((draft) => <CardDraft key={draft.index} batchId={batch.id} draft={draft} busy={disabled || busy}
           decide={(content) => {
             const target = path + "/" + batch.id + "/drafts/" + draft.index;
