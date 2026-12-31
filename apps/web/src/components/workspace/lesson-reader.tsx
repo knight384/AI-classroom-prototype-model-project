@@ -1,5 +1,7 @@
 "use client";
 
+import { GuideLine } from "./guide-line";
+
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -95,11 +97,23 @@ export function LessonReader({ id }: { id: string }) {
     }
   }
 
+  const presentation = problem ? ["paused", "Lesson update interrupted"] as const
+    : !lesson ? ["pending", "Loading lesson"] as const
+    : lesson.status === "failed" ? ["error", "Lesson interrupted"] as const
+    : lesson.status === "expired" ? ["unavailable", "Lesson expired"] as const
+    : accepted || lesson.status === "scoring" ? ["pending", "Checking submission"] as const
+    : pending(lesson) ? ["pending", "Preparing lesson"] as const
+    : focus && practice ? ["questioning", "Independent practice"] as const
+    : board && canDraw ? ["explaining", "Worked example"] as const
+    : lesson.status === "completed" ? ["reviewing", "Review Tracker feedback"] as const
+    : ["idle", "Lesson and practice"] as const;
+
   return <div className="classroom-reader grid gap-5" data-text={textOnly}>
     {/* Preload the catalog shell. StudyHome still reads authorized topics on mount. */}
     <Link href="/classroom" prefetch={true} className="w-fit rounded text-sm font-semibold text-primary underline-offset-4 hover:underline">← Reviewed topics</Link>
     <header>
       <h1 className="break-words text-4xl font-bold tracking-tight">{topic?.label ?? lesson?.topic_id.replaceAll("-", " ") ?? "Classroom lesson"}</h1>
+      <GuideLine state={presentation[0]}>{presentation[1]}</GuideLine>
       {lesson && <div className="mt-3 flex flex-wrap items-center gap-3">
         <span role="status">{accepted ? "Submission accepted" : <StatusChip status={lesson.status} />}</span>
         <button className="quiet" type="button" aria-pressed={textOnly} onClick={() => setTextOnly(!textOnly)}>Text only</button>
@@ -162,6 +176,9 @@ export function LessonReader({ id }: { id: string }) {
           </aside>
           {lesson.content.doubts.length > 0 && <section id="discussion" tabIndex={-1} className="lesson-paper surface">
             <h2 className="text-xl font-bold">Questions from a classmate</h2>
+            <GuideLine state="reviewing">{lesson.content.doubts.some(item => item.reply)
+              ? "Compare the Classmate’s question with the Teacher’s reply"
+              : "Consider the Classmate’s question"}</GuideLine>
             {lesson.content.doubts.map((item, i) => <div key={i} className="grid gap-3">
               <AgentLabel role="classmate" />
               <LessonText text={item.question} />

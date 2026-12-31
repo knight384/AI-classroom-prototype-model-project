@@ -25,6 +25,8 @@ test("timed mock exam seals answers, resumes and shows the authoritative result"
   await page.getByRole("radio", { name: /Tavi Reed/ }).check();
   if (process.env.EXAM_SCREENSHOTS) await page.screenshot({ path: process.env.EXAM_SCREENSHOTS + "/guide.png" });
   await page.getByText("Apply", { exact: true }).click();
+  await expect(page.locator('header [data-guide-state="paused"]')).toHaveText(/Tavi Reed.*guidance paused/);
+  await expect(page.getByText(/^Correct answer:/)).toHaveCount(0);
   expect(writes).toBe(0);
   // Choose a distractor from this published synthetic test topic so mistake review is deterministic.
   const correct = ["Ohm", "Potential difference and current", "14 V", "It falls from 6 A to 3 A."];

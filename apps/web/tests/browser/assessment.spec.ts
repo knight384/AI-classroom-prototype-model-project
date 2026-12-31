@@ -46,14 +46,18 @@ test("mobile assessment validates, preserves changes and submits once for detail
     await route.fulfill({ response });
   });
   await page.locator("#practice").scrollIntoViewIfNeeded();
+  await page.locator(".guide-trigger").press("Enter");
+  await page.getByRole("dialog").getByRole("radio", { name: /Luma Crest/ }).check();
+  await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator(".guide-trigger")).toBeFocused();
   await capture(page, "assessment-mobile");
   await page.getByRole("button", { name: "Review submission" }).click();
   await expect(page.getByText(/Choose an answer for every question/)).toBeVisible();
-  await expect(page.locator("legend")).toBeFocused();
+  await expect(page.locator("#practice legend")).toBeFocused();
   await answer(page, ["A", "B", "C"]);
   await page.getByRole("button", { name: "Question 1, answered" }).click();
   await expect(page.getByRole("radio", { name: "A. Ampere" })).toBeChecked();
-  await expect(page.locator("legend")).toBeFocused();
+  await expect(page.locator("#practice legend")).toBeFocused();
   const ampere = page.getByRole("radio", { name: "A. Ampere" });
   await ampere.focus();
   await expect(ampere).toBeFocused();
@@ -86,6 +90,8 @@ test("mobile assessment validates, preserves changes and submits once for detail
   await expect(page.getByText(/resolved an earlier observation/)).toBeVisible();
   expect(submissions).toBe(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await expect(page.locator('[data-agent-role="tracker"]')).toHaveText("Tracker");
+  await expect(page.locator("header [data-guide-state]")).toContainText("Luma Crest");
   await capture(page, "detailed-results");
   if (process.env.ASSESSMENT_SCREENSHOTS) {
     await page.getByRole("listitem").filter({ hasText: "Possible misconception" }).screenshot({
@@ -278,6 +284,11 @@ test("interrupted lesson returns to the same practice and rejects a mismatched b
   await page.route(detail, route => route.fulfill({ status: 502, json: {} }), { times: 1 });
   await page.reload();
   await expect(page.getByText("Lesson update interrupted")).toBeVisible();
+  await page.locator(".guide-trigger").press("Enter");
+  await page.getByRole("dialog").getByRole("radio", { name: /Luma Crest/ }).check();
+  await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator(".guide-trigger")).toBeFocused();
+  await expect(page.locator('[data-guide-state="paused"]')).toContainText("Luma Crest");
   await capture(page, "interrupted");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Practice assessment")).toBeVisible();

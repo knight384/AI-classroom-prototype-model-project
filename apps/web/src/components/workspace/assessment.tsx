@@ -1,5 +1,7 @@
 "use client";
 
+import { GuideLine } from "./guide-line";
+
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 
@@ -199,6 +201,7 @@ export function Assessment({ lesson, onSnapshot, onAccept, focused, toggleFocus 
       <dialog ref={dialog} aria-labelledby="submit-title" className="assessment-dialog surface m-auto w-[calc(100%-2rem)] max-w-md p-6 text-foreground"
         onClose={() => { if (!active.current) review.current?.focus(); }}>
         <h3 id="submit-title" className="text-xl font-bold">Submit your answers?</h3>
+        <GuideLine state="questioning">Practice submission</GuideLine>
         <p className="my-4 text-muted-foreground">Once accepted, your answers are final.</p>
         <ol className="mb-4 grid gap-3">
           {questions.map((item, i) => {

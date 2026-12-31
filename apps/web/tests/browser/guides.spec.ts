@@ -86,3 +86,42 @@ test("presentation leaves the assessment draft and commands intact", async ({ pa
   await open(page);
   await expect(page.getByText("Choose guide")).toBeVisible();
 });
+
+test("a pending lesson keeps canonical speakers across two presentation changes", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 844 });
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await open(page);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**/api/classroom/lessons/*", async route => {
+    await gate;
+    await route.continue();
+  }, { times: 1 });
+  await page.getByRole("button", { name: "Start Ohm's law" }).click();
+  const line = page.locator("main header [data-guide-state]");
+  const requests: string[] = [];
+  try {
+    await expect(page.getByText("Loading lesson…")).toBeVisible();
+    page.on("request", r => {
+      if (r.method() === "POST" || r.url().includes("/study/documents")) requests.push(r.method());
+    });
+    for (const name of ["Nera Vale", "Kit Fen"]) {
+      await page.locator(".guide-trigger").press("Enter");
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("radio", { name: new RegExp(name) }).check();
+      await dialog.getByRole("button", { name: "Apply" }).press("Enter");
+      await expect(line).toContainText(name);
+      await expect(line).toHaveAttribute("data-guide-state", "pending");
+    }
+    await shot(page, "pending-switch");
+  } finally {
+    release();
+  }
+  await expect(line).toHaveAttribute("data-guide-state", "idle");
+  await expect(line).toContainText("Kit Fen");
+  await expect(page.locator('[data-agent-role="teacher"]').first()).toHaveText("Teacher");
+  await expect(page.locator('[data-agent-role="quiz"]')).toHaveText("Quiz Master");
+  await expect(page.locator("main")).not.toContainText("Nera Vale");
+  expect(requests).toEqual([]);
+  await shot(page, "mobile-ready");
+});

@@ -1,5 +1,12 @@
 # Phase 5 engineering acceptance
 
+## Phase 5G.4 · current owner review
+
+[Engineering report](phase-5g4/PHASE_5G4_REPORT.md) and [acceptance matrix](phase-5g4/14_MANDATORY_ACCEPTANCE_TRACEABILITY_MATRIX.md). Current guide presentation is separate from educational authority. Timed mocks pause guidance. Local complete runs 362 backend, 45 standalone and 24 signed passed (431, exit 0 each). Initial focused legend failure and corrected rerun are recorded separately. Local conditional draft review only. No new hosted result.
+
+Next after review: 5G.5, 5G.6, 5G.7, complete 5H, then 5I. No subsequent implementation. Preserve the 5H timing decision, device and accessibility gaps, earlier performance evidence, one graph worker per database, Phase 4 handback and DV01–DV14. Production and real pilot NO-GO.
+
+
 ## Phase 5H owner review
 
 [Engineering review](phase-5h/PHASE_5H_REPORT.md) and [criterion dispositions](phase-5h/02_WCAG_22_REQUIREMENT_TRACEABILITY_MATRIX.md) apply to the local changes over f14a2bf. Keyboard, guide reflow, status and timed navigation corrections under review. No full accessibility acceptance. Timing adjustment fails the current range. Owner authorized separate server-enforced accommodation design for later review only. No deadline changes. Physical AT, device coverage, remaining manual review and previous performance obligations stay open. No 5I implementation. DV01–DV14 and Phase 4 handback remain open. Production and real pilot NO-GO.

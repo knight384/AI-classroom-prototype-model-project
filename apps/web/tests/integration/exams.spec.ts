@@ -46,6 +46,11 @@ test("private examination goals survive reload and support versioned edits", asy
   await page.reload();
   await expect(page.getByRole("heading", { name: "Circuit theory practice exam" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.locator(".guide-trigger").press("Enter");
+  await page.getByRole("dialog").getByRole("radio", { name: /Luma Crest/ }).check();
+  await page.getByRole("dialog").getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator(".guide-trigger")).toBeFocused();
+  await expect(page.locator("header [data-guide-state]")).toContainText("Luma Crest");
   const screenshots = process.env.EXAM_SCREENSHOTS;
   if (screenshots) await page.screenshot({ path: screenshots + "/exam-goals-mobile.png", fullPage: true });
   await page.getByRole("button", { name: "Edit goal" }).click();
@@ -59,6 +64,7 @@ test("private examination goals survive reload and support versioned edits", asy
   await expect(savedGoal.getByText(/\b60 minutes per study day$/)).toBeVisible();
   await page.getByRole("button", { name: "Preview study plan" }).click();
   await expect(page.getByText(/scheduled minutes across/)).toBeVisible();
+  await expect(page.locator('[aria-label="Study plan preview"] [data-guide-state]')).toContainText("Luma Crest");
   await expect(page.getByText(/Final topic review/)).toBeVisible();
   if (screenshots) await page.screenshot({ path: screenshots + "/study-plan-mobile.png", fullPage: true });
   await page.getByRole("button", { name: "Open study checklist" }).click();
