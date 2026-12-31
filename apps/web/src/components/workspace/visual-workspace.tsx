@@ -48,6 +48,16 @@ export function VisualWorkspace() {
   const [step, setStep] = useState(0);
   const [zoom, setZoom] = useState(100);
   const viewport = useRef<HTMLElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const navigating = useRef(false);
+  function changeStep(next: number) {
+    navigating.current = true;
+    setStep(next);
+  }
+  useEffect(() => {
+    if (navigating.current) stepHeading.current?.focus();
+    navigating.current = false;
+  }, [step]);
 
   function openBoard(row: SavedVisual) {
     setOpened(row);
@@ -185,9 +195,9 @@ export function VisualWorkspace() {
     </section>}
     {scene && active && <section className="surface grid gap-4 p-5 sm:p-7" aria-labelledby="visual-step-title">
       <p className="study-kicker">{opened?.title ?? topics.find(([id]) => id === topic)?.[1]}</p>
-      <h2 id="visual-step-title" className="text-2xl font-bold">{active.title}</h2>
-      <p>{active.description}</p>
-      <section id="diagram" ref={viewport} tabIndex={0} aria-label="Visual whiteboard"
+      <h2 ref={stepHeading} tabIndex={-1} id="visual-step-title" className="text-2xl font-bold">{active.title}</h2>
+      <p id="visual-description">{active.description}</p>
+      <section id="diagram" ref={viewport} tabIndex={0} aria-label="Visual whiteboard" aria-describedby="visual-description"
         className="min-w-0 max-w-full overflow-auto overscroll-contain scroll-mt-24 rounded-lg border border-border focus-visible:outline focus-visible:outline-primary">
         <section className="grid gap-4 p-4" style={{ width: zoom + "%", "--board-scale": zoom / 100 } as React.CSSProperties }>
           {active.blocks.map((block, index) => <SceneBlock key={index} block={block} />)}
@@ -205,9 +215,9 @@ export function VisualWorkspace() {
         <button className="control" onClick={resetView}>Reset view</button>
       </nav>
       <nav className="flex flex-wrap items-center gap-3" aria-label="Visual explanation steps">
-        <button className="control" disabled={step === 0} onClick={() => setStep(step - 1)}>Previous step</button>
+        <button className="control" disabled={step === 0} onClick={() => changeStep(step - 1)}>Previous step</button>
         <p role="status">Step {step + 1} of {scene.steps.length}</p>
-        <button className="control" disabled={step === scene.steps.length - 1} onClick={() => setStep(step + 1)}>Next step</button>
+        <button className="control" disabled={step === scene.steps.length - 1} onClick={() => changeStep(step + 1)}>Next step</button>
       </nav>
       <StepAnnotations key={opened?.id ?? topic} step={step} />
     </section>}

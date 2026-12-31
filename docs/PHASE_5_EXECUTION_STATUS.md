@@ -1,5 +1,18 @@
 # Phase 5 execution status
 
+## Phase 5H conditional closeout · latest disposition
+
+Owner review only. One controlled signed rerun passed 22/24 (exit 1), including the previously failing source-link case. A premature goal-preview assertion was corrected in apps/web/tests/integration/exams.spec.ts. Goal and timed mock passed together (exit 0). The cited-page tutor timeout passed separately (exit 0), cause unresolved. Keep original 23/24 failure, isolated pass and all earlier results separate. No clean full-suite claim. No runtime changes during closeout.
+
+[Evidence](phase-5h/15_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md) · [Timing proposal only](phase-5h/21_EXAMINATION_TIMING_ACCOMMODATION_DESIGN.md) · [Roadmap reconciliation](phase-5h/18_PHASE_5I_IMPLEMENTATION_HANDOVER.md). Remaining order after owner review is 5G.4 → 5G.5 → 5G.6 → 5G.7 → finish 5H → 5I. No subsequent milestone started. H10, manual AT, devices, other engines, comprehensive WCAG, performance, DV01–DV14 and Phase 4 handback remain open. Production and real pilot NO-GO.
+
+## Phase 5H owner review
+
+[Engineering review](phase-5h/PHASE_5H_REPORT.md) and [criterion dispositions](phase-5h/02_WCAG_22_REQUIREMENT_TRACEABILITY_MATRIX.md) apply to the local changes over f14a2bf. Keyboard, guide reflow, status and timed navigation corrections under review. No full accessibility acceptance. Timing adjustment fails the current range. Owner authorized separate server-enforced accommodation design for later review only. No deadline changes. Physical AT, device coverage, remaining manual review and previous performance obligations stay open. No 5I implementation. DV01–DV14 and Phase 4 handback remain open. Production and real pilot NO-GO.
+
+
+Full runs 362 backend and 44 standalone passed (exit 0), signed 23 passed and 1 failed (exit 1). Draft source-link timeout passed isolated (exit 0), cause unresolved. Focused 10 + 7 overlap. Historical 429 retained separately.
+
 ## Phase 5G.3 mandatory remediation
 
 Ready for draft PR preparation at the owner review checkpoint. Five remediation areas have local engineering evidence. The current complete suites passed 429 tests. This does not establish live model quality, hosted CI for this revision or operational acceptance. DV01–DV14 and the Phase 4 handback remain open. Production and real-pilot readiness remain NO-GO. No Phase 5H or 5I implementation.

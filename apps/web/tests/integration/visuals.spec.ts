@@ -10,7 +10,9 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   await expect(page.getByText("Your learner account is active.")).toBeVisible();
   await page.goto("/visuals");
   await expect(page.getByRole("heading", { name: "Relate voltage, current and resistance" })).toBeVisible();
-  await page.getByRole("button", { name: "Next step" }).click();
+  await page.getByRole("button", { name: "Next step" }).press("Enter");
+  await expect(page.locator("#visual-step-title")).toBeFocused();
+  await expect(page.locator("#diagram")).toHaveAccessibleDescription(/.+/);
   await expect(page.getByRole("heading", { name: "Read the slope" })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Current (A)" })).toBeVisible();
   await expect(page.getByRole("table").getByRole("row").last()).toHaveText(/3\s*6/);
@@ -19,7 +21,9 @@ test("reviewed visuals use the authenticated gateway and expose chart data", asy
   await annotation.fill("<script>My gradient note</script>");
   await page.getByRole("button", { name: "Previous step" }).click();
   await expect(annotation).toHaveValue("");
-  await page.getByRole("button", { name: "Next step" }).click();
+  await page.getByRole("button", { name: "Next step" }).press("Enter");
+  await expect(page.locator("#visual-step-title")).toBeFocused();
+  await expect(page.locator("#diagram")).toHaveAccessibleDescription(/.+/);
   await expect(annotation).toHaveValue("<script>My gradient note</script>");
   const graph = page.getByRole("button", { name: "Trace graph" });
   await expect(graph).toBeVisible();

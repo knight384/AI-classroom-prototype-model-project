@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { catalog, digest } from "@/lib/guides.generated";
 import { stopVoice } from "@/lib/voice";
@@ -42,6 +42,16 @@ export function GuidePicker({ current, apply }: {
   const [filter, setFilter] = useState("");
   const [group, setGroup] = useState("");
   const [page, move] = useState(0);
+  const paging = useRef(false);
+  function changePage(next: number) {
+    paging.current = true;
+    move(next);
+  }
+  useEffect(() => {
+    if (!paging.current) return;
+    paging.current = false;
+    dialog.current?.querySelector<HTMLInputElement>(".guide-grid input")?.focus();
+  }, [page]);
   const chosen = index.get(preview);
   const matches = entries.filter(item => (!group || item.collection === group)
     && (!filter || item.style === filter)
@@ -53,6 +63,7 @@ export function GuidePicker({ current, apply }: {
     search(""); setFilter(""); setGroup("");
     move(current ? Math.floor(entries.indexOf(current) / size) : 0);
     dialog.current?.showModal();
+    dialog.current?.querySelector("h2")?.focus();
     void valid().then(setReady, () => setReady(false));
   }
   function commit(next?: Entry) {
@@ -72,8 +83,8 @@ export function GuidePicker({ current, apply }: {
       <div className="guide-body">
         <header>
           <p className="text-sm font-semibold text-primary">Current · {current?.name ?? "Role defaults"}</p>
-          <h2 id="guide-title" className="text-2xl font-bold">Choose a study guide</h2>
-          <p className="text-sm text-muted-foreground">Fictional AI guides change presentation only. Answers, grading and progress stay the same.</p>
+          <h2 tabIndex={-1} id="guide-title" className="text-2xl font-bold">Choose a study guide</h2>
+          <p className="text-sm text-muted-foreground">Guides change how the AI tutor explains. Switching keeps your work and grades.</p>
         </header>
         {ready === undefined ? <p role="status">Checking guides…</p> : !ready ?
           <p role="alert">Guides unavailable. Continue with classroom roles.</p> : <>
@@ -102,9 +113,9 @@ export function GuidePicker({ current, apply }: {
             {!matches.length && <p role="status">No matching guides. Change your search or style.</p>}
           </fieldset>
           {matches.length > size && <div className="flex flex-wrap items-center justify-between gap-2">
-            <button className="control" disabled={!page} onClick={() => move(page - 1)}>Previous</button>
-            <span>Page {page + 1} of {Math.ceil(matches.length / size)}</span>
-            <button className="control" disabled={(page + 1) * size >= matches.length} onClick={() => move(page + 1)}>Next</button>
+            <button className="control" disabled={!page} onClick={() => changePage(page - 1)}>Previous</button>
+            <span aria-live="polite" aria-atomic="true">Page {page + 1} of {Math.ceil(matches.length / size)}</span>
+            <button className="control" disabled={(page + 1) * size >= matches.length} onClick={() => changePage(page + 1)}>Next</button>
           </div>}
           <p role="status">{chosen ? "Preview · " + chosen.name + " — " + chosen.description : "Select a guide to preview."}</p>
           <details><summary className="cursor-pointer text-primary">Planned teaching capabilities</summary>

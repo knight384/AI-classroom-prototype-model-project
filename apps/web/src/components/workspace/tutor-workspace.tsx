@@ -205,7 +205,12 @@ export function TutorWorkspace() {
       retry.current = null;
       throw new StudyRequestError(503, "The tutor could not complete this answer. You can ask again.");
     }
-    return tutorApi.read(id, signal);
+    const answer = await tutorApi.read(id, signal);
+    const latest = answer.turns.at(-1);
+    if (!signal.aborted && latest && !latest.withdrawn) {
+      setNotice("New reply from " + attribution(latest.guide) + ". Review the latest answer below.");
+    }
+    return answer;
   }
 
   function open(id: string) {
@@ -274,8 +279,8 @@ export function TutorWorkspace() {
       <p className="font-semibold" aria-live="polite">{attribution(guide)}</p>
       <p className="text-sm text-muted-foreground">{guide?.description ?? "Choose a guide for a teaching style or continue with the standard tutor."}</p>
     </section>
-    {activity && <p role="status">{waiting && waiting + " · "}{activity}</p>}
-    {notice && <p role="status">{notice}</p>}
+    <div role="status" aria-atomic="true" className="empty:sr-only">{activity
+      ? (waiting ? waiting + " · " : "") + activity : notice}</div>
     {waiting && <button type="button" className="control justify-self-start" onClick={() => {
       operation.current?.abort();
       operation.current = null;
