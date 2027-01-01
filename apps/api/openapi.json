@@ -1,6 +1,63 @@
 {
   "components": {
     "schemas": {
+      "AdjustedExamSetup": {
+        "additionalProperties": false,
+        "properties": {
+          "difficulty": {
+            "enum": [
+              "foundation",
+              "applied",
+              "mixed"
+            ],
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 900.0,
+            "minimum": 5.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "mode": {
+            "const": "adjusted",
+            "title": "Mode",
+            "type": "string"
+          },
+          "policy_version": {
+            "minimum": 1.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "questions": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Questions",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topics",
+          "difficulty",
+          "questions",
+          "minutes",
+          "mode",
+          "policy_version"
+        ],
+        "title": "AdjustedExamSetup",
+        "type": "object"
+      },
       "CardChange": {
         "additionalProperties": false,
         "properties": {
@@ -1790,7 +1847,18 @@
             "type": "string"
           },
           "setup": {
-            "$ref": "#/components/schemas/MockExamSetup"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MockExamSetup"
+              },
+              {
+                "$ref": "#/components/schemas/StandardExamSetup"
+              },
+              {
+                "$ref": "#/components/schemas/AdjustedExamSetup"
+              }
+            ],
+            "title": "Setup"
           },
           "started_at": {
             "format": "date-time",
@@ -1957,7 +2025,18 @@
             "type": "integer"
           },
           "setup": {
-            "$ref": "#/components/schemas/MockExamSetup"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MockExamSetup"
+              },
+              {
+                "$ref": "#/components/schemas/StandardExamSetup"
+              },
+              {
+                "$ref": "#/components/schemas/AdjustedExamSetup"
+              }
+            ],
+            "title": "Setup"
           },
           "started_at": {
             "format": "date-time",
@@ -3136,6 +3215,63 @@
         "title": "Shot",
         "type": "object"
       },
+      "StandardExamSetup": {
+        "additionalProperties": false,
+        "properties": {
+          "difficulty": {
+            "enum": [
+              "foundation",
+              "applied",
+              "mixed"
+            ],
+            "title": "Difficulty",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 90.0,
+            "minimum": 5.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "mode": {
+            "const": "standard",
+            "title": "Mode",
+            "type": "string"
+          },
+          "policy_version": {
+            "minimum": 1.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "questions": {
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Questions",
+            "type": "integer"
+          },
+          "topics": {
+            "items": {
+              "maxLength": 64,
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "topics",
+          "difficulty",
+          "questions",
+          "minutes",
+          "mode",
+          "policy_version"
+        ],
+        "title": "StandardExamSetup",
+        "type": "object"
+      },
       "StudyDocumentView": {
         "additionalProperties": false,
         "properties": {
@@ -3411,6 +3547,34 @@
           "event"
         ],
         "title": "TimelineEntry",
+        "type": "object"
+      },
+      "TimingPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "adjusted_max_minutes": {
+            "readOnly": true,
+            "title": "Adjusted Max Minutes",
+            "type": "integer"
+          },
+          "default_minutes": {
+            "maximum": 90.0,
+            "minimum": 5.0,
+            "title": "Default Minutes",
+            "type": "integer"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "default_minutes",
+          "adjusted_max_minutes"
+        ],
+        "title": "TimingPolicy",
         "type": "object"
       },
       "TopicNoteSource": {
@@ -7783,7 +7947,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MockExamSetup"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/MockExamSetup"
+                  },
+                  {
+                    "$ref": "#/components/schemas/StandardExamSetup"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AdjustedExamSetup"
+                  }
+                ],
+                "title": "Body"
               }
             }
           },
@@ -7817,6 +7992,29 @@
           }
         ],
         "summary": "Start Mock Exam"
+      }
+    },
+    "/v1/study/mock-exams/timing": {
+      "get": {
+        "operationId": "timing_policy_v1_study_mock_exams_timing_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimingPolicy"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Timing Policy"
       }
     },
     "/v1/study/mock-exams/{identifier}": {

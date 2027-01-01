@@ -6,7 +6,7 @@ import { GuidePicker, GuideContext } from "./guide-picker";
 import { usePreferences } from "./preferences";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { LogoutForm } from "@/components/auth-form";
 
@@ -39,6 +39,23 @@ export function WorkspaceShell({ children, initialTheme, scope }: { children: Re
   const {guide,settings,update,controls,ended} = usePreferences(scope);
   const textOnly = settings.text_only;
   const path = usePathname();
+  const account = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    // WebKit can blur the summary to body before an internal button click.
+    // Dismiss only when an outside target actually receives input.
+    function dismiss(event: Event) {
+      const menu = account.current;
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    }
+    document.addEventListener("pointerdown", dismiss, true);
+    document.addEventListener("focusin", dismiss, true);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss, true);
+      document.removeEventListener("focusin", dismiss, true);
+    };
+  }, []);
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerTrigger = useRef<HTMLButtonElement>(null);
   const [collapsed, setCollapsed] = useState(false);
@@ -98,9 +115,7 @@ export function WorkspaceShell({ children, initialTheme, scope }: { children: Re
           <span className="hidden text-sm font-semibold text-muted-foreground lg:block">{current?.label ?? "Learning workspace"}</span>
           {!ended && path !== "/account" && <GuidePicker current={guide} apply={item =>
             update({guide:item ? {collection:item.collection,character:item.id} : null})} />}
-          <details key={path} onBlur={event => {
-            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-          }} className="relative ml-auto" onKeyDown={(event) => {
+          <details key={path} ref={account} className="relative ml-auto" onKeyDown={(event) => {
             if (event.key === "Escape" && event.currentTarget.open) {
               event.currentTarget.open = false;
               event.currentTarget.querySelector("summary")?.focus();

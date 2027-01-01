@@ -80,7 +80,21 @@ test("portable guide, silent restoration, missing device voice, account separati
   await signIn(page,learnerEmail);
   await open(page);
   await expect(panel(page)).toContainText("Saved guide · Tavi Reed");
-  await panel(page).getByText("Reset preferences").click();
+  const reset = panel(page).getByRole("button",{name:"Reset preferences"});
+  const confirm = page.getByRole("dialog",{name:"Reset guide preferences?"});
+  await reset.press("Enter");
+  await expect(confirm.getByRole("button",{name:"Cancel"})).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(reset).toBeFocused();
+  await expect(page.getByLabel("Text-only portraits")).toBeChecked();
+  await reset.press("Enter");
+  if (process.env.PREFERENCE_SCREENSHOTS) {
+    await page.screenshot({path:process.env.PREFERENCE_SCREENSHOTS+"/reset.png"});
+  }
+  await confirm.getByRole("button",{name:"Use defaults"}).press("Enter");
+  await expect(reset).toBeFocused();
+  await expect(page.getByLabel("Text-only portraits")).not.toBeChecked();
+  await expect(panel(page)).toContainText("Saved guide · Tavi Reed");
   await save(page).click();
   await expect(panel(page)).toContainText("Saved guide · Role defaults");
   await page.reload();
@@ -102,7 +116,7 @@ test("concurrent tabs protect dirty edits and synchronize clean tabs",async ({pa
   const stale=tab.waitForResponse(r=>r.url().endsWith(endpoint) && r.request().method()==="POST");
   await save(tab).click();
   expect((await stale).status()).toBe(409);
-  await expect(panel(tab)).toContainText("Preferences changed");
+  await expect(panel(tab).getByRole("status")).toContainText("Preferences changed");
   await shot(tab,"conflict");
   await panel(tab).getByRole("button",{name:"Reload saved preferences"}).click();
   await expect(tab.getByLabel("Text-only portraits")).toBeChecked();
@@ -217,6 +231,7 @@ test("independent browser profile restores across routes without enabling timed 
     await desktop.getByLabel("Ohm's law",{exact:true}).check();
     await desktop.getByLabel("Question count").fill("2");
     await desktop.getByRole("button",{name:"Start timed exam"}).click();
+    await desktop.getByRole("button",{name:"Confirm start"}).click();
     await expect(desktop.getByRole("timer")).toBeVisible();
     await desktop.reload();
     await desktop.getByRole("button",{name:"Resume exam"}).click();
@@ -228,4 +243,20 @@ test("independent browser profile restores across routes without enabling timed 
   } finally {
     await other.close();
   }
+});
+
+test("an internal pointer action survives summary blur and an outside action dismisses settings", async ({page,learnerEmail})=>{
+  await signIn(page,learnerEmail);
+  await open(page);
+  await page.getByLabel("Text-only portraits").check();
+  await menu(page).focus();
+  // WebKit moves focus to body on pointer down before dispatching click.
+  await save(page).evaluate(button=>button.addEventListener("mousedown", event=>{
+    event.preventDefault();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  },{once:true}));
+  await save(page).click();
+  await expect(panel(page).getByRole("status")).toHaveText("Preferences saved.");
+  await page.getByRole("heading",{name:"Account",exact:true}).click();
+  await expect(panel(page)).not.toBeVisible();
 });

@@ -6,7 +6,7 @@ from math import ceil
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from pydantic import Field
+from pydantic import Field, computed_field
 from sqlalchemy import JSON, ForeignKey, Index, String, UniqueConstraint, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
@@ -26,11 +26,44 @@ from classroom.storage.repository import Repository, as_utc, now
 FinalState = Literal["submitted", "expired"]
 
 
-class MockExamSetup(DomainModel):
+class TimingPolicy(DomainModel):
+    version: Annotated[int, Field(ge=1, strict=True)]
+    default_minutes: Annotated[int, Field(ge=5, le=90, strict=True)]
+
+    @computed_field
+    @property
+    def adjusted_max_minutes(self) -> int:
+        return max(90, 10 * self.default_minutes)
+
+
+# Bump the version whenever the default or adjustment rules change.
+TIMING_POLICY = TimingPolicy(version=1, default_minutes=15)
+
+
+class ExamSelection(DomainModel):
     topics: Annotated[tuple[ConceptIdentifier, ...], Field(min_length=1, max_length=3)]
     difficulty: Difficulty
     questions: Annotated[int, Field(ge=1, le=12, strict=True)]
+
+
+class MockExamSetup(ExamSelection):
+    # Preserve the original serialized shape and command digest.
     minutes: Annotated[int, Field(ge=5, le=90, strict=True)]
+
+
+class StandardExamSetup(MockExamSetup):
+    mode: Literal["standard"]
+    policy_version: Annotated[int, Field(ge=1, strict=True)]
+
+
+class AdjustedExamSetup(ExamSelection):
+    # Historical reads and exact replays must not depend on today's policy.
+    minutes: Annotated[int, Field(ge=5, le=900, strict=True)]
+    mode: Literal["adjusted"]
+    policy_version: Annotated[int, Field(ge=1, strict=True)]
+
+
+ExamSetup = MockExamSetup | StandardExamSetup | AdjustedExamSetup
 
 
 class MockAnswerCommand(DomainModel):
@@ -40,7 +73,7 @@ class MockAnswerCommand(DomainModel):
 
 class MockExamBrief(DomainModel):
     id: UUID
-    setup: MockExamSetup
+    setup: ExamSetup
     status: Literal["active", "submitted", "expired"]
     started_at: datetime
     deadline: datetime
@@ -113,7 +146,7 @@ def expire(row: MockAttempt, stamp: datetime) -> None:
 def brief(row: MockAttempt) -> MockExamBrief:
     return MockExamBrief(
         id=row.id,
-        setup=MockExamSetup.model_validate(row.setup),
+        setup=row.setup,
         status=row.state or "active",
         started_at=as_utc(row.started_at),
         deadline=as_utc(row.deadline),
@@ -212,7 +245,7 @@ class MockExamRepository(Repository):
                 result.append(brief(row))
             return tuple(result)
 
-    async def start(self, owner: UUID, command: str, setup: MockExamSetup) -> MockExamView:
+    async def start(self, owner: UUID, command: str, setup: ExamSetup) -> MockExamView:
         digest = sha256(setup.model_dump_json().encode()).hexdigest()
         async with self._owned_write(owner) as (session, learner):
             if learner.account_status != "active":
@@ -225,6 +258,12 @@ class MockExamRepository(Repository):
                 stamp = now()
                 expire(prior, stamp)
                 return view(prior, stamp)
+            if isinstance(setup, (StandardExamSetup, AdjustedExamSetup)):
+                policy = TIMING_POLICY
+                if setup.policy_version != policy.version:
+                    raise StorageError(StorageCode.CONFLICT)
+                if setup.minutes > policy.adjusted_max_minutes:
+                    raise StorageError(StorageCode.INVALID_INPUT)
             existing = tuple(await session.scalars(query.limit(100)))
             if len(existing) >= 100:
                 raise StorageError(StorageCode.CONFLICT)

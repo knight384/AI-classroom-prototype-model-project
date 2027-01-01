@@ -1,5 +1,21 @@
 # Phase 5 execution status
 
+## Phase 5H examination timing · final owner review
+
+The owner accepted the earlier local corrections and authorized the [timing implementation](phase-5h/21_EXAMINATION_TIMING_ACCOMMODATION_DESIGN.md). Standard 5–90 and universal pre-start adjustment through ten times the default are implemented. Untimed flashcard practice stays separate. H10 automated adjustment and integrity checks passed. H10 manual acceptance and overall T12 remain open.
+
+**456 local regression passes** on 8007e97 plus the preserved working tree. Backend 371 (SQLite and PostgreSQL), standalone Chromium 49 and signed Chromium 36. All three exited 0 with no failures or skips. One browser worker, sequential suites, synthetic learners and loopback services. Preserve the historical 448 and all unsuccessful runs separately.
+
+See the [engineering inventory](phase-5h/PHASE_5H_REPORT.md), [verification ledger](phase-5h/15_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md) and [manual exam procedure](phase-5h/10_FLASHCARD_AND_EXAMINATION_ACCESSIBILITY.md). No migration. No WCAG conformance claim. Manual AT, physical devices, long-session timing, visual review, external permissions and prior release gates remain open. Preserve the observed 1.18 MB heap growth for Phase 5I investigation without assuming a leak. Phase 4 handback and DV01–DV14 remain open. One graph worker per database. No Phase 5I or Phase 6 start. Production and real pilot NO-GO.
+
+## Historical checkpoint before timing authorization
+
+## Phase 5H final engineering review after PR 50
+
+[Report](phase-5h/PHASE_5H_REPORT.md) · [H01–H14 and T12](phase-5h/02_WCAG_22_REQUIREMENT_TRACEABILITY_MATRIX.md) · [test ledger](phase-5h/15_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md) · [timing decision](phase-5h/21_EXAMINATION_TIMING_ACCOMMODATION_DESIGN.md) · [handover](phase-5h/18_PHASE_5I_IMPLEMENTATION_HANDOVER.md)
+
+At 8007e97 plus uncommitted fixes, local regression passed 366 backend, 49 standalone and 33 signed (448, exit 0 each). Keyboard filtering, reset confirmation and WebKit account dismissal corrected. Keep prior 446 and all failures separate. Independent engine checks are focused. T12 partial, H10 outstanding. Standard 5–90 unchanged. No comprehensive WCAG, physical AT, device, performance, rights or release acceptance. Hold for owner review. One graph worker per database. Phase 4 handback and DV01–DV14 remain open. No automatic 5I or Phase 6. Production and real pilot NO-GO.
+
 ## Phase 5G.7 · owner review
 
 [Engineering report](phase-5g7/PHASE_5G7_REPORT.md) · [T11 matrix](phase-5g7/15_MANDATORY_ACCEPTANCE_TRACEABILITY_MATRIX.md) · [regression ledger](phase-5g7/14_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md) · [resource measurements](phase-5g7/13_PERFORMANCE_AND_RESOURCE_VERIFICATION.md)

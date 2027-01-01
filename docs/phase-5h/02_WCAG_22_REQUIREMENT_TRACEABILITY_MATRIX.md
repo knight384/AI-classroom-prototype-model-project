@@ -1,5 +1,15 @@
 # Phase 5H requirements and audit protocol
 
+## H10 · updated disposition
+
+**Focused cross-engine evidence.** The signed adjusted timing case passed in WebKit (1, exit 0) and host Firefox (1, exit 0). The initial sandbox Firefox attempt failed at launch before navigation (1 failed, exit 1, InstallerPrefs registry error followed by process exit 3221225477). The same case ran unchanged on the host. These checks overlap Chromium coverage and do not establish full engine or device acceptance.
+
+**Implemented and locally verified, partial acceptance.** [WCAG 2.2.1 Adjust](https://www.w3.org/TR/WCAG22/#timing-adjustable) requires the user to adjust the limit before encountering it over a wide range reaching at least ten times the default. The [policy](21_EXAMINATION_TIMING_ACCOMMODATION_DESIGN.md) offers every whole minute from 5 through 150 before the 15-minute default clock can begin. A changed default of 20 reaches 200. There is no reliance on practice equivalence, a timing exception or an extension after start.
+
+Signed Chromium checked keyboard selection, inline invalid state, confirmation cancellation and restored focus, 200% root text at 390 CSS pixels, start, saved deadline and resume with an altered client clock. Server tests cover boundary validation, authorization, sealed answers, restart and expiry. Manual assistive technology, actual touch, native zoom, long-session announcements and all other applicable time limits still require review. T12 and comprehensive WCAG acceptance remain open.
+
+## Historical record before the timing implementation
+
 Defined before remediation. Use the [W3C WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) as the normative source. These checks target Level A and AA, without declaring conformance.
 
 | ID · brief | Criterion and original learner outcome | Planned verification |
@@ -58,3 +68,31 @@ The [bounded regression run](15_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.m
 | 5I performance | Matched percentiles, INP, retained memory, layout and earlier regressions. No acceptance by sample. |
 
 Use the [manual protocol](12_CROSS_BROWSER_AND_DEVICE_VERIFICATION.md). Timing and product corrections stay explicit prerequisites, not automatic 5I deferrals.
+
+## Final 5H review · PR 50 baseline
+
+This is an engineering sample against [WCAG 2.2](https://www.w3.org/TR/WCAG22/). Completed means the specified local check ran, not that every criterion or user journey conforms. Earlier rows remain a dated baseline. The following disposition supersedes their browser availability and G.4–7 assumptions.
+
+| IDs | Local result | Remaining acceptance |
+|---|---|---|
+| H01 | Completed. 15 page modules and 18 browser variants including dynamic practice | Anonymous and active owner states sampled. Recovery links and all combinations of account state require manual review |
+| H02 | Completed geometry sweep, partial reflow acceptance. 432 observations in [03](03_RESPONSIVE_LAYOUT_AND_REFLOW_REMEDIATION.md) | Software keyboard, long sources and broader interactive zoom |
+| H03 | Partial. Keyboard search, Escape, trigger focus and disclosure dismissal verified | Target spacing, full focus order, obscuration on real devices |
+| H04 | Partial. Native controls and reset description, conflict status, browser trees | Screen-reader announcements and form recovery |
+| H05 | Partial. Token checks and redundant text labels | Visual contrast across every state and actual high-contrast systems |
+| H06 | Completed keyboard previews for all seven and filtered-choice guard | T12 physical and AT review incomplete. Artwork admission blocked by rights |
+| H07–09 | Partial. Signed material, note, visual, card and plan tests plus [narration](11_REDUCED_MOTION_AND_NARRATION_ACCESSIBILITY.md) | Document meaning, math and nonvisual board equivalence need human review |
+| H10 | Outstanding. Existing range does not satisfy adjustment option | [Policy and implementation](21_EXAMINATION_TIMING_ACCOMMODATION_DESIGN.md) blocked on explicit approval and subsequent tests |
+| H11 | Partial. Synthetic sources and real muted Edge events | Physical audio, permission and AT coexistence |
+| H12 | Local API, gateway and owner checks in [15](15_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md) | Live provider, independent security and privacy gates open |
+| H13 | Independent Firefox and WebKit settings paths completed, cross-device acceptance partial | Real mobile and AT lab evidence blocked by equipment |
+| H14 | Bounded sample only | Comprehensive performance deferred to 5I, no budget waiver |
+
+### A and AA review boundaries
+
+* Perceivable. 1.1.1, 1.3.1–5 and 1.4.1–5, 1.4.10–13 need review of actual content order, orientation, field purpose, zoom, spacing, alternatives and transient UI. No new time-based video introduced. Do not assume blanket exemptions for 1.2.1–5 if media scope changes.
+* Operable. Review 2.1.1, 2.1.2, 2.1.4, 2.2.1–2, 2.3.1, 2.4.1–7 and 2.4.11, 2.5.1–4 and 2.5.7–8. Test aim targets against the [24 CSS pixel rule and exceptions](https://www.w3.org/TR/WCAG22/#target-size-minimum). A contained diagram must still expose text and keyboard controls. No assumption of an essential timer.
+* Understandable. Check language changes, predictability, consistent help, errors and prevention, redundant entry and authentication (3.1.1–2, 3.2.1–4 and 3.2.6, 3.3.1–4 and 3.3.7–8). Test password managers and recovery with the real provider separately.
+* Robust. 4.1.2 and 4.1.3 need platform AT verification of actual names, roles, values and status announcements, including withdrawal and asynchronous completion. DOM checks cannot certify the spoken output.
+
+Comprehensive WCAG acceptance remains outstanding. Preserve [DV01–DV14](../DEFERRED_VERIFICATION_REGISTER.md).

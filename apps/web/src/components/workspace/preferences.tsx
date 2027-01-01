@@ -35,6 +35,7 @@ export function usePreferences(scope?: string) {
   const [draft, setDraft] = useState<Partial<Settings>>({});
   const [phase, setPhase] = useState<Phase>("loading");
   const active = useRef<AbortController | null>(null);
+  const confirmation = useRef<HTMLDialogElement>(null);
   const closed = useRef(false);
   const key = useRef("");
   const channel = useRef<BroadcastChannel | null>(null);
@@ -163,6 +164,11 @@ export function usePreferences(scope?: string) {
     ended:"Session changed. Sign in again.",
   }[phase];
 
+  function resetDefaults() {
+    confirmation.current?.close();
+    if (!active.current && !closed.current) update(defaults);
+  }
+
   const controls = scope && <section className="grid gap-2 border-t border-border pt-3 text-sm" aria-label="Guide preferences">
     <p>Current guide · {guide?.name ?? "Role defaults"}</p>
     {saved && <p>Saved guide · {resolve(saved.settings.guide)?.name ?? "Role defaults"}</p>}
@@ -175,7 +181,21 @@ export function usePreferences(scope?: string) {
         onClick={()=>canSave && saved && void request({revision:saved.revision,settings})}>
         {phase==="failed" ? "Retry save" : "Save preferences"}
       </button>
-      <button type="button" className="control" aria-disabled={busy} onClick={()=>!busy && update(defaults)}>Reset preferences</button>
+      <button type="button" className="control" aria-disabled={busy} onClick={event=>{
+          if (busy) return;
+          event.currentTarget.focus();
+          confirmation.current?.showModal();
+        }}>Reset preferences</button>
+      <dialog ref={confirmation} aria-labelledby="reset-title" aria-describedby="reset-details"
+        className="surface m-auto max-h-[90dvh] w-[min(26rem,92vw)] overflow-auto p-5 text-foreground backdrop:bg-black/60"
+        onKeyDown={event=>{if (event.key==="Escape") event.stopPropagation();}}>
+        <h2 id="reset-title" className="text-lg font-bold">Reset guide preferences?</h2>
+        <p id="reset-details" className="my-3">Replace local changes with the default guide, portrait and narration settings. Save separately to update your account.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="control" onClick={()=>confirmation.current?.close()}>Cancel</button>
+          <button type="button" className="action" disabled={busy} onClick={resetDefaults}>Use defaults</button>
+        </div>
+      </dialog>
       <button type="button" className="control" aria-disabled={busy} onClick={reload}>
         {phase==="loadingFailed" ? "Retry loading" : "Reload saved preferences"}
       </button>
