@@ -104,12 +104,12 @@ async def linked_turns(sessions, owner, data, *, seed=False, withdrawn=False):
             assert citation.text == turn.answer == expected_body
 
 
-async def exercise(stage, data, quiz):
+async def exercise(stage, data, quiz, *, expected_schema=SCHEMA):
     if stage == "reconcile" and data.get("candidate") and "receipt" in data:
         incomplete = data.copy()
         del incomplete["receipt"]
         try:
-            await exercise(stage, incomplete, quiz)
+            await exercise(stage, incomplete, quiz, expected_schema=expected_schema)
         except RuntimeError as error:
             if str(error) != "withdrawal reconciliation incomplete":
                 raise
@@ -127,7 +127,7 @@ async def exercise(stage, data, quiz):
         async with sessions() as session:
             assert (
                 await session.scalars(text("select version_num from alembic_version"))
-            ).all() == [SCHEMA]
+            ).all() == [expected_schema]
         if stage != "seed":
             assert (
                 await memory.get_epoch(owner) == 1

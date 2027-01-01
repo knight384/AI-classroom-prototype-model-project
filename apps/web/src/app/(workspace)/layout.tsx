@@ -16,5 +16,5 @@ export default async function WorkspaceLayout({ children }: { children: ReactNod
   if (!data?.claims.sub) redirect("/auth/login");
   const value = (await cookies()).get("classroom-theme")?.value;
   const scope = createHash("sha256").update(data.claims.sub).digest("hex");
-  return <WorkspaceShell key={scope} initialTheme={value === "dark" || value === "light" ? value : "system"}>{children}</WorkspaceShell>;
+  return <WorkspaceShell key={scope} scope={scope} initialTheme={value === "dark" || value === "light" ? value : "system"}>{children}</WorkspaceShell>;
 }

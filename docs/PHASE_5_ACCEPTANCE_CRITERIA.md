@@ -1,5 +1,13 @@
 # Phase 5 engineering acceptance
 
+## Phase 5G.7 · owner review
+
+[Engineering report](phase-5g7/PHASE_5G7_REPORT.md) · [T11 matrix](phase-5g7/15_MANDATORY_ACCEPTANCE_TRACEABILITY_MATRIX.md) · [regression ledger](phase-5g7/14_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md) · [resource measurements](phase-5g7/13_PERFORMANCE_AND_RESOURCE_VERIFICATION.md)
+
+Account-scoped preferences supersede session-only selection only after explicit Save. Require verified ownership, current registry eligibility, safe restoration, idempotent retries and stale-write rejection. Retain silent startup, active exam restrictions and independent educational history. Migration 0024 requires coordinated rollout.
+
+Full local suites recorded 366 backend, 48 standalone and 32 signed passes. A final mobile guide correction reduced observed reload shifts from 0.26722 to 0.02099. Overlapping reruns passed 5 signed and 16 standalone. T11 engineering evidence is conditional. Review the ledger before publication. Physical devices, real cross-device operation, assistive technology, comprehensive accessibility, performance, rights, Phase 4 verification handback and DV01–DV14 remain open. Keep one graph worker per database. Production and real pilot NO-GO. No start of final 5H, 5I or Phase 6. Earlier entries below retain their original checkpoint status.
+
 ## Phase 5G.6 engineering review
 
 [Implementation report](phase-5g6/PHASE_5G6_REPORT.md) · [J7 and T10](phase-5g6/15_T10_MANDATORY_ACCEPTANCE_TRACEABILITY.md) · [verification](phase-5g6/14_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md)

@@ -30,6 +30,8 @@ def test_cold_application_stages(tmp_path, monkeypatch, compact_root, candidate)
     from recovery_case import Config, command, exercise, run_database_task
     from restore_drill import cluster, snapshot
 
+    # Native rehearsal migrates the checkout. Pinned container archives still use 0023.
+    head = "0024_presentation_preferences"
     quiz = quiz_payload.__wrapped__()
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -57,9 +59,10 @@ from recovery_case import run_database_task, exercise
 import classroom.http.main as app
 assert pathlib.Path(app.__file__).resolve().is_relative_to(pathlib.Path.cwd())
 data,quiz=json.load(sys.stdin)
-run_database_task(exercise(sys.argv[1],data,quiz),postgres=True)
+run_database_task(exercise(sys.argv[1],data,quiz,expected_schema=sys.argv[2]),postgres=True)
 """,
                 stage,
+                head,
             ],
             cwd=prior / "apps/api",
             input=json.dumps([data, quiz]).encode(),
@@ -70,7 +73,8 @@ run_database_task(exercise(sys.argv[1],data,quiz),postgres=True)
 
     def step(name):
         return run_database_task(
-            exercise(name, json.loads(json.dumps(data)), quiz), postgres=True
+            exercise(name, json.loads(json.dumps(data)), quiz, expected_schema=head),
+            postgres=True,
         )
 
     src, target = tmp_path / "src", tmp_path / "target"

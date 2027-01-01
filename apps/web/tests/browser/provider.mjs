@@ -60,6 +60,11 @@ globalThis.fetch = async (input, init) => {
       return Response.json({ learner_id: subject, status: "active" });
     }
     if (new Headers(init?.headers ?? input?.headers).get("authorization")?.startsWith("Bearer ")) {
+      if (url.pathname === "/v1/me/preferences" && init?.method === "GET") {
+        return Response.json({ revision:null, unavailable:false, settings:{
+          version:1, guide:null, narration:true, text_only:false, speed:1, volume:10, voice:null, language:"en",
+        } });
+      }
       if (url.pathname === "/v1/topics") return Response.json([
         { id: "ohms-law", label: "Ohm's law", description: "Explore how voltage, current and resistance relate.", focus_concepts: ["current"], curriculum_version: "test" },
         { id: "electric-power", label: "Electric power", description: "Discover how a circuit transfers energy.", focus_concepts: ["power"], curriculum_version: "test" },

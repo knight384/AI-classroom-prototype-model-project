@@ -1,5 +1,6 @@
 "use client";
 
+import type { Settings as Preferences } from "./preferences";
 import { CurrentPortrait, useGuide } from "./guide-picker";
 
 import { createContext, useContext, useLayoutEffect, type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -13,16 +14,26 @@ import { browserVoice, localVoices, voiceId, profileFor, stopVoice, transcriptLi
 const noVoiceOnServer = () => false;
 const noCapabilityChanges = () => () => {};
 
-const defaults = { voice: "", speed: 1, volume: 1, enabled: true };
-type Settings = typeof defaults;
+type Settings = {voice:string; speed: Preferences["speed"]; volume:number; enabled:boolean};
+const defaults: Settings = { voice:"", speed:1, volume:1, enabled:true };
+type Choice = { id:string; device:SpeechSynthesisVoice };
+
+async function choice(device: SpeechSynthesisVoice): Promise<Choice> {
+  const bytes = new TextEncoder().encode(voiceId(device));
+  const digest = await crypto.subtle.digest("SHA-256",bytes);
+  return {device,id:Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("")};
+}
 const Speech = createContext({
   settings: defaults, update: (() => {}) as (change: Partial<Settings>) => void,
-  voices: [] as SpeechSynthesisVoice[], ended: false, withdrawn: false,
+  voices: [] as Choice[], ended: false, withdrawn: false,
 });
 
-export function SpeechProvider({children, path}: {children: ReactNode; path: string}) {
-  const [settings, setSettings] = useState(defaults);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+export function SpeechProvider({children, path, preferences, change, sessionEnded}: {
+  children: ReactNode; path: string; sessionEnded:boolean; preferences: Preferences; change: (patch:Partial<Preferences>)=>void;
+}) {
+  const settings: Settings = {voice:preferences.voice ?? "",speed:preferences.speed,
+    volume:preferences.volume/10,enabled:preferences.narration};
+  const [voices, setVoices] = useState<Choice[]>([]);
   const [ended, end] = useState(false);
   const [withdrawn, block] = useState(false);
   useLayoutEffect(() => {
@@ -30,23 +41,31 @@ export function SpeechProvider({children, path}: {children: ReactNode; path: str
       stopVoice();
       if (id === "session-ended") {
         end(true);
-        setSettings(defaults);
       } else block(true);
     });
     return () => { stopVoice(); unsubscribe(); };
   }, [path]);
   useEffect(() => {
     const synth = window.speechSynthesis;
-    const refresh = () => setVoices(window.SpeechSynthesisUtterance ? localVoices() : []);
+    let generation = 0;
+    const refresh = () => {
+      const token = ++generation;
+      const devices = window.SpeechSynthesisUtterance ? localVoices() : [];
+      void Promise.all(devices.map(choice)).then(result => {
+        if (token === generation) setVoices(result);
+      }, () => { if (token === generation) setVoices([]); });
+    };
     const timer = setTimeout(refresh, 0);
     synth?.addEventListener("voiceschanged", refresh);
-    return () => { clearTimeout(timer); synth?.removeEventListener("voiceschanged", refresh); };
+    return () => { generation++; clearTimeout(timer); synth?.removeEventListener("voiceschanged", refresh); };
   }, []);
-  function update(change: Partial<Settings>) {
-    stopVoice();
-    setSettings(current => ({...current, ...change}));
+  function update(patch: Partial<Settings>) {
+    if (patch.enabled !== undefined) change({narration:patch.enabled});
+    if (patch.voice !== undefined) change({voice:patch.voice || null});
+    if (patch.volume !== undefined) change({volume:Math.round(10*patch.volume)});
+    if (patch.speed !== undefined) change({speed:patch.speed});
   }
-  return <Speech.Provider value={{settings, voices, update, ended, withdrawn}}>
+  return <Speech.Provider value={{settings, voices, update, ended:ended || sessionEnded, withdrawn}}>
     {children}
   </Speech.Provider>;
 }
@@ -60,13 +79,13 @@ export function SpeechSettings() {
     <label>Device voice
       <select className="field w-full min-w-0" value={settings.voice} onChange={e => update({voice:e.target.value})}>
         <option value="">Automatic · English</option>
-        {settings.voice && !voices.some(v => voiceId(v) === settings.voice) &&
+        {settings.voice && !voices.some(v => v.id === settings.voice) &&
           <option value={settings.voice}>Selected voice unavailable</option>}
-        {voices.map((v,i) => <option key={i} value={voiceId(v)}>{v.name || "Device voice"} · {v.lang}</option>)}
+        {voices.map((v,i) => <option key={i} value={v.id}>{v.device.name || "Device voice"} · {v.device.lang}</option>)}
       </select>
     </label>
     <label>Playback speed
-      <select className="field w-full" value={settings.speed} onChange={e => update({speed:Number(e.target.value)})}>
+      <select className="field w-full" value={settings.speed} onChange={e => update({speed:Number(e.target.value) as Settings["speed"]})}>
         {[0.75,1,1.25,1.5].map(n => <option key={n} value={n}>{n}× guide pace</option>)}
       </select>
     </label>
@@ -170,7 +189,7 @@ function Playback({text, label, role}: NarrationProps) {
   const guide = useGuide();
   const profile = profileFor(guide);
   const {settings, voices} = useContext(Speech);
-  const chosen = settings.voice ? voices.find(v => voiceId(v) === settings.voice) : voices[0];
+  const chosen = settings.voice ? voices.find(v => v.id === settings.voice) : voices[0];
   const paused = voice.status === "paused";
   const active = voice.status === "active";
   const ready = chosen && profile && text.trim() && text.length <= 6000 && settings.volume > 0;
@@ -186,7 +205,7 @@ function Playback({text, label, role}: NarrationProps) {
     {(voice.busy || ready) && <button type="button" className="control" onClick={() => {
       if (voice.busy) return voice.cancel();
       if (ready) voice.connect(observe => browserVoice.narrate(text, observe, {
-        voice: voiceId(chosen), rate: profile[0]*settings.speed, pitch: profile[1], volume: settings.volume,
+        voice: voiceId(chosen.device), rate: profile[0]*settings.speed, pitch: profile[1], volume: settings.volume,
       }));
     }}>{voice.busy ? "Stop narration" : label}</button>}
     {(active || paused) && <button type="button" className="control" onClick={paused ? voice.resume : voice.pause}>

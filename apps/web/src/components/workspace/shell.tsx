@@ -3,7 +3,7 @@
 import { SpeechProvider, SpeechSettings } from "./voice-controls";
 import { PortraitMode, hasPortraits } from "./portrait";
 import { GuidePicker, GuideContext } from "./guide-picker";
-import type { ContextType } from "react";
+import { usePreferences } from "./preferences";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
@@ -35,9 +35,9 @@ const sections = [
   ] },
 ];
 
-export function WorkspaceShell({ children, initialTheme }: { children: ReactNode; initialTheme: Theme }) {
-  const [textOnly, setTextOnly] = useState(false);
-  const [guide, apply] = useState<ContextType<typeof GuideContext>>(undefined);
+export function WorkspaceShell({ children, initialTheme, scope }: { children: ReactNode; initialTheme: Theme; scope?:string }) {
+  const {guide,settings,update,controls,ended} = usePreferences(scope);
+  const textOnly = settings.text_only;
   const path = usePathname();
   const drawer = useRef<HTMLDialogElement>(null);
   const drawerTrigger = useRef<HTMLButtonElement>(null);
@@ -74,7 +74,7 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
   }
 
   return (
-    <SpeechProvider path={path}><PortraitMode.Provider value={{textOnly, toggle: () => setTextOnly(value => !value)}}>
+    <SpeechProvider sessionEnded={ended} path={path} preferences={settings} change={update}><PortraitMode.Provider value={{textOnly, toggle: () => update({text_only: !textOnly})}}>
     <div className="workspace" data-collapsed={collapsed}>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:m-2 action">Skip to content</a>
       <aside className="workspace-side p-4">
@@ -96,7 +96,8 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
         <header className="workspace-head flex min-h-18 items-center justify-between gap-3 px-4 sm:px-8">
           <button ref={drawerTrigger} type="button" className="control mobile-menu" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}>Menu</button>
           <span className="hidden text-sm font-semibold text-muted-foreground lg:block">{current?.label ?? "Learning workspace"}</span>
-          {path !== "/account" && <GuidePicker current={guide} apply={apply} />}
+          {!ended && path !== "/account" && <GuidePicker current={guide} apply={item =>
+            update({guide:item ? {collection:item.collection,character:item.id} : null})} />}
           <details key={path} onBlur={event => {
             if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
           }} className="relative ml-auto" onKeyDown={(event) => {
@@ -106,16 +107,17 @@ export function WorkspaceShell({ children, initialTheme }: { children: ReactNode
             }
           }}>
             <summary className="control cursor-pointer">Account menu</summary>
-            <div className="surface absolute right-0 z-20 mt-2 grid max-h-[65dvh] w-56 gap-3 overflow-y-auto p-4">
+            <div className="surface absolute right-0 z-20 mt-2 grid max-h-[65dvh] w-64 max-w-[calc(100vw-2rem)] gap-3 overflow-y-auto p-4">
               <p className="font-semibold">Appearance</p>
               {hasPortraits && <button type="button" className="control" aria-pressed={textOnly}
-                onClick={() => setTextOnly(value => !value)}>Text only</button>}
+                onClick={() => update({text_only: !textOnly})}>Text only</button>}
               <label className="grid gap-1 text-sm">Theme
                 <select className="field" value={theme} onChange={(event) => selectTheme(event.target.value as Theme)}>
                   <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
                 </select>
               </label>
-              <SpeechSettings />
+              {!ended && <SpeechSettings />}
+              {controls}
               {path !== "/account" && <LogoutForm />}
             </div>
           </details>

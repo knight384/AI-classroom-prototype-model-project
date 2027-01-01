@@ -1,3 +1,4 @@
+from hashlib import sha256
 from typing import Annotated
 from uuid import UUID
 
@@ -23,6 +24,7 @@ from classroom.http.account import AccountError, authenticated_principal, me
 from classroom.job_contracts import JobError, JobKind, JobState
 from classroom.storage.api_reads import ClassroomReads
 from classroom.storage.commands import ClassroomCommands
+from classroom.storage.preferences import PreferenceRepository, PreferenceUpdate, PreferenceView
 
 router = APIRouter(prefix="/v1")
 _ACCEPTED = {
@@ -163,3 +165,35 @@ async def cleanup(id: UUID, request: Request, response: Response, owner: Owner) 
         return CleanupView(operation_id=id, status="needs_retry")
     response.headers["Retry-After"] = "2"
     return CleanupView(operation_id=id, status="pending")
+
+
+Scope = Annotated[str, Header(alias="X-Preference-Scope", pattern="^[a-f0-9]{64}$")]
+
+
+def preferences(
+    request: Request, owner: Principal, scope: str, response: Response
+) -> PreferenceRepository:
+    # Stale tab guard only. The verified bearer always determines the row.
+    if scope != sha256(str(owner.learner_id).encode()).hexdigest():
+        raise AccountError(403, "session_changed", "Sign in again.")
+    response.headers["Cache-Control"] = "private, no-store"
+    return PreferenceRepository(request.app.state.classroom_sessions)
+
+
+@router.get("/me/preferences")
+async def read_preferences(
+    request: Request, response: Response, owner: Owner, scope: Scope
+) -> PreferenceView:
+    return await preferences(request, owner, scope, response).get(owner.learner_id)
+
+
+@router.post("/me/preferences")
+async def save_preferences(
+    request: Request,
+    response: Response,
+    owner: Owner,
+    scope: Scope,
+    key: Key,
+    body: PreferenceUpdate,
+) -> PreferenceView:
+    return await preferences(request, owner, scope, response).save(owner.learner_id, body, key)

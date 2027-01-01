@@ -212,7 +212,8 @@ html:has(.nav-drawer[open]) { overflow: hidden; }
 .guide-option:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .guide-dialog summary { padding-block: .625rem; }
 @media (max-width: 32rem) {
-  .guide-trigger { margin: 0; }
+  /* Keep the same header row when a saved guide replaces the default label. */
+  .guide-trigger { margin: 0; min-inline-size: min(100%, 8.5rem); }
   .workspace-head { gap: .5rem; }
   .guide-dialog footer { padding: .75rem; }
 }

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -45,7 +46,8 @@ export default async function AccountPage() {
     unavailable: "Account verification is temporarily unavailable.",
   };
   const theme = (await cookies()).get("classroom-theme")?.value;
-  return <WorkspaceShell initialTheme={theme === "light" || theme === "dark" ? theme : "system"}>
+  const scope = createHash("sha256").update(data.claims.sub).digest("hex");
+  return <WorkspaceShell key={scope} scope={status === "active" ? scope : undefined} initialTheme={theme === "light" || theme === "dark" ? theme : "system"}>
     <section className="surface grid max-w-xl justify-items-start gap-4 p-6 sm:p-8">
       <h1 className="text-3xl font-bold">Account</h1>
       {status === "active" && typeof data.claims.email === "string" &&
@@ -54,7 +56,7 @@ export default async function AccountPage() {
       {status === "active" && <Link className="control" href="/dashboard">Learning dashboard</Link>}
       <div className="grid gap-2 border-t border-border pt-4">
         <h2 className="text-xl font-bold">Preferences</h2>
-        <p>Open Account menu to change this browser’s theme. Choose your guide from the dashboard for this session.</p>
+        <p>Open Account menu to save your guide and narration settings. Theme stays on this browser.</p>
       </div>
       <LogoutForm />
     </section>
