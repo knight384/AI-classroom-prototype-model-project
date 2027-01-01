@@ -1,0 +1,9 @@
+# Privacy and data protection
+
+**R04, R12, R15.** Apply the [inventory](04_ASSET_AND_SENSITIVE_DATA_INVENTORY.md) to each processor and copy. Use synthetic data only until eligibility, consent, age requirements, processor terms, jurisdiction and purposes have independent approval.
+
+A/config.py:55–62 sets retention windows to zero by default. A/storage/study_retention.py conditionally expires conversations, notes and pending work. A/storage/study.py batches old documents. A/worker.py checks enabled retention when no tasks are active and schedules the next check after 60 seconds. Verify oldest pending age under continuous work. A configured setting alone does not prove completion. Obtain signed-off windows for each asset, trigger, exception, hold, backup expiry and deletion objective. Require a monitored sweep, bounded batches, retry and age-of-oldest evidence. Separate operational receipt retention from learner-visible content.
+
+Require verified HTTPS and database TLS with trusted endpoints outside local fixtures. Verify encrypted database, volumes, snapshots and exports independently. Private SQL storage is not proof of encryption. Keep signing, provider, storage and recovery keys separate with minimal roles, rotation rehearsals and audited emergency access. Protect local SQLite and checkpoint directories with OS permissions.
+
+Design verified export and closure with recent authentication, owner-bound scope, accessible formats, short-lived delivery and no hidden answers, foreign citations or internal job IDs. Track deletion by opaque receipt, fence generation, withdraw source-dependent derivatives, keep independent authored content according to policy and expire caches, previews and backup copies. Replay deletion obligations before restored data becomes accessible. Test two learners, an interrupted sweep and restore from an older snapshot. No production data examined.

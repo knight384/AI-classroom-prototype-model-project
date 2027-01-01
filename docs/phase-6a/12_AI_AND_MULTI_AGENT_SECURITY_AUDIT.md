@@ -1,0 +1,15 @@
+# AI and multi-agent security
+
+**R08–R11.** No paid calls. Treat prompts, tool-like text, uploaded materials, learner mistakes, character selections and model outputs as untrusted. Provider responses cannot grant access, start actions, select another owner or determine authoritative grades.
+
+| Flow | Current evidence | Verification obligation |
+|---|---|---|
+| Teacher and parallel Quiz Master/Classmate → join → interrupt → grade → Tracker | A/agents/prompts.py separates system instruction and JSON data. A/workflow/graph.py joins branches and routes collection to grade before analysis. A/domain/assessment.py and A/storage/assessment.py hold grading logic | Synthetic instruction-conflict fixtures, hidden-key projections, duplicate receipts and interruption replay. Preserve rubric and no extra commands on guide changes |
+| Tutor and document context | A/study_retrieval.py defines five sources, six results and 800-character segments. A/tutor.py maps citation indices to server excerpts and handles insufficient/conflicting evidence | Validate refusal when unsupported, current ownership and exact page mapping. A valid reference does not prove an answer true |
+| Notes, diagrams and flashcards | A/worker.py dispatches to separate jobs. A/storage/note_jobs.py, visuals.py, card_generation.py and A/visual_generation.py hold source and publication logic | Validate constrained outputs, explicit card acceptance and withdrawal before publication. No generated code execution |
+| Memory, revision and exam | A/storage/memory.py, card_reviews.py, mock_exams.py | Keep tentative inferences distinct from scored evidence. Preserve FSRS review separation, versioned timing policy, server deadlines and replay-safe results |
+| Preferences, voice and portraits | A/characters/teaching.py, W/components/workspace/voice-controls.tsx and portrait.tsx | Presentation never supplies authorization, grading keys or additional inference. Preserve text alternative and rights gates |
+
+A/config.py defaults to 30 s provider deadline, two retries, 512 output tokens and four concurrent slots. A/providers/gemini.py classifies transient errors, uses a semaphore, deadline and output clamp. A/config.py also permits five worker attempts by default. Parallel branches, per-call retries and job recovery can multiply consumption. Receipt counts are not token budgets. T/test_providers.py covers synthetic failure, cancellation and concurrency. No live adherence conclusion.
+
+For 6G estimate input plus maximum output across authorized branches before acceptance. Atomically reserve by owner, job, attempt and global window. Bind retries to the original reservation, charge actual usage once, conservatively account for missing provider usage and reconcile abandoned work. Require aggregate caps, deadline propagation, bounded context, global stop for new work and continued receipt reads. Keep prompt and model version metadata separate from private text. Verify two learners, parallel branches, replay, malformed citations, stale source and interrupted reconciliation using the synthetic provider. One graph worker per database.
