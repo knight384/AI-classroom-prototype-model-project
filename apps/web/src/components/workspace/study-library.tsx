@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 
 import { LoadingPanel } from "@/components/workspace/states";
 import { studyApi, StudyRequestError, type StudyDocument } from "@/lib/study-api";
@@ -77,6 +77,14 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
   const dialog = useRef<HTMLDialogElement>(null);
   const operation = useRef<AbortController | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const focusAfterDelete = useRef(false);
+
+  // A frame can run before React commits the row removal and re-enables the input.
+  useLayoutEffect(() => {
+    if (activity || !focusAfterDelete.current) return;
+    focusAfterDelete.current = false;
+    input.current?.focus();
+  }, [activity, documents]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -166,7 +174,7 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
       setSelected((current) => current?.id === document.id ? undefined : current);
       if (selected?.id === document.id) window.history.replaceState(null, "", "/study");
       setNotice("Document deleted.");
-      requestAnimationFrame(() => input.current?.focus());
+      focusAfterDelete.current = true;
     });
   }
 
