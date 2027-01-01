@@ -36,12 +36,14 @@ const content = {
   personalized: false, includes_targeted_retest: true, questions,
 };
 
-function session(expired = false, loginEmail) {
+function session(expired = false, loginEmail, recovery = false, age = 0) {
   const isolated = integrationDir && /^integration\+([0-9a-f-]{36})@example\.test$/.exec(loginEmail ?? "");
   const identity = isolated ? { ...user, id: isolated[1], email: loginEmail } : user;
   const iat = Math.floor(Date.now() / 1000);
   const exp = iat + (expired ? -10 : 3600);
-  const payload = encode({ sub: identity.id, ...(integrationDir ? {} : { email: identity.email }), aud: "authenticated", role: "authenticated", iss: issuer, iat, exp });
+  const payload = encode({ session_id: crypto.randomUUID(),
+    ...(loginEmail === "logout-failure@example.test" ? { simulatedLogoutFailure: true } : {}),
+    amr: [{ method: recovery ? "recovery" : "password", timestamp: iat - age }], sub: identity.id, ...(integrationDir ? {} : { email: identity.email }), aud: "authenticated", role: "authenticated", iss: issuer, iat, exp });
   const head = encode({ alg: "ES256", typ: "JWT", kid });
   const body = head + "." + payload;
   const signature = sign("sha256", Buffer.from(body), { key: privateKey, dsaEncoding: "ieee-p1363" });
@@ -128,18 +130,28 @@ globalThis.fetch = async (input, init) => {
     await new Promise((resolve) => setTimeout(resolve, 300));
     const body = JSON.parse(typeof init?.body === "string" ? init.body : "{}");
     if (url.searchParams.get("grant_type") === "pkce" &&
-        body.auth_code === "synthetic-email-code" && body.code_verifier) {
+        ["synthetic-email-code", "synthetic-old-code", "synthetic-wrong-intent"].includes(body.auth_code) && body.code_verifier) {
+      return Response.json(session(false, undefined, body.auth_code !== "synthetic-wrong-intent",
+        body.auth_code === "synthetic-old-code" ? 601 : 0));
+    }
+    if (url.searchParams.get("grant_type") === "refresh_token" && body.refresh_token === "synthetic-refresh") {
       return Response.json(session());
     }
     if (url.searchParams.get("grant_type") === "refresh_token" && body.refresh_token === "synthetic-expired-refresh") {
       return Response.json({ msg: "Synthetic session expired", error_code: "refresh_token_not_found" }, { status: 400 });
     }
-    if (body.password === "synthetic-success" || body.password === "synthetic-expired") {
+    if (body.password === "synthetic-success" || body.password === "new-synthetic-password" || body.password === "synthetic-expired") {
       return Response.json(session(body.password === "synthetic-expired", body.email));
     }
     return Response.json({ msg: "Synthetic invalid credentials", error_code: "invalid_credentials" }, { status: 400 });
   }
-  if (url.pathname.endsWith("/logout")) return new Response(null, { status: 204 });
+  if (url.pathname.endsWith("/logout")) {
+    const body = new Headers(init?.headers).get("authorization")?.split(".")[1];
+    if (body && JSON.parse(Buffer.from(body, "base64url").toString()).simulatedLogoutFailure) {
+      throw new TypeError("Synthetic logout offline");
+    }
+    return new Response(null, { status: 204 });
+  }
   if (url.pathname.endsWith("/signup")) return Response.json(user);
   if (url.pathname.endsWith("/recover")) return Response.json({});
   if (url.pathname.endsWith("/user") && init?.method === "PUT") return Response.json(user);

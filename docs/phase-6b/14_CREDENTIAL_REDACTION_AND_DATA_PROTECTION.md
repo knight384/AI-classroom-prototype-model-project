@@ -1,0 +1,5 @@
+# Credential protection
+
+Use server-managed HttpOnly cookies, fixed API targets and a publishable project key. W/lib/supabase.ts returns generic upstream error text and allowlisted error codes. A/http/main.py logs request metadata. Never add request payloads, headers, complete URLs, recovery flow data, token contents, subject IDs or learner material. The PKCE code necessarily arrives in the callback URL. Redirect immediately without carrying it forward. Verify edge query suppression before operation.
+
+New tests use synthetic identities and freshly generated test signing keys. Do not print cookies or full requests in assertions. Keep screenshots outside Git and exclude form values and private records. Browser traces can contain credentials even on error. Local verification disabled Playwright tracing. Review CI retention independently. A narrow pattern check is not a guarantee against secret leakage. Preserve deletion and ownership obligations in [6A privacy](../phase-6a/08_PRIVACY_AND_DATA_PROTECTION_REQUIREMENTS.md).

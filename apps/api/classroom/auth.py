@@ -41,6 +41,7 @@ class SupabaseVerifier:
         self._keys: dict[str, jwt.PyJWK] = {}
         self._expires = 0.0
         self._next_fetch = 0.0
+        self._fetch_failed = False
         self._lock = asyncio.Lock()
 
     async def _fetch(self) -> dict[str, jwt.PyJWK]:
@@ -93,11 +94,20 @@ class SupabaseVerifier:
                     self._next_fetch = now + 5
                     try:
                         self._keys = await self._fetch()
-                    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, jwt.PyJWTError):
+                    except (
+                        httpx.HTTPError,
+                        TimeoutError,
+                        ValueError,
+                        TypeError,
+                        RecursionError,
+                        jwt.PyJWTError,
+                    ):
+                        self._fetch_failed = True
                         raise AuthenticationUnavailable from None
+                    self._fetch_failed = False
                     self._expires = monotonic() + self._config.supabase_jwks_ttl_seconds
                     key = self._keys.get(kid)
-                elif now >= self._expires:
+                elif now >= self._expires or self._fetch_failed:
                     raise AuthenticationUnavailable
             if key is None or key.algorithm_name != alg:
                 raise InvalidAuthentication
@@ -126,6 +136,14 @@ class SupabaseVerifier:
                 audience=self._config.supabase_jwt_audience,
                 options={"require": ["iss", "aud", "exp", "sub", "role"]},
             )
+            # Recovery proof authorizes password replacement only, even on direct API calls.
+            methods = verified.get("amr", [])
+            if not isinstance(methods, list):
+                raise InvalidAuthentication
+            for entry in methods:
+                method = entry.get("method") if isinstance(entry, dict) else entry
+                if not isinstance(method, str) or not method or method == "recovery":
+                    raise InvalidAuthentication
             if (
                 verified["role"] != "authenticated"
                 or verified.get("is_anonymous", False) is not False
@@ -136,6 +154,9 @@ class SupabaseVerifier:
                 )
             ):
                 raise InvalidAuthentication
-            return Principal(UUID(verified["sub"]))
+            subject = UUID(verified["sub"])
+            if not subject.int or str(subject) != verified["sub"].lower():
+                raise InvalidAuthentication
+            return Principal(subject)
         except (jwt.PyJWTError, ValueError, TypeError, OverflowError, RecursionError):
             raise InvalidAuthentication from None
