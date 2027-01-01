@@ -1,0 +1,12 @@
+# Authentication and session audit
+
+**R01–R03.** Supabase owns credentials, sign-in, reset delivery and session issuance. Next mediates browser state. FastAPI owns API identity and application account eligibility.
+
+* A/auth.py:42–141 uses bounded JWKS caching, permitted key types, fixed issuer and audience, signature and expiry verification, required sub and authenticated role, UUID subject and exclusion of anonymous users. A/config.py defaults to ES256/RS256 and 300 s JWKS TTL. Cache TTL is not token lifetime. A/http/account.py separates invalid identity, verifier failure and inactive accounts.
+* W/lib/supabase.ts restricts origins, uses HttpOnly, SameSite Lax, root path and Secure for HTTPS. HTTP is local only. W/proxy.ts refreshes claims. W/app/api/classroom/[...segments]/route.ts checks claims before forwarding a session credential. Do not authorize solely from cached session data.
+* W/app/auth/actions.ts checks Origin, development signup policy, generic registration/reset messages, subject match on reset and local sign-out. W/app/auth/callback/[purpose]/route.ts constrains purpose, exchanges the code and checks recovery type. Treat the subject marker as flow state, never independent proof of freshness. Confirm provider enforcement, expiry, replay and session binding before accepting password changes. Generic responses do not establish timing equivalence.
+* Mutations require matching configured Origin at the web boundary. API CORS allows configured origins, GET and Accept (A/http/main.py:245). CORS cannot authorize a caller. Test null and absent origins, foreign origins, callback state and browser history. Review CSP, HSTS, framing and referrer controls at the actual edge.
+* Local logout does not by itself prove immediate access-token invalidation across devices. Decide maximum residual lifetime, global logout scope, disabled-user handling and sensitive-operation step-up. Verify concurrent refresh and cookie clearing under provider failure.
+* Inspect Supabase dashboard policy with separate access for rate limits, registration, confirmation, recovery redirects, MFA factors, refresh reuse, inactivity, maximum session age and admin privileges. Settings, plan and live enforcement unknown. Require MFA for privileged operators. Evaluate TOTP and accessible recovery first. Passkeys are experimental in the reviewed guidance. No client or dependency change proposed here.
+
+See [6B handover](19_PHASE_6B_IMPLEMENTATION_HANDOVER.md) and [official guidance](15_OWASP_REQUIREMENTS_TRACEABILITY_MATRIX.md).
