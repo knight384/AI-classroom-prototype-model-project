@@ -1,5 +1,9 @@
 # 18 Phase 5I Implementation Handover
 
+The timing control is implemented. Keep the [manual exam checks](10_FLASHCARD_AND_EXAMINATION_ACCESSIBILITY.md) in accessibility review. Preserve the 1.18 MB observed heap increase as a measurement requiring controlled follow-up, not a confirmed leak. Earlier size and timing measurements predate this change. Include policy loading, start, resume and repeated navigation in the eventual matched study alongside all earlier performance misses. Phase 5I has not started.
+
+## Historical record before the timing implementation
+
 For later review only. Preserve the Phase 5D mobile results 538.1 ms and desktop practice 1924.5 ms p75 misses and variability, E study navigation and mobile LCP failures, F and G.3 outstanding measurements and original raw runs. Repeat matched constrained and desktop workloads with authenticated isolation. Retain navigation ≤500 ms, LCP ≤2500 ms, ready-page retrieval ≤750 ms, CLS ≤0.10, compressed JS growth ≤15 KiB per route and existing retained-memory limits. Collect INP, heap, layout, AT and physical-device evidence separately.
 
 Before acceptance resolve H-F with owner, verify manual gaps in [device protocol](12_CROSS_BROWSER_AND_DEVICE_VERIFICATION.md), retain DV01–DV14 and Phase 4 handback. No automatic deferral or start of 5I. No external identities, educational video, OCR or podcasts activated.
@@ -22,3 +26,9 @@ Titles and dependencies come from the [implementation roadmap](../PHASE_5_IMPLEM
 Keep seven original identities available subject to their existing grants. Original metadata does not clear finished artwork. Before external adaptations revisit the outstanding season and credit prerequisite assigned before 5G.3 in the [roster plan](../phase-5g2/04_AUTHORIZED_ANIME_COLLECTION_INTEGRATION_PLAN.md). Both Alya Sometimes Hides Her Feelings in Russian and Classroom of the Elite remain inactive. Confirm seasons and specials with the owner. Reconcile official pages, cast announcements, episode and licensed credits by episode. Record stable IDs, aliases, main/supporting/other named characters, council, students, faculty, affiliations, sources, discrepancies and reviewer without a numeric cap. No completeness claim.
 
 Separate identity and educational-style approval from portrait, animation and voice permissions. Keep unverified entries disabled. Preserve original character labels, grounded evidence and role authority. Switching alone must never regenerate work. Recheck parity, license scope and revocation at 5G.7 and 5I. Rights research does not require blocking original-only work.
+
+## Final 5H review · PR 50 baseline
+
+The G.4–7 engineering checkpoints now precede this final review. Hold for owner disposition. Do not treat unresolved accessibility implementation as an automatic performance deferral. After approval use the current [measurements](14_FRONTEND_PERFORMANCE_AND_RESOURCE_VERIFICATION.md) and [matrix](02_WCAG_22_REQUIREMENT_TRACEABILITY_MATRIX.md), repeat matched device trials and preserve all earlier 5D, 5E, 5F and character evidence including failed samples. Return Phase 4 deferred verification to the owner. Keep one graph worker per database and DV01–DV14 open.
+
+Maintain the future scope without activation. Both Alya Sometimes Hides Her Feelings in Russian and Classroom of the Elite require verified complete named rosters without arbitrary caps and separate characterization, artwork, voice and use rights. Preserve uploaded-material point summaries, automated notes, maps and flows, personalized roadmaps, graphs, libraries, practical labs, usage quotas, configurable file, count, storage and processing limits, authentication and user-data hardening, rate and bot defenses, malware, archive and decompression controls, Waifu Study Club and 0toAI references. Educational video remains deferred. Podcast and OCR decisions remain open. No 5I or Phase 6 start.

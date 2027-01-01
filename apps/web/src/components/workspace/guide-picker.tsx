@@ -52,10 +52,12 @@ export function GuidePicker({ current, apply }: {
     paging.current = false;
     dialog.current?.querySelector<HTMLInputElement>(".guide-grid input")?.focus();
   }, [page]);
-  const chosen = index.get(preview);
   const matches = entries.filter(item => (!group || item.collection === group)
     && (!filter || item.style === filter)
     && [item.name, item.style, item.category, item.description].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+
+  const visible = matches.slice(page * size, (page + 1) * size);
+  const chosen = visible.find(item => key(item) === preview);
 
   function open() {
     setReady(undefined);
@@ -101,7 +103,7 @@ export function GuidePicker({ current, apply }: {
           <fieldset>
             <legend className="mb-3 font-semibold">{collections.get(group as Entry["collection"]) || (collections.size === 1 ? entries[0]?.title : "All collections")} · {matches.length}</legend>
             <div className="guide-grid">
-              {matches.slice(page * size, (page + 1) * size).map(item =>
+              {visible.map(item =>
                 <label key={key(item)} className="guide-option">
                   <input type="radio" name="guide" value={key(item)} checked={chosen === item} onChange={() => choose(key(item))}/>
                   <Portrait item={item} />

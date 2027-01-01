@@ -751,6 +751,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/study/mock-exams/timing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Timing Policy */
+        get: operations["timing_policy_v1_study_mock_exams_timing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/study/mock-exams/{identifier}": {
         parameters: {
             query?: never;
@@ -1018,6 +1035,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdjustedExamSetup */
+        AdjustedExamSetup: {
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "foundation" | "applied" | "mixed";
+            /** Minutes */
+            minutes: number;
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "adjusted";
+            /** Policy Version */
+            policy_version: number;
+            /** Questions */
+            questions: number;
+            /** Topics */
+            topics: string[];
+        };
         /** CardChange */
         CardChange: {
             content: components["schemas"]["CardContent"];
@@ -1714,7 +1752,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            setup: components["schemas"]["MockExamSetup"];
+            /** Setup */
+            setup: components["schemas"]["MockExamSetup"] | components["schemas"]["StandardExamSetup"] | components["schemas"]["AdjustedExamSetup"];
             /**
              * Started At
              * Format: date-time
@@ -1778,7 +1817,8 @@ export interface components {
             score: components["schemas"]["MockExamScore"] | null;
             /** Seconds Remaining */
             seconds_remaining: number;
-            setup: components["schemas"]["MockExamSetup"];
+            /** Setup */
+            setup: components["schemas"]["MockExamSetup"] | components["schemas"]["StandardExamSetup"] | components["schemas"]["AdjustedExamSetup"];
             /**
              * Started At
              * Format: date-time
@@ -2179,6 +2219,27 @@ export interface components {
             start_ms: number;
             step: components["schemas"]["VisualStep"];
         };
+        /** StandardExamSetup */
+        StandardExamSetup: {
+            /**
+             * Difficulty
+             * @enum {string}
+             */
+            difficulty: "foundation" | "applied" | "mixed";
+            /** Minutes */
+            minutes: number;
+            /**
+             * Mode
+             * @constant
+             */
+            mode: "standard";
+            /** Policy Version */
+            policy_version: number;
+            /** Questions */
+            questions: number;
+            /** Topics */
+            topics: string[];
+        };
         /** StudyDocumentView */
         StudyDocumentView: {
             /**
@@ -2305,6 +2366,15 @@ export interface components {
             event: string;
             /** When */
             when: string;
+        };
+        /** TimingPolicy */
+        TimingPolicy: {
+            /** Adjusted Max Minutes */
+            readonly adjusted_max_minutes: number;
+            /** Default Minutes */
+            default_minutes: number;
+            /** Version */
+            version: number;
         };
         /** TopicNoteSource */
         TopicNoteSource: {
@@ -5191,7 +5261,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MockExamSetup"];
+                "application/json": components["schemas"]["MockExamSetup"] | components["schemas"]["StandardExamSetup"] | components["schemas"]["AdjustedExamSetup"];
             };
         };
         responses: {
@@ -5211,6 +5281,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    timing_policy_v1_study_mock_exams_timing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimingPolicy"];
                 };
             };
         };

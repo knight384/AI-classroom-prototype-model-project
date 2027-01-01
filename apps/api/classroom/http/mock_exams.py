@@ -3,12 +3,14 @@ from uuid import UUID
 from fastapi import APIRouter, Request
 
 from classroom.http.classroom import Key, Owner
+from classroom.storage import mock_exams
 from classroom.storage.mock_exams import (
+    ExamSetup,
     MockAnswerCommand,
     MockExamBrief,
     MockExamRepository,
-    MockExamSetup,
     MockExamView,
+    TimingPolicy,
 )
 
 router = APIRouter(prefix="/v1/study/mock-exams")
@@ -25,9 +27,14 @@ async def list_mock_exams(request: Request, owner: Owner) -> tuple[MockExamBrief
 
 @router.post("", status_code=201)
 async def start_mock_exam(
-    request: Request, owner: Owner, key: Key, body: MockExamSetup
+    request: Request, owner: Owner, key: Key, body: ExamSetup
 ) -> MockExamView:
     return await exams(request).start(owner.learner_id, key, body)
+
+
+@router.get("/timing")
+async def timing_policy(owner: Owner) -> TimingPolicy:
+    return mock_exams.TIMING_POLICY
 
 
 @router.get("/{identifier}")

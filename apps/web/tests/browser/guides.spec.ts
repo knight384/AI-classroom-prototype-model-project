@@ -125,3 +125,34 @@ test("a pending lesson keeps canonical speakers across two presentation changes"
   expect(requests).toEqual([]);
   await shot(page, "mobile-ready");
 });
+
+test("all original guides support keyboard preview and filtered-out choices cannot apply", async ({page}) => {
+  await page.setViewportSize({width:320,height:640});
+  await open(page);
+  const trigger = page.locator(".guide-trigger");
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog");
+  const search = dialog.getByLabel("Search guides");
+  const apply = dialog.getByRole("button",{name:"Apply"});
+  for (const name of ["Nera Vale","Tavi Reed","Oren Pike","Luma Crest","Kit Fen","Sera Holt","Ivo Dune"]) {
+    await search.fill(name);
+    await expect(apply).toBeDisabled();
+    await search.press("Tab");
+    await page.keyboard.press("Tab");
+    const option = dialog.getByRole("radio",{name:new RegExp(name)});
+    await expect(option).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(option).toBeChecked();
+    await expect(dialog.getByRole("status")).toContainText(name);
+    await expect(apply).toBeEnabled();
+  }
+  await search.fill("nonexistent");
+  await expect(apply).toBeDisabled();
+  // Chromium consumes Escape to clear a populated native search field.
+  await page.keyboard.press("Escape");
+  await expect(search).toHaveValue("");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAccessibleName("Choose guide");
+});
