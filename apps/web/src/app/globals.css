@@ -332,3 +332,10 @@ html:has(.nav-drawer[open]) { overflow: hidden; }
   .guide-still { animation: guide-arrive 140ms ease-out; }
   @keyframes guide-arrive { from { opacity: .8; } to { opacity: 1; } }
 }
+
+/* Reserve the measured desktop summary footprint while due cards and memory
+   arrive independently. Longer content and enlarged text can still grow. */
+@media (min-width: 40rem) {
+  [aria-labelledby="revision-centre"] { align-content: start; min-block-size: 28.125rem; }
+  [aria-labelledby="revision-centre"] > .revision-loading { min-block-size: 3rem; }
+}

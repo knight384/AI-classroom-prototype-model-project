@@ -154,7 +154,10 @@ export function MockExams() {
     </header>
     {error && <p role="alert">{error}</p>}
     <p role="status">{savingAnswer ? "Saving answer… Waiting for confirmation." : notice}</p>
-    {!active && !inProgress && <form className="surface revision-panel grid gap-3 p-5" onSubmit={(event) => {
+    {/* History determines whether setup is allowed. Keep controls out of the tab
+        order until the topic list and active-attempt check are both ready. */}
+    {!history && !error && <p role="status">Loading attempts.</p>}
+    {history && !active && !inProgress && <form className="surface revision-panel grid gap-3 p-5" onSubmit={(event) => {
       event.preventDefault();
       if (canStart) confirmStart.current?.showModal();
     }}>
@@ -217,9 +220,8 @@ export function MockExams() {
         }}>Confirm start</button>
       </div>
     </dialog>
-    {!active && <section className="surface grid gap-3 p-5" aria-labelledby="mock-history">
+    {history && !active && <section className="surface grid gap-3 p-5" aria-labelledby="mock-history">
       <h2 id="mock-history" className="text-xl font-semibold">Your exam attempts</h2>
-      {!history && !error && <p role="status">Loading attempts.</p>}
       {history?.length === 0 && <p>No exam attempts yet.</p>}
       {history?.map((row) => <div className="flex flex-wrap items-center justify-between gap-2" key={row.id}>
         <p>{row.setup.topics.map(topicLabel).join(", ")} · {"mode" in row.setup && row.setup.mode === "adjusted" ? "Adjusted" : "Standard"} · {row.setup.minutes} min · {new Date(row.started_at).toLocaleString()}</p>

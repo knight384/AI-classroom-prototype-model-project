@@ -23,6 +23,7 @@ from classroom.storage.mock_exams import (
     MockAttempt,
     MockExamRepository,
     MockExamSetup,
+    StandardExamSetup,
     TimingPolicy,
     items,
 )
@@ -249,3 +250,51 @@ run_database_task(check(),postgres=url.get_backend_name()=="postgresql")
         check=True,
         timeout=45,
     )
+
+
+def test_compatible_reader_after_policy_rollback(business_db, monkeypatch):
+    """Rehearse a policy rollback while keeping readers for both tagged formats."""
+    owner = uuid4()
+    base = dict(topics=("ohms-law",), questions=2, difficulty="mixed")
+    legacy = MockExamSetup(**base, minutes=15)
+    standard = StandardExamSetup(**base, minutes=90, mode="standard", policy_version=2)
+    adjusted = AdjustedExamSetup(**base, minutes=200, mode="adjusted", policy_version=2)
+
+    async def run():
+        async with open_business_database(business_db[1]) as sessions:
+            await CatalogRepository(sessions).provision_learner(owner)
+            repo = MockExamRepository(sessions)
+            original = await repo.start(owner, "legacy", legacy)
+            empty = MockAnswerCommand(revision=1, answers={})
+            sealed = await repo.record(owner, original.id, empty, "seal")
+            initial = mock_exams.TIMING_POLICY
+            upgrade = TimingPolicy(version=2, default_minutes=20)
+            monkeypatch.setattr(mock_exams, "TIMING_POLICY", upgrade)
+            normal = await repo.start(owner, "standard", standard)
+            receipt = await repo.record(owner, normal.id, empty, "submit")
+            active = await repo.start(owner, "adjusted", adjusted)
+
+            # Test only the legacy parser against copies. Never boot an old server.
+            async with sessions() as session:
+                for attempt in (normal, active):
+                    stored = await session.get(MockAttempt, attempt.id)
+                    with pytest.raises(ValidationError):
+                        MockExamSetup.model_validate(dict(stored.setup))
+
+        monkeypatch.setattr(mock_exams, "TIMING_POLICY", initial)
+        async with open_business_database(business_db[1]) as sessions:
+            repo = MockExamRepository(sessions)
+            assert await repo.start(owner, "legacy", legacy) == sealed
+            assert await repo.record(owner, normal.id, empty, "submit") == receipt
+            restored = await repo.start(owner, "adjusted", adjusted)
+            assert restored.id == active.id and restored.deadline == active.deadline
+            assert restored.setup == adjusted and restored.score is None
+            assert {row.id for row in await repo.list(owner)} == {original.id, normal.id, active.id}
+            await repo.record(owner, active.id, empty, "finish")
+            for setup in (standard, adjusted):
+                with pytest.raises(StorageError) as stale:
+                    await repo.start(owner, "new", setup)
+                assert stale.value.code == StorageCode.CONFLICT
+            assert len(await repo.list(owner)) == 3
+
+    run_database_task(run(), postgres=business_db[0] == "postgres")
