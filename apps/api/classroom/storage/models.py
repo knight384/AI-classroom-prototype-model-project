@@ -112,6 +112,16 @@ class Learner(Base):
     )
 
 
+class PresentationPreference(Base):
+    __tablename__ = "presentation_preferences"
+    owner_id: Mapped[UUID] = mapped_column(
+        ForeignKey("learners.id", ondelete="CASCADE"), primary_key=True
+    )
+    revision: Mapped[UUID] = mapped_column()
+    receipt: Mapped[str] = mapped_column(String(64))
+    settings: Mapped[dict] = mapped_column(JSON)
+
+
 class Topic(Base):
     __tablename__ = "topics"
 

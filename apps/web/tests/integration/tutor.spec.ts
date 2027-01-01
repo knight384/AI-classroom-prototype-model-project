@@ -384,7 +384,7 @@ test("signing out in another tab removes the old private transcript", async ({pa
   await other.goto("/dashboard");
   await other.getByText("Account menu",{exact:true}).click();
   await other.getByRole("button",{name:"Sign out"}).click();
-  await expect(page.getByText(/Session changed/)).toBeVisible();
+  await expect(page.getByRole("main").getByRole("alert").filter({ hasText: /Session changed/ })).toBeVisible();
   await expect(page.getByText("Private session")).toHaveCount(0);
   await expect(other).toHaveURL(/auth\/login/);
   await signIn(other,"integration+" + crypto.randomUUID() + "@example.test");

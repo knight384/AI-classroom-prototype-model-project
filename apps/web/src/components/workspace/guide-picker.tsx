@@ -22,7 +22,7 @@ export function CurrentPortrait({expression}: {expression: Expression}) {
   return guide ? <Portrait item={guide} expression={expression} /> : null;
 }
 
-async function valid() {
+export async function valid() {
   const bytes = new TextEncoder().encode(JSON.stringify(catalog));
   const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return Array.from(hash, n => n.toString(16).padStart(2, "0")).join("") === digest
@@ -77,14 +77,14 @@ export function GuidePicker({ current, apply }: {
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.7">
         <path d="m2 8 10-5 10 5-10 5zM6 10v6q6 6 12 0v-6M22 8v9"/>
       </svg>
-      {current ? "Guide · " + current.name : "Choose guide"}
+      {current ? <span><span className="sr-only sm:not-sr-only">Guide · </span>{current.name}</span> : "Choose guide"}
     </button>
     <dialog className="guide-dialog" ref={dialog} aria-labelledby="guide-title" onClose={() => trigger.current?.focus()}>
       <div className="guide-body">
         <header>
           <p className="text-sm font-semibold text-primary">Current · {current?.name ?? "Role defaults"}</p>
           <h2 tabIndex={-1} id="guide-title" className="text-2xl font-bold">Choose a study guide</h2>
-          <p className="text-sm text-muted-foreground">Guides change how the AI tutor explains. Switching keeps your work and grades.</p>
+          <p className="text-sm text-muted-foreground">Guides change how the AI tutor explains. Switching keeps your work and grades. Save preferences under account settings to keep your choice.</p>
         </header>
         {ready === undefined ? <p role="status">Checking guides…</p> : !ready ?
           <p role="alert">Guides unavailable. Continue with classroom roles.</p> : <>

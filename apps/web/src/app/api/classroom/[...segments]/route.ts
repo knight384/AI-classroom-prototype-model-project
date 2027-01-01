@@ -97,9 +97,9 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
   const upload = method === "POST" && path === studyCollection;
   const resourceDelete = method === "DELETE" && (studyDocument.test(path) || tutorConversation.test(path) || noteResource.test(path) || noteJob.test(path) || savedVisual.test(path) || deck.test(path));
   const allowed = method === "GET"
-    ? ["topics", "lessons", "me/memory"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || tutorJobs.test(path) || tutorJob.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path) || path === noteJobs || noteJob.test(path) || path === visualJobs || visualJob.test(path) || path === savedVisuals || savedVisual.test(path) || path === decks || deckCards.test(path) || reviewQueue.test(path) || path === revision || path === examGoals || mockAttempt.test(path) || path === mockExams || examPlan.test(path) || checklist.test(path) || cardJobs.test(path) || /^study\/visuals\/(electric-circuits|ohms-law|electric-power)$/.test(path)
+    ? ["topics", "lessons", "me/memory", "me/preferences"].includes(path) || ownedLesson.test(path) || cleanupStatus.test(path) || path === studyCollection || studyPage.test(path) || path === tutorCollection || tutorConversation.test(path) || tutorJobs.test(path) || tutorJob.test(path) || path === notesCollection || noteResource.test(path) || noteExport.test(path) || path === noteJobs || noteJob.test(path) || path === visualJobs || visualJob.test(path) || path === savedVisuals || savedVisual.test(path) || path === decks || deckCards.test(path) || reviewQueue.test(path) || path === revision || path === examGoals || mockAttempt.test(path) || path === mockExams || examPlan.test(path) || checklist.test(path) || cardJobs.test(path) || /^study\/visuals\/(electric-circuits|ohms-law|electric-power)$/.test(path)
     : method === "POST"
-      ? path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || tutorJobs.test(path) || path === notesCollection || path === noteJobs || noteResource.test(path) || path === savedVisuals || path === visualJobs || path === decks || deckTitle.test(path) || deckCards.test(path) || cardCommand.test(path) || cardJobs.test(path) || cardDraftDecision.test(path) || path === examGoals || path === mockExams || mockCommand.test(path) || examGoalCommand.test(path) || checklist.test(path) || checklistChange.test(path)
+      ? path === "me/preferences" || path === "lessons" || lessonCommand.test(path) || upload || path === tutorCollection || tutorTitle.test(path) || tutorTurn.test(path) || tutorJobs.test(path) || path === notesCollection || path === noteJobs || noteResource.test(path) || path === savedVisuals || path === visualJobs || path === decks || deckTitle.test(path) || deckCards.test(path) || cardCommand.test(path) || cardJobs.test(path) || cardDraftDecision.test(path) || path === examGoals || path === mockExams || mockCommand.test(path) || examGoalCommand.test(path) || checklist.test(path) || checklistChange.test(path)
       : resourceDelete || (method === "DELETE" && path === "me/memory");
   if (!allowed) return resultError(404, "not_found", "Resource not found.");
 
@@ -128,6 +128,11 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
     const { data: session } = await auth.client.auth.getSession();
     if (!session.session?.access_token) return resultError(401, "unauthenticated", "Sign in to continue.");
     const headers = new Headers({ Authorization: "Bearer " + session.session.access_token, Accept: "application/json" });
+    if (path === "me/preferences") {
+      const scope = request.headers.get("x-preference-scope");
+      if (!scope || !/^[a-f0-9]{64}$/.test(scope)) return resultError(403, "session_changed", "Reload your account.");
+      headers.set("X-Preference-Scope", scope);
+    }
     let body: Uint8Array<ArrayBuffer> | undefined;
     if (upload) {
       const name = request.headers.get("x-document-name") ?? "";
