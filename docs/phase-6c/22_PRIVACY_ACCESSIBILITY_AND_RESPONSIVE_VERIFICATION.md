@@ -1,0 +1,7 @@
+# 22 Privacy Accessibility And Responsive Verification
+
+The signed study library run exercised the real gateway with synthetic principals. The second learner opening the first learner's citation saw an unavailable status, no first-account marker and HTTP 404 for the page. This is deliberate non-disclosure. The delete confirmation and return to the upload input preserve the Phase 6A focus fix. Retain the Phase 6B authentication boundary on session loss. Do not render prior content while the next account resolves.
+
+The [capture manifest](SCREENSHOT_MANIFEST.md) records narrow, tablet, desktop, dark, validation, confirmation, withdrawal, handoff and second-account states. The owner reader displays uploaded text literally. The unavailable state uses status semantics and error feedback uses alerts where applicable. Existing keyboard, authentication and preference cases ran with the full suites. No redesigned screens or simulated account closure.
+
+Manual acceptance still required. With keyboard and screen reader, open and cancel deletion, check trigger focus, then confirm and check upload focus. Verify unavailable and session-expired announcements once, safe login navigation, back/forward and a delayed response across tabs. Repeat at zoom, dark and narrow widths, with a second account. Check that no prior marker appears in the accessibility tree. Verify physical devices, native assistive technology and other browser engines independently.

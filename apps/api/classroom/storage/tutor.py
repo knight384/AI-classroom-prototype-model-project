@@ -82,7 +82,10 @@ class TutorRepository(Repository):
     async def delete(
         self, owner: UUID, identifier: UUID, *, expired_before: datetime | None = None
     ) -> None:
-        async with self._owned_write(owner) as (session, learner):
+        async with self._owned_write(owner, retention=expired_before is not None) as (
+            session,
+            learner,
+        ):
             row, _ = await owned_turns(session, owner, identifier)
             if (
                 expired_before is None

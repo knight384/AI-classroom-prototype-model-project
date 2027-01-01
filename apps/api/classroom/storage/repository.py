@@ -7,8 +7,9 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from classroom.job_contracts import JobError
 from classroom.storage.contracts import StorageCode, StorageError
-from classroom.storage.fencing import admission_probe, verify_fence
+from classroom.storage.fencing import active_lease, admission_probe, verify_fence
 from classroom.storage.models import Learner, Lesson
 
 
@@ -58,7 +59,9 @@ class Repository:
             raise StorageError(StorageCode.UNAVAILABLE) from None
 
     @asynccontextmanager
-    async def _owned_write(self, owner: UUID) -> AsyncIterator[tuple[AsyncSession, Learner]]:
+    async def _owned_write(
+        self, owner: UUID, *, retention: bool = False
+    ) -> AsyncIterator[tuple[AsyncSession, Learner]]:
         probe = admission_probe.get()
         if probe is not None:
             await probe()
@@ -72,4 +75,8 @@ class Repository:
             learner = await session.get(Learner, owner)
             assert learner is not None
             await verify_fence(session, learner, now())
+            # Serialize eligibility with the mutation. Leased cleanup has its own
+            # explicit exception in verify_fence. Retention only removes data.
+            if active_lease.get() is None and not retention and learner.account_status != "active":
+                raise JobError("inactive_account")
             yield session, learner

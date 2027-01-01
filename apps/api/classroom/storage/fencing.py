@@ -20,6 +20,8 @@ def lease_conditions(lease: Lease, timestamp):
     return (
         Job.id == lease.job_id,
         Job.owner_id == lease.owner_id,
+        Job.kind == lease.kind,
+        Job.lesson_id == lease.lesson_id,
         Job.state == "running",
         Job.lease_owner == lease.worker_id,
         Job.generation == lease.generation,
@@ -36,7 +38,7 @@ async def verify_fence(session: AsyncSession, learner: Learner, timestamp) -> No
     job = await session.scalar(
         select(Job).where(*lease_conditions(lease, timestamp)).with_for_update()
     )
-    if job is None or job.kind != lease.kind or job.lesson_id != lease.lesson_id:
+    if job is None:
         raise JobError("lease_lost")
     require_job_access(job, learner)
 

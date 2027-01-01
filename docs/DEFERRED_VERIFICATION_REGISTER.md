@@ -42,3 +42,7 @@ At 5I attach a change-to-gate map and an updated immutable artifact manifest. Th
 ## Phase 6B scope addendum
 
 All DV01–DV14 remain open. Include [session and recovery changes](phase-6b/PHASE_6B_REPORT.md) in the next independently approved frozen candidate. Recheck proxy, cookie and redirect behavior, role separation, recovery and revocation at the actual edge. Preserve the Phase 4 pin and previous failed evidence. No new scan permission implied.
+
+## Phase 6C evidence update
+
+All DV01–DV14 remain open. The [local restore exercise](phase-6c/20_BACKUP_RESTORATION_AND_DELETION_OBLIGATIONS.md) and [pool test](phase-6c/14_ROW_LEVEL_SECURITY_DESIGN_AND_VERIFICATION.md) do not discharge the Phase 4 handback, managed checks, encrypted restoration, rollback, accessibility, performance or independent review. Require reconciliation before reopening any restored store. Production and real pilot remain NO-GO.

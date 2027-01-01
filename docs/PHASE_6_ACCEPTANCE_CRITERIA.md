@@ -1,5 +1,9 @@
 # Phase 6 acceptance criteria
 
+## Phase 6C review overlay
+
+Use the [local engineering report](phase-6c/PHASE_6C_REPORT.md) and [coverage matrix](phase-6c/23_AUTHORIZATION_SECURITY_REGRESSION_MATRIX.md). Review local controls separately from acceptance. Require outstanding per-operation negatives and lifecycle evidence, non-owner grant validation, approved privacy periods, fresh proof, restore reconciliation and independent review. Disposable RLS evidence is not deployment approval. Earlier scheduling statements below are historical. All previous unresolved gates remain open.
+
 ## Phase 6B review overlay
 
 Local implementation authorized. [Verification record](phase-6b/16_SECURITY_AND_FUNCTIONAL_REGRESSION_REPORT.md) supersedes pre-6B scheduling statements below. Acceptance remains open until the historical signed and standalone intermittent failures are resolved or explicitly dispositioned, browser and tenant evidence is reviewed, approved targets are independently verified and [remaining identity checks](phase-6b/19_MANAGED_PROVIDER_VERIFICATION_AND_OUTSTANDING_RISKS.md) are completed. No operational MFA, immediate JWT revocation, OWASP certification or production authorization inferred. 6C has not started.

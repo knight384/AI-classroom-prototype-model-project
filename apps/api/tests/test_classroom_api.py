@@ -405,6 +405,9 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 checklist_path = goal_path + "/" + saved_goal["id"] + "/checklist"
                 assert (await send("GET", checklist_path)).json()["checklist"] is None
                 assert (await send("GET", checklist_path, user=other)).status_code == 404
+                assert (
+                    await send("POST", checklist_path, user=other, body={"revision": 1})
+                ).status_code == 404
                 checklist = await send("POST", checklist_path, body={"revision": 1})
                 assert checklist.status_code == 200, checklist.text
                 active = checklist.json()
@@ -412,6 +415,9 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 mark = {"checklist_id": active["checklist_id"], "revision": 1, "state": "done"}
                 task_path = checklist_path + "/" + active["tasks"][0]["id"]
                 other_task = checklist_path + "/" + active["tasks"][1]["id"]
+                assert (
+                    await send("POST", task_path + "/complete", user=other, body=mark)
+                ).status_code == 404
                 changes = await asyncio.gather(
                     send("POST", task_path + "/complete", body=mark),
                     send("POST", other_task + "/complete", body=mark),
@@ -425,6 +431,9 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                     "revision": 2,
                     "day": goal["exam_date"],
                 }
+                assert (
+                    await send("POST", other_task + "/move", user=other, body=move)
+                ).status_code == 404
                 assert (await send("POST", other_task + "/move", body=move)).status_code == 409
                 edit_goal = goal_path + "/" + saved_goal["id"] + "/edit"
                 assert (
@@ -445,6 +454,9 @@ def test_signed_api_worker_lifecycle(business_db, quiz_payload, power_quiz, sign
                 assert sorted(response.status_code for response in revisions) == [200, 409]
                 assert (await send("GET", checklist_path)).json()["checklist"] is None
                 remove_goal = edit_goal.removesuffix("edit") + "remove"
+                assert (
+                    await send("POST", remove_goal, user=other, body={"revision": 2})
+                ).status_code == 404
                 assert (await send("POST", remove_goal, body={"revision": 1})).status_code == 409
                 assert (await send("POST", remove_goal, body={"revision": 2})).status_code == 204
                 assert (await send("GET", goal_path)).json() == []

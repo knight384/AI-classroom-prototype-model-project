@@ -1,0 +1,7 @@
+# 15 Sqlite Parity And Sql Query Security
+
+SQLite 3.53.1 uses the connect listener in storage/database.py to enable foreign keys per business connection. Composite parent checks complement owner-qualified predicates. The session factory disposes engines, while repository transactions atomically change related rows. SQLite serializes writers differently from PostgreSQL row locks. Do not infer equivalent throughput, network controls or RLS. Keep database, WAL, SHM, checkpoint files and temp copies outside the web tree under service-only ACLs. Host ACLs and media erasure remain unverified.
+
+Both engines run the owner, parent mismatch, interrupted sweep and fencing tests in test_authorization.py. Checkpoint and job suites exercise restart paths separately. No shared session per parallel agent. Use one graph worker per database.
+
+Reviewed repository filters use SQLAlchemy comparisons with bound values. The new lesson predicate compares typed identifiers or SQL NULL. Search text is data, including the synthetic punctuation-bearing title fixtures. Keep order expressions and identifiers server-selected, UUID parsing at boundaries, and pagination bounded by route constraints or resource quotas. Do not interpret search text as SQL or expose arbitrary column names. Check large lists separately for cost. Static migration SQL and fixture catalog inspection are not learner query interfaces. No blanket injection assurance or external testing.
