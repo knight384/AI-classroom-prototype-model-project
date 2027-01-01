@@ -305,6 +305,9 @@ def test_private_study_intake(business_db, signer):
                 assert (await client.get(note_path, headers=foreign)).status_code == 404
                 assert (await client.get(notes, headers=foreign)).json() == []
                 edit = {"revision": 1, "title": "My circuits", "learner_text": "My own example"}
+                assert (await client.get(note_path + "/export", headers=foreign)).status_code == 404
+                assert (await client.post(note_path, headers=foreign, json=edit)).status_code == 404
+                assert (await client.delete(note_path, headers=foreign)).status_code == 404
                 assert (await client.post(note_path, headers=headers, json=edit)).status_code == 200
                 assert (await client.post(note_path, headers=headers, json=edit)).status_code == 409
                 topic_note = await client.post(
@@ -335,6 +338,13 @@ def test_private_study_intake(business_db, signer):
                 assert renamed.json()["title"] == "Voltage"
                 body = {"question": "potential difference", "documents": [pdf.json()["id"]]}
                 command = {**headers, "Idempotency-Key": "ask-one"}
+                for suffix in ("/turns", "/turn-jobs"):
+                    denied = await client.post(
+                        conversation + suffix,
+                        headers={**foreign, "Idempotency-Key": "ask-one"},
+                        json=body,
+                    )
+                    assert denied.status_code == 404
                 answer = await client.post(conversation + "/turns", headers=command, json=body)
                 assert answer.status_code == 200, answer.text
                 assert answer.json()["turns"][0]["citations"][0]["page"] == 2

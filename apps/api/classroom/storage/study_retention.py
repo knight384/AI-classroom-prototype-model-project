@@ -65,7 +65,7 @@ class StudyRetention(Repository):
         async with self._read() as session:
             rows = (await session.execute(query.order_by(Job.created_at, Job.id).limit(20))).all()
         for owner, identifier in rows:
-            async with self._owned_write(owner) as (session, _):
+            async with self._owned_write(owner, retention=True) as (session, _):
                 # Recheck after taking the owner lock so a newly published result survives.
                 job = await session.scalar(
                     select(Job)

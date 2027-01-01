@@ -1,5 +1,9 @@
 # Phase 6 execution tracker
 
+## 6C · owner review pending
+
+PR 54 merged. Foundation 53164363890 succeeded on ea72582. The [6C report](phase-6c/PHASE_6C_REPORT.md) records local eligibility, lease and expiry changes. 398 backend, 59 standalone, 38 signed passed, all exit 0. Seven overlapping cases with extra assertions passed separately. The [evidence matrix](phase-6c/23_AUTHORIZATION_SECURITY_REGRESSION_MATRIX.md) keeps operation-specific gaps open. No managed access, rollout or approval. 6D has not started. The sections below are historical.
+
 ## 6B · local implementation awaiting review
 
 [Report and inventory](phase-6b/PHASE_6B_REPORT.md) · [test evidence](phase-6b/16_SECURITY_AND_FUNCTIONAL_REGRESSION_REPORT.md) · [owner policy](phase-6b/03_AUTHENTICATION_POLICY_AND_OWNER_DECISIONS.md)

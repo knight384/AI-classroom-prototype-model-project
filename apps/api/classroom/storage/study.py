@@ -286,7 +286,10 @@ class StudyRepository(Repository):
     async def delete(
         self, owner: UUID, document: UUID, *, expired_before: datetime | None = None
     ) -> None:
-        async with self._owned_write(owner) as (session, learner):
+        async with self._owned_write(owner, retention=expired_before is not None) as (
+            session,
+            learner,
+        ):
             row = await session.scalar(
                 select(StudyDocument).where(
                     StudyDocument.owner_id == owner, StudyDocument.id == document

@@ -26,3 +26,7 @@ Confirmed observations include the local tree discrepancy, zero retention defaul
 ## Subsequent 6B evidence · no risk closed
 
 R01 gains staged recovery, AMR freshness and session binding. R02 retains generic failures and needs managed anti-abuse evidence. R03 gains isolated refresh destinations and local cleanup on provider error. R04, R11 and R14 retain ownership, assessment and sensitive-sink verification. See [controls and tests](../phase-6b/16_SECURITY_AND_FUNCTIONAL_REGRESSION_REPORT.md) and [live gaps](../phase-6b/19_MANAGED_PROVIDER_VERIFICATION_AND_OUTSTANDING_RISKS.md). Prior ratings retained.
+
+## Phase 6C evidence update
+
+[6C evidence](../phase-6c/PHASE_6C_REPORT.md) supplements the historical rows without closing or rescoring them. R04 adds locked eligibility and two-owner checks. R08 adds job identity binding and concurrent markers. R11 adds foreign plan mutation denials and preserves timing and receipts. R12 removes the idle-only expiry condition but leaves periods, exports and closure unapproved. R15 demonstrates stale snapshot data and scoped disposal, not a deployed reconciliation service. R01–03 still require managed identity, session revocation, MFA and anti-abuse evidence. R14 requires independent privilege review, secret separation and sink checks.

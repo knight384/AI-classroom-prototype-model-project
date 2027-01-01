@@ -325,7 +325,8 @@ class Worker:
                     task.result()
                 async with asyncio.timeout(self.config.worker_heartbeat_seconds):
                     await self.probe()
-                if retention_enabled and not tasks and perf_counter() >= retention_check:
+                # Sweep bounded owner-locked batches even when execution slots stay occupied.
+                if retention_enabled and perf_counter() >= retention_check:
                     retention_check = perf_counter() + 60
                     cutoff = now() - timedelta(days=self.config.study_document_retention_days)
                     try:
