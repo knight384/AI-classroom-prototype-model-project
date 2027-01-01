@@ -4,11 +4,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { type AuthMode, type FormState, classroomReturnPath, isAuthMode, isSameOrigin, validateFields } from "@/lib/auth-policy";
-import { authServer } from "@/lib/auth-server";
-import { recoveryCookie } from "@/lib/supabase";
+import { authServer, ordinarySession, recoveryBinding } from "@/lib/auth-server";
+import { recoveryCookie, sessionSelector } from "@/lib/supabase";
 
 export async function authenticate(mode: AuthMode, _previous: FormState, data: FormData): Promise<FormState> {
-  const auth = await authServer();
+  const auth = await authServer(mode === "login" || mode === "register" ? "new" : mode === "reset" ? "reset" : "active");
   if (!auth) return { error: "Authentication configuration is required." };
   if (!isAuthMode(mode) || !isSameOrigin((await headers()).get("origin"), auth.config.origin)) {
     return { error: "This request could not be verified." };
@@ -19,8 +19,7 @@ export async function authenticate(mode: AuthMode, _previous: FormState, data: F
   const callback = (purpose: string) => new URL("/auth/callback/" + purpose, auth.config.origin).href;
   if (mode === "login") {
     const { error } = await auth.client.auth.signInWithPassword({ email, password });
-    if (error) return { error: "Unable to sign in. Check your credentials or email confirmation." };
-    auth.jar.delete(recoveryCookie);
+    if (error || !auth.install()) return { error: "Unable to sign in. Check your credentials or email confirmation." };
     redirect(classroomReturnPath(data.get("next")) ?? "/account");
   }
   if (mode === "register") {
@@ -42,12 +41,24 @@ export async function authenticate(mode: AuthMode, _previous: FormState, data: F
     return { success: "If the account exists, check your email for a reset link." };
   }
   const { data: verified } = await auth.client.auth.getClaims();
-  if (!verified?.claims.sub || auth.jar.get(recoveryCookie)?.value !== verified.claims.sub) {
+  const binding = verified && recoveryBinding(verified.claims);
+  const selector = auth.jar.get(sessionSelector)?.value;
+  if (!binding || !selector?.startsWith("reset-") || auth.jar.get(recoveryCookie)?.value !== binding) {
     return { error: "The recovery session expired. Request another reset link." };
   }
   const { error } = await auth.client.auth.updateUser({ password });
   if (error) return { error: "Unable to change the password. Choose a different password or request another link." };
-  auth.jar.delete(recoveryCookie);
+  // A password change does not convert the recovery bearer into an ordinary session.
+  auth.clear();
+  const fresh = await authServer("new");
+  const address = verified.claims.email;
+  if (!fresh || !address) redirect("/auth/login");
+  const login = await fresh.client.auth.signInWithPassword({ email: address, password });
+  if (!login.data.session) redirect("/auth/login");
+  const { data: identity } = await fresh.client.auth.getClaims(login.data.session.access_token);
+  if (!identity || identity.claims.sub !== verified.claims.sub || !ordinarySession(identity.claims) || !fresh.install()) {
+    redirect("/auth/login");
+  }
   redirect("/account");
 }
 
@@ -60,8 +71,14 @@ export async function logout(): Promise<FormState> {
   if (!auth || !isSameOrigin((await headers()).get("origin"), auth.config.origin)) {
     return { error: "This request could not be verified." };
   }
-  const { error } = await auth.client.auth.signOut({ scope: "local" });
-  if (error) return { error: "Unable to sign out. Try again." };
-  auth.jar.delete(recoveryCookie);
+  let unconfirmed = true;
+  try {
+    const result = await auth.client.auth.signOut({ scope: "local" });
+    unconfirmed = Boolean(result.error);
+  } catch {
+    // A transport or SDK exception must not prevent local withdrawal.
+  }
+  auth.clear();
+  if (unconfirmed) redirect("/auth/login?notice=local-only");
   redirect("/auth/login");
 }

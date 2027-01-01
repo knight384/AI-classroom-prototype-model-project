@@ -137,7 +137,13 @@ export function WorkspaceShell({ children, initialTheme, scope }: { children: Re
             </div>
           </details>
         </header>
-        <main id="main-content" tabIndex={-1} className="mx-auto grid w-full max-w-6xl gap-7 p-4 sm:p-8"><GuideContext.Provider value={guide}>{children}</GuideContext.Provider></main>
+        <main id="main-content" tabIndex={-1} className="mx-auto grid w-full max-w-6xl gap-7 p-4 sm:p-8"><GuideContext.Provider value={guide}>
+          {ended && path !== "/account" ? <section role="alert" className="surface grid gap-3 p-5">
+            <h1>Session changed</h1>
+            {path === "/exams/mock" && <p>The exam clock continues. Resume with the same account to check saved answers and results.</p>}
+            <a className="control" href={path === "/exams/mock" ? "/auth/login?next=/exams/mock" : "/auth/login"}>Sign in again</a>
+          </section> : children}
+        </GuideContext.Provider></main>
       </div>
       <dialog ref={drawer} className="nav-drawer" aria-labelledby="workspace-menu" onClose={() => drawerTrigger.current?.focus()}>
         <h2 className="mb-4 text-xl font-bold" id="workspace-menu">Learning workspace</h2>

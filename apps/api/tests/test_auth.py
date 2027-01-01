@@ -59,6 +59,15 @@ def signer():
         "anonymous",
         "role",
         "malformed_exp",
+        "future_iat",
+        "invalid_iat",
+        "invalid_nbf",
+        "missing_sub",
+        "nil_sub",
+        "recovery",
+        "mixed_recovery",
+        "bad_amr",
+        "noncanonical_sub",
     ],
 )
 def test_rejected_tokens(signer, case):
@@ -76,6 +85,15 @@ def test_rejected_tokens(signer, case):
         "symmetric": {"algorithm": "HS256", "signing_key": "a" * 32},
         "anonymous": {"is_anonymous": True},
         "role": {"role": "service_role"},
+        "future_iat": {"iat": int(time()) + 120},
+        "invalid_iat": {"iat": False},
+        "invalid_nbf": {"nbf": "1"},
+        "missing_sub": {"missing": "sub"},
+        "nil_sub": {"sub": "00000000-0000-0000-0000-000000000000"},
+        "recovery": {"amr": [{"method": "recovery", "timestamp": int(time())}]},
+        "mixed_recovery": {"amr": ["password", "recovery"]},
+        "bad_amr": {"amr": [None]},
+        "noncanonical_sub": {"sub": uuid4().hex},
         "malformed_exp": {"exp": str(int(time()) + 60)},
     }
 
@@ -184,3 +202,37 @@ def test_authenticated_account_provisioning_and_isolation(business_db, signer, c
         assert token not in caplog.text
 
     run_case(business_db, run)
+
+
+def test_rotation_timeout_stays_unavailable_during_backoff(signer, monkeypatch):
+    key, sign = signer
+    clock = 100
+    monkeypatch.setattr("classroom.auth.monotonic", lambda: clock)
+    calls = 0
+
+    async def endpoint(_request):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            await asyncio.Event().wait()
+        return httpx.Response(200, json={"keys": [key]})
+
+    async def run():
+        nonlocal clock
+        async with httpx.AsyncClient(transport=httpx.MockTransport(endpoint)) as client:
+            config = Settings(supabase_url=ORIGIN, supabase_auth_timeout_seconds=0.1)
+            verifier = SupabaseVerifier(config, client)
+            token = sign()
+            principal = await verifier.verify(token)
+            clock += 6
+            for _ in range(2):
+                with pytest.raises(AuthenticationUnavailable):
+                    await verifier.verify(sign(kid="rotating"))
+            assert calls == 2
+            assert await verifier.verify(token) == principal
+            clock += 6
+            with pytest.raises(InvalidAuthentication):
+                await verifier.verify(sign(kid="unknown"))
+            assert calls == 3
+
+    asyncio.run(run())

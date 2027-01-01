@@ -1,0 +1,9 @@
+# Skill and dependency reconciliation
+
+Read the installed fixing-accessibility skill for keyboard behavior, associated errors, focus and announcement checks. Applied it to W/components/auth-form.tsx. No security specialist skill installed or executed. Used existing pytest, Ruff, uv, npm, Git, GitHub CLI, Playwright, local PostgreSQL and TypeScript tooling.
+
+The Phase 6A installed web directory remains untouched. Copy tracked sources only into sibling work/b6/web. Node 24.15.0 and npm 11.12.1 match engines. Initial npm ci --offline --strict-peer-deps --no-audit --no-fund failed 1, missing cached zod-validation-error 4.0.2. Isolated npm ci --prefer-offline --strict-peer-deps --no-audit --no-fund then installed 241 packages, exit 0. npm ls --offline --all passed 0 before browser evidence. Existing package.json and package-lock.json matched the isolated files byte-for-byte. Optional WASM entries remain in the lock and need not be installed on this Windows target. No resolution overrides. Preserve the [earlier failures](../phase-6a/17_SECURITY_TESTING_AND_ACCEPTANCE_PLAN.md).
+
+Both baseline and candidate production builds succeeded. Offline uv lock --check resolved 77 packages and uv pip check confirmed 75 installed with no compatibility failure, exits 0. No dependency, upgrade, lockfile edit, tenant or database migration. Dependency tree consistency is not advisory clearance.
+
+Closeout used a separate checkout-input copy. Offline strict npm ci exited 1 on the same missing cached package. The approved lockfile installation with prefer-offline and strict peers installed 241 packages. npm ls --offline --all passed. Frontend source and generated contract bytes matched the working tree. No new dependency or lockfile. The previous SDK reader compatibility fixture stayed outside the repository.

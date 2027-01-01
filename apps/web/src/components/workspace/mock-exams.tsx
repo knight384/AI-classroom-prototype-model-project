@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { classroomApi } from "@/lib/classroom-api";
+import { withdrawn } from "@/lib/withdrawal";
 import { StudyRequestError, studyRequest } from "@/lib/study-api";
 import type { components } from "@/types/api.generated";
 
@@ -86,7 +87,11 @@ export function MockExams() {
       void studyRequest<Attempt>(collection + "/" + attempt.id, { signal: abort.signal })
         .then((value) => {
           if (!abort.signal.aborted) { setSeconds(value.seconds_remaining); setAttempt(value); }
-        }, () => {
+        }, (failure: unknown) => {
+          if (!abort.signal.aborted && failure instanceof StudyRequestError && failure.status === 401) {
+            withdrawn("session-ended");
+            return;
+          }
           if (!abort.signal.aborted) setError("Could not check the deadline. Reload the exam.");
         });
     }, 500);
@@ -115,6 +120,10 @@ export function MockExams() {
       if (resetQuestion) { setIndex(0); setMissedOnly(false); }
       if (status && loaded.status !== "expired") setNotice(status);
     } catch (failure) {
+      if (!controller.signal.aborted && failure instanceof StudyRequestError && failure.status === 401) {
+        withdrawn("session-ended");
+        return;
+      }
       if (!controller.signal.aborted) setError(failure instanceof StudyRequestError && failure.status === 409
         ? "This attempt or selection has changed. Reload the exam or resume the active attempt."
         : "Could not confirm this request. Check the selection and try again.");

@@ -22,3 +22,7 @@ Provisional planning judgements for a future connected deployment. M likelihood 
 | R16 | Operational metadata or configuration exposed | A/http/main.py:119, infra/staging/compose.yaml | Loopback staging web binding | Production reachability unverified | L/M | Low | 6H | Internal health and schema policy | Inspect approved route policy and anonymous projections |
 
 Confirmed observations include the local tree discrepancy, zero retention defaults, platform-specific resource limit and historical scan failures. They do not establish compromise. No confirmed urgent exposure identified within this limited review. Escalate any subsequently confirmed serious issue privately before continuing. Keep exploit details and sensitive evidence outside public reports.
+
+## Subsequent 6B evidence · no risk closed
+
+R01 gains staged recovery, AMR freshness and session binding. R02 retains generic failures and needs managed anti-abuse evidence. R03 gains isolated refresh destinations and local cleanup on provider error. R04, R11 and R14 retain ownership, assessment and sensitive-sink verification. See [controls and tests](../phase-6b/16_SECURITY_AND_FUNCTIONAL_REGRESSION_REPORT.md) and [live gaps](../phase-6b/19_MANAGED_PROVIDER_VERIFICATION_AND_OUTSTANDING_RISKS.md). Prior ratings retained.

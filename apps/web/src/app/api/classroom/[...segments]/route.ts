@@ -123,7 +123,10 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
 
   const deadline = AbortSignal.any([request.signal, AbortSignal.timeout(upload || tutorTurn.test(path) || path === notesCollection && method === "POST" ? 30_000 : 8000)]);
   try {
-    const { data: identity } = await auth.client.auth.getClaims();
+    const { data: identity, error } = await auth.identity();
+    if (error && (error.status === 429 || (error.status ?? 0) >= 500 || error.name === "AuthRetryableFetchError")) {
+      return resultError(503, "verification_unavailable", "Session verification is temporarily unavailable.");
+    }
     if (!identity?.claims.sub) return resultError(401, "unauthenticated", "Sign in to continue.");
     const { data: session } = await auth.client.auth.getSession();
     if (!session.session?.access_token) return resultError(401, "unauthenticated", "Sign in to continue.");

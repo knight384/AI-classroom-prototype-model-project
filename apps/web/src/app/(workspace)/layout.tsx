@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function WorkspaceLayout({ children }: { children: ReactNode }) {
   const auth = await authServer();
   if (!auth) return <AuthShell title="Learning workspace"><p role="status">Authentication configuration is required.</p></AuthShell>;
-  const { data } = await auth.client.auth.getClaims();
+  const { data } = await auth.identity();
   if (!data?.claims.sub) redirect("/auth/login");
   const value = (await cookies()).get("classroom-theme")?.value;
   const scope = createHash("sha256").update(data.claims.sub).digest("hex");

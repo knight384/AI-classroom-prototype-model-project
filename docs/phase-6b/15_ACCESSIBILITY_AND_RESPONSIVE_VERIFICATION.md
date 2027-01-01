@@ -1,0 +1,7 @@
+# Accessible authentication
+
+Applied fixing-accessibility guidance. W/components/auth-form.tsx keeps associated labels, autocomplete hints, native required fields, pressed-state visibility toggle and live feedback. On submission return the password field to concealed mode. On error link the fields to the alert, mark invalid and focus the alert. Server failures remain generic. Session loss during mock answer save removes question controls and gives an explicit sign-in link with a continuing-clock warning.
+
+Existing auth.spec.ts covers keyboard and loading feedback. A separate screenshot check pressed Enter, asserted error focus and captured empty fields at 360 × 800 with reduced motion. The capture shows the error and field borders. Programmatic focus alone does not establish perceptible focus indication or screen-reader announcement in every environment. See [captures](SCREENSHOT_MANIFEST.md).
+
+Manual follow-up on physical desktop and mobile devices: use Tab and Shift+Tab through each control, Space to toggle password, Enter to submit and Escape for any dialog. Verify visible focus, alert order, no spoken credentials, 200/400% zoom reflow, forced colors, light and dark contrast, reduced motion, expired reset, cross-tab logout and same-account resume under screen reader control. Include the study deletion focus restoration from PR #53. Verify no time advantage or silent loss of accepted work. No comprehensive WCAG acceptance.

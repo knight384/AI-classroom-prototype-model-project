@@ -34,7 +34,7 @@ async function getAccount(token: string, subject: string) {
 export default async function AccountPage() {
   const auth = await authServer();
   if (!auth) return <AuthShell title="Account"><p role="status">Authentication configuration is required.</p></AuthShell>;
-  const { data } = await auth.client.auth.getClaims();
+  const { data } = await auth.identity();
   if (!data?.claims.sub) redirect("/auth/login");
   const { data: session } = await auth.client.auth.getSession();
   if (!session.session?.access_token) redirect("/auth/login");

@@ -38,3 +38,7 @@ At 5I attach a change-to-gate map and an updated immutable artifact manifest. Th
 ## Phase 5I local handback
 
 [Candidate impact for every gate](phase-5i/14_DV01_DV14_CHANGE_TO_GATE_MATRIX.md) · [source inputs](phase-5i/16_FINAL_ARTIFACT_AND_DEPENDENCY_MANIFEST.md) · [owner actions](phase-5i/15_PHASE_4_DEFERRED_VERIFICATION_HANDBACK.md). Local browser measurements and compatible policy rollback do not close any gate. No current image scan, live enrollment, deployment or renewed scanner authorization. Preserve the historical pin. DV01–DV14 remain open.
+
+## Phase 6B scope addendum
+
+All DV01–DV14 remain open. Include [session and recovery changes](phase-6b/PHASE_6B_REPORT.md) in the next independently approved frozen candidate. Recheck proxy, cookie and redirect behavior, role separation, recovery and revocation at the actual edge. Preserve the Phase 4 pin and previous failed evidence. No new scan permission implied.
