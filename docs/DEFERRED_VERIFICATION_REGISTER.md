@@ -34,3 +34,7 @@ Status in each row describes the evidence at deferral. After Phase 5, link each 
 ## Handback
 
 At 5I attach a change-to-gate map and an updated immutable artifact manifest. The old scan-only runner pins afb1fb2. Preserve that baseline and review a separate pin for changed inputs before requesting execution. Do not reuse previous metadata approval for a different artifact. Keep one graph worker per database. Never operate on unrelated Docker projects.
+
+## Phase 5I local handback
+
+[Candidate impact for every gate](phase-5i/14_DV01_DV14_CHANGE_TO_GATE_MATRIX.md) · [source inputs](phase-5i/16_FINAL_ARTIFACT_AND_DEPENDENCY_MANIFEST.md) · [owner actions](phase-5i/15_PHASE_4_DEFERRED_VERIFICATION_HANDBACK.md). Local browser measurements and compatible policy rollback do not close any gate. No current image scan, live enrollment, deployment or renewed scanner authorization. Preserve the historical pin. DV01–DV14 remain open.

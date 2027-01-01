@@ -161,6 +161,7 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
     void mutate("delete", async (signal) => {
       await studyApi.remove(document.id, signal);
       if (signal.aborted) return;
+      if (lastPage.current?.id === document.id) lastPage.current = null;
       setDocuments((current) => current?.filter(({ id }) => id !== document.id));
       setSelected((current) => current?.id === document.id ? undefined : current);
       if (selected?.id === document.id) window.history.replaceState(null, "", "/study");
@@ -233,7 +234,14 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
     </div>
     <dialog ref={dialog} aria-labelledby="delete-study-title"
       className="assessment-dialog surface m-auto w-[calc(100%-2rem)] max-w-md p-6 text-foreground"
-      onClose={() => trigger.current?.focus()}>
+      onClose={() => {
+        // A queued close event can arrive after the next confirmation opens.
+        if (dialog.current?.open) return;
+        const previous = trigger.current;
+        trigger.current = null;
+        setRemoving(undefined);
+        if (previous?.isConnected) previous.focus();
+      }}>
       <h2 id="delete-study-title" className="text-xl font-bold">Delete study document?</h2>
       <p className="my-4 break-words">Remove {removing?.name} and its extracted text permanently. This cancels dependent generation and withdraws linked material. Your own note text stays.</p>
       <div className="flex flex-wrap gap-2">

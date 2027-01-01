@@ -1,5 +1,21 @@
 # Phase 5 execution status
 
+## Final Phase 5I bounded review
+
+**Engineering candidate for owner-reviewed draft discussion only. Performance acceptance withheld. Production and real pilot NO-GO.**
+
+Only the desktop revision summary CSS changed in this pass. The original 28 paths are retained. The final build passed 37 signed and 49 standalone Chromium cases. The isolated classroom pass overlaps. Preserve the earlier 459 functional passes and later 36/1 signed failure separately. Normal foreground polls reproduced. The earlier delay remains unexplained. Detached input nodes depended on the automation method in controlled runs. No established application leak.
+
+Across 120 matched pairs the desktop library CLS maximum fell from 0.0899 to 0.0139. Mobile practice return 526.8 ms exceeds 500 and goals load 1,101.5 ms exceeds 1,000. Retain draft insertion shifts and physical-device, memory, INP, accessibility, independent education and rights checks. DV01–DV14 and the Phase 4 verification handback remain open. One graph worker per database. Five external collections remain inactive. No Phase 6 or Phase 8 implementation.
+
+[Final report](phase-5i/PHASE_5I_REPORT.md) · [Timing distributions](phase-5i/13_FINAL_PERFORMANCE_ACCEPTANCE_MATRIX.md)
+
+## Earlier Phase 5I local owner checkpoint
+
+[Engineering report](phase-5i/PHASE_5I_REPORT.md) · [regression](phase-5i/12_FUNCTIONAL_REGRESSION_REPORT.md) · [performance](phase-5i/13_FINAL_PERFORMANCE_ACCEPTANCE_MATRIX.md) · [handback](phase-5i/14_DV01_DV14_CHANGE_TO_GATE_MATRIX.md)
+
+The authorized local pass corrected exam setup shift and document dialog retention and verified compatible policy rollback. First candidate 373 backend, 49 standalone and 37 signed passes. After study cleanup the signed run passed 36 and failed one draft-visibility check. Its isolated rerun passed. Functional acceptance remains conditional. Performance has measured misses. T12, independent review and external rights remain open. All DV01–DV14 remain open. No Phase 6, pilot or release. Owner review required.
+
 ## Phase 5H examination timing · final owner review
 
 The owner accepted the earlier local corrections and authorized the [timing implementation](phase-5h/21_EXAMINATION_TIMING_ACCOMMODATION_DESIGN.md). Standard 5–90 and universal pre-start adjustment through ten times the default are implemented. Untimed flashcard practice stays separate. H10 automated adjustment and integrity checks passed. H10 manual acceptance and overall T12 remain open.

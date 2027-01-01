@@ -212,3 +212,34 @@ test("retry after lost adjusted start acknowledgement keeps the first deadline",
   await expect(page.getByRole("timer")).toBeVisible();
   expect(await (await page.request.get(exams)).json()).toHaveLength(1);
 });
+
+test("setup waits for history and resume remains independent of timing metadata", async ({ page, learnerEmail }) => {
+  await signIn(page, learnerEmail);
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route("**" + exams, async route => {
+    const history = await route.fetch();
+    await held;
+    await route.fulfill({ response: history });
+  }, { times: 1 });
+  const policy = page.waitForResponse(response => response.url().endsWith(exams + "/timing"));
+  try {
+    await page.goto("/exams/mock");
+    expect((await policy).status()).toBe(200);
+    await expect(page.getByText("Loading attempts.")).toBeVisible();
+    await expect(page.getByLabel("Question count")).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "New timed exam" })).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await page.getByLabel("Ohm's law", { exact: true }).check();
+  await page.getByRole("button", { name: "Start timed exam" }).click();
+  await page.getByRole("button", { name: "Confirm start" }).click();
+  await expect(page.getByRole("timer")).toBeVisible();
+
+  await page.route("**" + exams + "/timing", route => route.abort());
+  await page.reload();
+  await page.getByRole("button", { name: "Resume exam" }).press("Enter");
+  await expect(page.getByRole("timer")).toBeVisible();
+  await expect(page.getByLabel("Question count")).toHaveCount(0);
+});

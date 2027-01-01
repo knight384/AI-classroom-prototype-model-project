@@ -80,9 +80,12 @@ test("private study materials travel through the real gateway and database", asy
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(remove).toBeFocused();
+  await expect(page.locator("dialog[aria-labelledby=delete-study-title]")).not.toContainText("Circuits.txt");
   await remove.click();
   await page.getByRole("button", { name: "Delete document", exact: true }).click();
   await expect(page.getByText("Document deleted.")).toBeVisible();
+  await expect(page.locator("dialog[aria-labelledby=delete-study-title]")).not.toContainText("Circuits.txt");
+  await expect(page.getByLabel("Study document", { exact: true })).toBeFocused();
   await expect(page.getByText("No study documents yet.")).toBeVisible();
   expect((await page.request.get(gateway + "/" + saved.id + "/pages/1")).status()).toBe(404);
 });
