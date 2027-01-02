@@ -1,0 +1,5 @@
+# 17 Counter Retention And Resource Disposal
+
+Each lane stores at most total accepted timestamps plus subject references, owner counts and an active count. A denial creates no event. Before checking capacity, purge expired head entries and remove zero-count keys. Idle lanes retain bounded entries until next use or process exit. This is not a guaranteed wall-time privacy purge. One sweep costs at most the lane capacity. There is no persistent address or surrogate table. A backwards clock is rejected while outstanding entries indicate regression.
+
+Use small reviewed caps. Very large settings could create lock contention on expiry. Verify bounded batches for any future durable aggregate. The process fixture reopens storage after a denial. The live job state, not a separate permanent counter, controls availability. Existing command receipts remain subject to the 6C retention review. Do not delete learner history to reclaim limiter state. Busy-worker retention checks remain independent of traffic.

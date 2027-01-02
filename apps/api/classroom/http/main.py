@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
+from classroom.admission import Admission, Refused
 from classroom.api_signing import ClassroomSigner
 from classroom.auth import SupabaseVerifier, TokenVerifier
 from classroom.config import Settings
@@ -85,6 +86,7 @@ def create_app(
     settings: Settings | None = None,
     *,
     verifier: TokenVerifier | None = None,
+    admission: Admission | None = None,
     tutor_provider: ProviderFactory | None = None,
 ) -> FastAPI:
     config = settings or Settings()
@@ -97,6 +99,8 @@ def create_app(
             ) as client,
             open_business_database(config.database_url) as sessions,
         ):
+            if admission is not None:
+                sessions.configure(info={"study_queue_limit": config.worker_owner_queue_limit})
             app.state.verifier = verifier
             if verifier is None and config.supabase_url is not None:
                 app.state.verifier = SupabaseVerifier(config, client)
@@ -117,8 +121,9 @@ def create_app(
             yield
 
     app = FastAPI(title="Adaptive Classroom API", version="0.1.0", lifespan=lifespan)
+    app.state.admission = admission
     app.include_router(
-        account_router, responses={status: {"model": ErrorBody} for status in (401, 403, 503)}
+        account_router, responses={status: {"model": ErrorBody} for status in (401, 403, 429, 503)}
     )
     app.include_router(
         classroom_router,
@@ -135,12 +140,24 @@ def create_app(
         },
     )
 
-    app.include_router(tutor_router)
-    app.include_router(note_router)
-    app.include_router(visual_router)
-    app.include_router(deck_router)
-    app.include_router(exams_router)
-    app.include_router(mock_exam_router)
+    app.include_router(
+        tutor_router, responses={429: {"model": ErrorBody}, 503: {"model": ErrorBody}}
+    )
+    app.include_router(
+        note_router, responses={429: {"model": ErrorBody}, 503: {"model": ErrorBody}}
+    )
+    app.include_router(
+        visual_router, responses={429: {"model": ErrorBody}, 503: {"model": ErrorBody}}
+    )
+    app.include_router(
+        deck_router, responses={429: {"model": ErrorBody}, 503: {"model": ErrorBody}}
+    )
+    app.include_router(
+        exams_router, responses={429: {"model": ErrorBody}, 503: {"model": ErrorBody}}
+    )
+    app.include_router(
+        mock_exam_router, responses={429: {"model": ErrorBody}, 503: {"model": ErrorBody}}
+    )
 
     @app.middleware("http")
     async def request_context(request: Request, call_next):
@@ -175,9 +192,34 @@ def create_app(
     async def validation_error(request: Request, _exc: RequestValidationError) -> JSONResponse:
         return error_response(request, 422, "invalid_request", "Request validation failed.")
 
+    @app.exception_handler(Refused)
+    async def refusal(request: Request, exc: Refused) -> JSONResponse:
+        limited = exc.retry is not None
+        logger.info(
+            json.dumps(
+                {
+                    "event": "admission",
+                    "policy": "local-v1",
+                    "lane": exc.lane.value,
+                    "decision": "limited" if limited else "unavailable",
+                    "retry_seconds": exc.retry,
+                    "request_id": request.state.request_id,
+                }
+            )
+        )
+        if not limited:
+            return error_response(
+                request, 503, "admission_unavailable", "Service temporarily unavailable."
+            )
+        response = error_response(request, 429, "rate_limited", "Please wait before trying again.")
+        response.headers["Retry-After"] = str(exc.retry)
+        return response
+
     @app.exception_handler(AccountError)
     async def account_error(request: Request, exc: AccountError) -> JSONResponse:
         response = error_response(request, exc.status, exc.code, exc.message)
+        if exc.status == 429:
+            response.headers["Retry-After"] = "60"
         if exc.status == 401:
             response.headers["WWW-Authenticate"] = "Bearer"
         return response

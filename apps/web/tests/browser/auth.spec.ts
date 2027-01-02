@@ -83,3 +83,18 @@ test("same-browser recovery exchanges the PKCE code and resets the password", as
   await page.getByRole("button", { name: "Set new password" }).click();
   await expect(page).toHaveURL(/\/account$/);
 });
+
+test("recovery keeps missing accounts generic and sanitizes provider pressure", async ({ page }) => {
+  for (const alias of ["learner", "missing", "limited"]) {
+    await page.goto("/auth/forgot");
+    await page.getByLabel("Email").fill(alias + "@example.test");
+    await page.getByRole("button", { name: "Send reset link" }).click();
+    const form = page.locator("form");
+    if (alias === "limited") {
+      await expect(form.getByRole("alert")).toHaveText("Unable to send instructions right now. Try again later.");
+    } else {
+      await expect(form.getByRole("status")).toHaveText("If the account exists, check your email for a reset link.");
+    }
+    await expect(form).not.toContainText("Synthetic private mail detail");
+  }
+});

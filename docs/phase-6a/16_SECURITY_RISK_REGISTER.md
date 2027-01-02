@@ -30,3 +30,11 @@ R01 gains staged recovery, AMR freshness and session binding. R02 retains generi
 ## Phase 6C evidence update
 
 [6C evidence](../phase-6c/PHASE_6C_REPORT.md) supplements the historical rows without closing or rescoring them. R04 adds locked eligibility and two-owner checks. R08 adds job identity binding and concurrent markers. R11 adds foreign plan mutation denials and preserves timing and receipts. R12 removes the idle-only expiry condition but leaves periods, exports and closure unapproved. R15 demonstrates stale snapshot data and scoped disposal, not a deployed reconciliation service. R01–03 still require managed identity, session revocation, MFA and anti-abuse evidence. R14 requires independent privilege review, secret separation and sink checks.
+
+## Phase 6D evidence update
+
+[Local admission review](../phase-6d/PHASE_6D_REPORT.md) supplements historical risks without closing or rescoring them. R02 has synthetic recovery response and surrogate checks only. R05 gains bounded opt-in request controls, shared job capacity and denial feedback. Trusted ingress, provider limits and deployment sizing remain open. R10 still requires provider usage, retry settlement and global cost enforcement in 6G. Retain R01, R03, R04, R08, R11, R12 and R14 including privacy, session, source and exam boundaries.
+
+## 6D PDF remediation review
+
+R05 remains open. [Matched probes](../phase-6d/23_PERFORMANCE_AND_RESOURCE_VERIFICATION.md) show time in child startup and UI observation. The full valid PDF job exceeded five seconds without a 429. This is availability evidence, not evidence of unauthorized access, a parser exploit or a need to relax the policy. R02 and R10 remain open. Keep R04, R06, R07, R08, R11 and other security gates. No new risk score or production approval.

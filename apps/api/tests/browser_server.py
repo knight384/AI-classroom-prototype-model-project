@@ -17,6 +17,7 @@ from pydantic import BaseModel
 from test_adaptive import power_quiz
 from workflow_support import WorkflowProvider
 
+from classroom.admission import Admission, Budget, Lane
 from classroom.auth import SupabaseVerifier
 from classroom.config import Settings
 from classroom.http.main import create_app
@@ -157,8 +158,16 @@ async def serve(root: Path, port: int, settings: Settings) -> None:
             yield BrowserProvider()
 
         worker = Worker(JobRepository(sessions), engine, settings, probe, tutor_provider)
+        admission = None
+        if os.environ.get("BROWSER_ADMISSION_DRILL") == "1":
+            budgets = {lane: Budget(60, 120, 240, 16) for lane in Lane}
+            budgets[Lane.UPLOAD] = Budget(4, 1, 4, 2)
+            admission = Admission(budgets)
         service = create_app(
-            settings, verifier=SupabaseVerifier(settings, auth), tutor_provider=tutor_provider
+            admission=admission,
+            settings=settings,
+            verifier=SupabaseVerifier(settings, auth),
+            tutor_provider=tutor_provider,
         )
         server = uvicorn.Server(
             uvicorn.Config(service, host="127.0.0.1", port=port, access_log=False)

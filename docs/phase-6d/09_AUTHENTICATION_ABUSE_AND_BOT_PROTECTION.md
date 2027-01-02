@@ -1,0 +1,7 @@
+# 09 Authentication Abuse And Bot Protection
+
+Login, registration, reset mail, PKCE callbacks and refresh happen outside the FastAPI learner dependency. Existing Next actions validate origin and fields. Login errors avoid account confirmation. Register and forgot distinguish service errors including provider 429 from generic success. Recovery-only state cannot authorize classroom requests. Keep existing refresh, generation and local signout boundaries. Do not assume equal timing, immediate remote revocation or successful mail delivery.
+
+The offline surrogate experiment uses one ephemeral secret and case-folded synthetic aliases, no credentials. Two attempts share an identity despite case changes. A third is cooled down and other aliases can proceed until the global cap. This is a policy exercise, not deployed login enforcement. It never calls a provider. Review tenant throttles before adding duplicate controls.
+
+Recommend a trusted aggregate guard before expensive verification. Count failures separately from legitimate account recovery and apply short progressive delays. Combine repeated operation patterns with verified context. Never classify a slow keyboard, screen reader, shared IP or repeated reconciliation alone as a bot. Offer a nonvisual recovery option and human support. Avoid irreversible locks and challenge loops. No fingerprinting, third-party tracking or CAPTCHA introduced. Any challenge vendor needs approval of data transfers, costs, outages and equivalent accessibility.

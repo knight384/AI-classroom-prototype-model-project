@@ -9,8 +9,6 @@ from classroom.storage.models import Job, Lesson
 from classroom.storage.repository import Repository, as_utc, now, owned_lesson
 from classroom.storage.study import StudyDocument
 
-ACTIVE_STATES = (JobState.QUEUED, JobState.RUNNING)
-
 
 class JobRepository(Repository):
     @property

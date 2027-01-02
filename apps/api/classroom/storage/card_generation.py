@@ -16,6 +16,7 @@ from classroom.job_contracts import JobError, JobKind, JobState, Lease
 from classroom.note_contracts import DocumentNoteSource, LessonNoteSource, TopicNoteSource
 from classroom.providers.contracts import GenerationRequest
 from classroom.storage.api_reads import ClassroomReads
+from classroom.storage.capacity import study_capacity
 from classroom.storage.card_assessment_sources import (
     MisconceptionCardSource,
     MistakeCardSource,
@@ -248,6 +249,7 @@ class CardGenerationRepository(Repository):
                 request_hash=digest,
                 source=body.model_dump(mode="json"),
             )
+            await study_capacity(session, owner)
             job = Job(
                 id=identifier,
                 owner_id=owner,

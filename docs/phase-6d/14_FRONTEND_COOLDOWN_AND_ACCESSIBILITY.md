@@ -1,0 +1,5 @@
+# 14 Frontend Cooldown And Accessibility
+
+The study request adapter turns 429 into sanitized guidance. During an upload cooldown the form retains the selected file and its command key. The alert announces the wait once. A layout effect restores focus to the re-enabled button after activity ends. aria-disabled keeps it discoverable and the submit handler blocks attempts. The timer announces availability without submitting. Component teardown clears the timer. A malformed header leaves manual retry with a generic message. Only validation errors set aria-invalid on the input.
+
+The 390 px dark signed scenario checked the alert inside the form, keyboard focus, suppression on Enter, one preserved draft, a single deliberate retry with the same key and visible extracted text. [Screenshots](SCREENSHOT_MANIFEST.md) are outside Git. Broader authoring surfaces use existing errors and retry paths. Do not infer every editor preserves every draft from this case. Manual screen-reader, physical-device, zoom and full WCAG review remain open.

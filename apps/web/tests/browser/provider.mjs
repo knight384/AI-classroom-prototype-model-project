@@ -153,7 +153,14 @@ globalThis.fetch = async (input, init) => {
     return new Response(null, { status: 204 });
   }
   if (url.pathname.endsWith("/signup")) return Response.json(user);
-  if (url.pathname.endsWith("/recover")) return Response.json({});
+  if (url.pathname.endsWith("/recover")) {
+    const { email } = JSON.parse(typeof init?.body === "string" ? init.body : "{}");
+    if (email === "missing@example.test" || email === "limited@example.test") {
+      return Response.json({ msg: "Synthetic private mail detail" },
+        { status: email === "missing@example.test" ? 400 : 429 });
+    }
+    return Response.json({});
+  }
   if (url.pathname.endsWith("/user") && init?.method === "PUT") return Response.json(user);
   return Response.json({ msg: "Unexpected synthetic route" }, { status: 400 });
 };

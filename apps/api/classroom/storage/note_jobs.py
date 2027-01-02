@@ -13,6 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from classroom.adaptive.catalog import MVP_CURRICULUM
 from classroom.job_contracts import JobError, JobKind, JobState, Lease
 from classroom.note_contracts import DocumentNoteSource, LessonNoteSource, NoteSource
+from classroom.storage.capacity import study_capacity
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.fencing import active_lease
 from classroom.storage.models import Base, Job, Lesson
@@ -136,6 +137,7 @@ class NoteJobRepository(NoteRepository):
             elif not any(topic.id == source.topic for topic in MVP_CURRICULUM.topics):
                 raise StorageError(StorageCode.NOT_FOUND)
             identifier, stamp = uuid4(), now()
+            await study_capacity(session, owner)
             session.add_all(
                 (
                     NoteCommand(
