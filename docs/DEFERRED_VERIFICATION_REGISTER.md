@@ -46,3 +46,7 @@ All DV01–DV14 remain open. Include [session and recovery changes](phase-6b/PHA
 ## Phase 6C evidence update
 
 All DV01–DV14 remain open. The [local restore exercise](phase-6c/20_BACKUP_RESTORATION_AND_DELETION_OBLIGATIONS.md) and [pool test](phase-6c/14_ROW_LEVEL_SECURITY_DESIGN_AND_VERIFICATION.md) do not discharge the Phase 4 handback, managed checks, encrypted restoration, rollback, accessibility, performance or independent review. Require reconciliation before reopening any restored store. Production and real pilot remain NO-GO.
+
+## Phase 6D evidence update
+
+The [local workload](phase-6d/21_BOUNDED_WORKLOAD_VERIFICATION.md) cannot discharge DV01–DV14. Preserve the Phase 4 handback, Phase 5 accessibility and performance checks, 6B managed authentication, 6C privacy, RLS and retention decisions. Require ingress and fleet evidence, independent security and educational review, MFA, global logout, licensing and device checks. Production and real pilot remain NO-GO.

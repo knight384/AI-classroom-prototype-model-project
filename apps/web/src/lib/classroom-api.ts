@@ -49,7 +49,7 @@ async function request<T>(
       response.status,
       typeof error.code === "string" && /^[a-z_]{1,64}$/.test(error.code) ? error.code : "request_failed",
       typeof error.request_id === "string" ? error.request_id : undefined,
-      retry && /^\d{1,4}$/.test(retry) ? Number(retry) : undefined,
+      retry && /^[1-9]\d{0,3}$/.test(retry) ? Number(retry) : undefined,
     );
   }
   if (!value || typeof value !== "object") throw new ClassroomApiError(503, "invalid_response");
@@ -67,7 +67,7 @@ export const classroomApi = {
       "lessons/" + encodeURIComponent(id), signal, "GET", undefined, undefined,
       (headers) => {
         const value = headers.get("retry-after");
-        if (value && /^\d{1,4}$/.test(value)) retryAfter = Number(value);
+        if (value && /^[1-9]\d{0,3}$/.test(value)) retryAfter = Number(value);
       },
     );
     return retryAfter === undefined ? lesson : {

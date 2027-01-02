@@ -1,5 +1,21 @@
 # Phase 6 acceptance criteria
 
+## Final subprocess investigation · owner review
+
+The final default signed suite passed 38/38 in 244.583 s with zero skips and exit 0. The separate focused backend run passed 48/49 with zero skips and exit 1. PostgreSQL competing-process claim and restart verification timed out. Phase 6D remains conditionally reviewable only. This section supersedes earlier publication recommendations. Prior runs and decisions below remain historical evidence.
+
+Recommend an owner-authorized diagnostic draft only for independent clean Linux CI. Require a passing PostgreSQL claim and restart check, normal backend and signed suites, and separate opt-in admission evidence before acceptance. Confirm job coverage in CI logs. A default signed pass alone cannot verify the opt-in policy. No publication, policy activation or merge authorized.
+
+The signed rerun requirement was met locally. Worker recovery remains open. Keep 405 backend and 59 standalone historical passes distinct. See the [6D report](phase-6d/PHASE_6D_REPORT.md). No Phase 6E start. One graph worker per database. Preserve 6B and 6C residual requirements, DV01–DV14, deferred Phase 4 and Phase 5 verification, and future Phase 7 and 8 product requirements. Production and real-pilot readiness remain NO-GO.
+
+## 6D PDF acceptance remediation · owner review
+
+Hold publication. Require both PDF cases and a complete signed pass under original deadlines on a controlled host. The [latest full run](phase-6d/22_FUNCTIONAL_REGRESSION_AND_COMPATIBILITY_REPORT.md) failed the two-page case despite correct state and isolation. Do not count independent probes as full acceptance. No production numerical policy approved. All earlier gates remain.
+
+## Phase 6D review overlay
+
+[Local checks](phase-6d/20_SECURITY_REGRESSION_AND_ABUSE_TEST_MATRIX.md) and [policy proposals](phase-6d/04_RATE_LIMIT_POLICY_AND_OWNER_DECISIONS.md) require separate review. Local limits cannot qualify shared enforcement. Require representative classroom and exam sizing, anonymous ingress provenance, provider safeguards, reserve capacity across dependencies, overload recovery, counter expiry, observability and independent review before acceptance. All earlier open gates remain. Older scheduling statements below are historical.
+
 ## Phase 6C review overlay
 
 Use the [local engineering report](phase-6c/PHASE_6C_REPORT.md) and [coverage matrix](phase-6c/23_AUTHORIZATION_SECURITY_REGRESSION_MATRIX.md). Review local controls separately from acceptance. Require outstanding per-operation negatives and lifecycle evidence, non-owner grant validation, approved privacy periods, fresh proof, restore reconciliation and independent review. Disposable RLS evidence is not deployment approval. Earlier scheduling statements below are historical. All previous unresolved gates remain open.

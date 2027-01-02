@@ -16,8 +16,8 @@ from classroom.config import Settings
 from classroom.domain.assessment import StudentAnswer
 from classroom.job_contracts import CommandReceipt, JobError, JobKind, JobState
 from classroom.storage.assessment import accept_submission
+from classroom.storage.capacity import require_capacity
 from classroom.storage.fencing import RESERVED_CONTEXT
-from classroom.storage.jobs import ACTIVE_STATES
 from classroom.storage.memory import advance_epoch
 from classroom.storage.models import IdempotencyRecord, Job, Learner, Lesson, Quiz, Topic
 from classroom.storage.repository import Repository, as_utc, now, owned_lesson
@@ -135,7 +135,7 @@ class ClassroomCommands(Repository):
                 )
             if job is None:
                 if not terminal:
-                    await self._require_capacity(session, learner)
+                    await require_capacity(session, owner, self._owner_limit)
                 if kind == JobKind.PREPARE:
                     assert topic_id is not None
                     if await session.get(Topic, topic_id) is None:
@@ -234,7 +234,7 @@ class ClassroomCommands(Repository):
                 raise JobError("conflict")
             timestamp = now()
             await self._require_command_budget(session, owner, timestamp)
-            await self._require_capacity(session, learner)
+            await require_capacity(session, owner, self._owner_limit)
             job.state, job.failure, job.attempts = JobState.QUEUED, None, 0
             job.scheduled_at = job.updated_at = timestamp
             session.add(
@@ -261,18 +261,6 @@ class ClassroomCommands(Repository):
         )
         if count is not None and count >= self._command_limit:
             raise JobError("rate_limited")
-
-    async def _require_capacity(self, session: AsyncSession, learner: Learner) -> None:
-        count = await session.scalar(
-            select(func.count())
-            .select_from(Job)
-            .where(
-                Job.owner_id == learner.id,
-                Job.state.in_(ACTIVE_STATES),
-            )
-        )
-        if count is not None and count >= self._owner_limit:
-            raise JobError("queue_full")
 
 
 def _receipt(job: Job) -> CommandReceipt:

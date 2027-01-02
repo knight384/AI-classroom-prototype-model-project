@@ -11,6 +11,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from classroom.characters.teaching import snapshot, validate
 from classroom.job_contracts import JobError, JobKind, JobState, Lease
+from classroom.storage.capacity import study_capacity
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.fencing import active_lease
 from classroom.storage.models import Base, Job
@@ -141,6 +142,7 @@ class TutorJobRepository(Repository):
             if question.guide:
                 payload["profile"] = snapshot(question.guide).model_dump(mode="json")
             identifier, stamp = uuid4(), now()
+            await study_capacity(session, owner)
             session.add_all(
                 (
                     TutorCommand(

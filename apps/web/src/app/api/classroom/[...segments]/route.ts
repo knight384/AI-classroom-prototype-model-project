@@ -183,7 +183,7 @@ async function handle(request: NextRequest, context: RouteContext<"/api/classroo
     const content = await bounded(upstream.body, cardJobs.test(path) ? 2_097_152 : tutorConversation.test(path) || tutorTurn.test(path) || deckCards.test(path) || reviewQueue.test(path) ? 1_048_576 : 524288, deadline);
     const reply = new Headers({ ...cache, "Content-Type": "application/json" });
     const retryAfter = upstream.headers.get("retry-after");
-    if (retryAfter && /^\d{1,4}$/.test(retryAfter)) reply.set("Retry-After", retryAfter);
+    if (retryAfter && /^[1-9]\d{0,3}$/.test(retryAfter)) reply.set("Retry-After", retryAfter);
     const requestId = upstream.headers.get("x-request-id");
     if (requestId && /^[A-Za-z0-9-]{1,64}$/.test(requestId)) reply.set("X-Request-ID", requestId);
     const location = upstream.headers.get("location");

@@ -1,0 +1,5 @@
+# 13 Http 429 And Api Error Contracts
+
+The API returns the existing ErrorBody with code, safe message and generated request_id. Caller excess receives 429 rate_limited with integer Retry-After seconds from the policy. Capacity failures at the request layer use 503 admission_unavailable. Existing owner queue_full and classroom command limits retain 429 and the existing 60 second hint. Process slot busy errors now also supply that conservative hint. It is guidance, not a guarantee of availability. The private API middleware sets private, no-store.
+
+The gateway only forwards a positive one-to-four-digit delta. Invalid, zero and date values do not become arbitrary timers. The local API emits seconds only. No other owner's usage appears. OpenAPI and generated TypeScript add typed error responses where missing. The signed drill confirmed 429 and a four-second header through Next. Offline API tests confirmed 503 during an ordinary clock fault. See [RFC 6585 section 4](https://www.rfc-editor.org/rfc/rfc6585#section-4) and [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110#section-10.2.3).

@@ -65,12 +65,29 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
   const matches = documents?.filter((file) => file.name.toLowerCase().includes(search.trim().toLowerCase()));
   const [attempt, retry] = useState(0);
   const [loadError, setLoadError] = useState<unknown>();
+  const [cooldown, setCooldown] = useState<number>();
+  const restoreUploadFocus = useRef(false);
+  const retryUpload = useRef<HTMLButtonElement>(null);
   const [actionError, setActionError] = useState<unknown>();
   const [selected, setSelected] = useState<StudyDocument>();
   const [sourcePage, setSourcePage] = useState(initialPage);
   const [removing, setRemoving] = useState<StudyDocument>();
   const [activity, setActivity] = useState<"upload" | "delete">();
   const [notice, setNotice] = useState("");
+  useLayoutEffect(() => {
+    if (!activity && restoreUploadFocus.current) {
+      restoreUploadFocus.current = false;
+      retryUpload.current?.focus();
+    }
+  }, [activity]);
+  useEffect(() => {
+    if (!cooldown) return;
+    const timer = setTimeout(() => {
+      setCooldown(undefined);
+      setNotice((current) => current || "You can retry your upload.");
+    }, cooldown * 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
   const uploadCommand = useRef<{ file: File; key: string } | undefined>(undefined);
   const pending = Boolean(documents?.some(({ status }) => status === "queued" || status === "processing"));
   const input = useRef<HTMLInputElement>(null);
@@ -129,7 +146,16 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
     try {
       await execute(controller.signal);
     } catch (error) {
-      if (!controller.signal.aborted) setActionError(error);
+      if (!controller.signal.aborted) {
+        setActionError(error);
+        if (action === "upload" && error instanceof StudyRequestError && error.status === 429) {
+          restoreUploadFocus.current = true;
+          if (error.retrySeconds) {
+            setActionError(undefined);
+            setCooldown(error.retrySeconds);
+          }
+        }
+      }
     } finally {
       operation.current = null;
       if (!controller.signal.aborted) setActivity(undefined);
@@ -138,6 +164,7 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
 
   function upload(event: FormEvent) {
     event.preventDefault();
+    if (cooldown) return;
     const file = input.current?.files?.[0];
     const media = file && studyMedia(file.name);
     if (!file || !media || file.size === 0 || file.size > studyUploadLimit) {
@@ -187,10 +214,12 @@ export function StudyLibrary({ initialDocument, initialPage = 1 }: { initialDocu
     <form className="surface grid justify-items-start gap-3 p-5" onSubmit={upload}>
       <label htmlFor="study-file" className="font-semibold">Study document</label>
       <input ref={input} id="study-file" className="field w-full min-w-0 max-w-full" type="file" accept=".txt,.pdf,.docx,.pptx"
-        aria-required="true" aria-invalid={Boolean(actionError)} aria-describedby={actionError ? "study-limits study-error" : "study-limits"} disabled={Boolean(activity)} />
+        aria-required="true" aria-invalid={actionError instanceof StudyRequestError && actionError.status === 422} aria-describedby={actionError ? "study-limits study-error" : "study-limits"} disabled={Boolean(activity)} />
       <p id="study-limits" className="text-sm text-muted-foreground">UTF-8 plain text, text-based PDF, DOCX or PPTX up to 2 MiB.</p>
-      <button className="action" disabled={Boolean(activity) || !documents}>Upload document</button>
+      <button ref={retryUpload} className="action" aria-disabled={Boolean(cooldown)}
+        disabled={Boolean(activity) || !documents}>Upload document</button>
       <p role="status">{activity === "upload" ? "Uploading document…" : activity === "delete" ? "Deleting document…" : notice}</p>
+      {cooldown && <p role="alert">Please wait {cooldown} {cooldown === 1 ? "second" : "seconds"} before trying again.</p>}
       {actionError ? <div id="study-error"><Problem error={actionError} /></div> : null}
     </form>
 

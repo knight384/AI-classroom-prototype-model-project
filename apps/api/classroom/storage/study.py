@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import Mapped, deferred, mapped_column
 
 from classroom.job_contracts import JobError, JobKind, JobState, Lease
+from classroom.storage.capacity import study_capacity
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.fencing import active_lease, lease_conditions
 from classroom.storage.models import Base, Job
@@ -139,6 +140,7 @@ class StudyRepository(Repository):
             if count >= max_documents or stored_bytes + len(data) > max_bytes:
                 raise StorageError(StorageCode.CONFLICT)
             timestamp = now()
+            await study_capacity(session, owner)
             document = StudyDocument(
                 id=uuid4(),
                 owner_id=owner,

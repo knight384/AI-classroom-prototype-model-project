@@ -23,6 +23,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from classroom.domain.lesson import DomainModel
 from classroom.job_contracts import JobError, JobKind, JobState, Lease
 from classroom.note_contracts import DocumentNoteSource
+from classroom.storage.capacity import study_capacity
 from classroom.storage.contracts import StorageCode, StorageError
 from classroom.storage.fencing import active_lease, complete_study_job
 from classroom.storage.models import Base, Job, Lesson
@@ -204,6 +205,7 @@ class VisualRepository(Repository):
                 raise StorageError(StorageCode.CONFLICT)
             await check_source(session, owner, source)
             identifier, stamp = uuid4(), now()
+            await study_capacity(session, owner)
             session.add_all(
                 (
                     SavedVisual(

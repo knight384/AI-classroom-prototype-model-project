@@ -1,8 +1,10 @@
+from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from classroom.admission import Admission, Lane, classify
 from classroom.auth import (
     AuthenticationUnavailable,
     InvalidAuthentication,
@@ -25,18 +27,33 @@ class AccountError(Exception):
 
 async def authenticated_principal(
     request: Request, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]
-) -> Principal:
-    if credentials is None or len(request.headers.getlist("authorization")) != 1:
-        raise AccountError(401, "unauthenticated", "Sign in to continue.")
+) -> AsyncIterator[Principal]:
+    guard: Admission | None = request.app.state.admission
     verifier: TokenVerifier | None = getattr(request.app.state, "verifier", None)
-    if verifier is not None:
+    principal = None
+    if credentials is not None and len(request.headers.getlist("authorization")) == 1:
+        if verifier is None:
+            raise AccountError(503, "authentication_unavailable", "Authentication is unavailable.")
         try:
-            return await verifier.verify(credentials.credentials)
+            principal = await verifier.verify(credentials.credentials)
         except InvalidAuthentication:
-            raise AccountError(401, "unauthenticated", "Sign in to continue.") from None
-        except AuthenticationUnavailable:
             pass
-    raise AccountError(503, "authentication_unavailable", "Authentication is unavailable.")
+        except AuthenticationUnavailable:
+            raise AccountError(
+                503, "authentication_unavailable", "Authentication is unavailable."
+            ) from None
+    if principal is None:
+        if guard is not None:
+            with guard.reserve(Lane.INVALID, None):
+                raise AccountError(401, "unauthenticated", "Sign in to continue.")
+        raise AccountError(401, "unauthenticated", "Sign in to continue.")
+    if guard is None:
+        yield principal
+    else:
+        with guard.reserve(
+            classify(request.method, request.scope["route"].path), principal.learner_id
+        ):
+            yield principal
 
 
 @router.get("/v1/me", response_model=LearnerAccount)
